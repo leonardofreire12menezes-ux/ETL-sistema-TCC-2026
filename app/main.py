@@ -1,18 +1,36 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from pathlib import Path
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 
-# Criando o nome da API e sua descrição para começar a rodar ela
-app = FastAPI(title="ESG Data Pipeline API", description="API para extração, transformação e analíse de dados", version="1.0.0")
+from app.api import auth
+from app.api import dashboard
 
-# Definindo rota para consulta, usar apenas a rota sem endpoint para consulta
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print("\n" + "="*50)
+    print("🚀 SERVIDOR INICIADO COM SUCESSO!")
+    print("🌐 Front-end (HTML): http://localhost:8000/")
+    print("⚙️  Swagger API:     http://localhost:8000/docs")
+    print("="*50 + "\n")
+    yield  # Mantém o servidor rodando
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+app = FastAPI(title="API ESG", description="API Modularizada para o sistema de relatórios ESG", lifespan=lifespan)
+
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
+app.include_router(auth.router, prefix="/api")
+app.include_router(dashboard.router, prefix="/api")
+
 @app.get("/")
-def root():
-    return {
-        "message": "ESG DATA PIPELINE API FUNCIONANDO",
-        "version": "1.0.0",
-    }
-
-@app.get("/teste")
-def teste_api():
-    return {
-        "message": "É HJ QUE A UNIP EXPLODE"
-    }
+def painel_home(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"titulo": "Dashboard ESG"}
+    )

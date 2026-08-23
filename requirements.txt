@@ -21,5 +21,6 @@ pandas
 pydantic-settings
 python-jose[cryptography]
 passlib[bcrypt]
+jinja2
 
 plotly

@@ -52,8 +52,6 @@ class Setor(Base):
             f")"
         )
 
-
-
 # TABELA: EMPRESA
 class Empresa(Base):
     __tablename__ = "empresas"
@@ -90,7 +88,7 @@ class Empresa(Base):
     # Muitas empresas pertencem a um setor.
     setor: Mapped["Setor"] = relationship(back_populates="empresas")
 
-    # Um empresa pode possuir vários relatórios.
+    # Uma empresa pode possuir vários relatórios.
     relatorios: Mapped[List["Relatorio"]] = relationship(back_populates="empresa")
 
     def __repr__(self) -> str:
@@ -127,8 +125,7 @@ class Relatorio(Base):
     # Ano ao qual o relatório se refere
     ano_referencia: Mapped[int] = mapped_column(Integer, nullable=False)
 
-    # Hash MD5 utilizado para identificar o documento
-    # e evitar processamento duplicado.
+    # Hash MD5 utilizado para identificar o documento e evitar processamento duplicado.
     hash_md5: Mapped[Optional[str]] = mapped_column(
         String(32), unique=True, nullable=True
     )
