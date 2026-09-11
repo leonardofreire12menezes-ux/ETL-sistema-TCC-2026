@@ -1,0 +1,264 @@
+/* PÁGINA DE EMPRESAS */
+
+.empresas-page {
+    width: 100%;
+}
+
+/* Cabeçalho */
+
+.page-header {
+    margin-bottom: 28px;
+}
+
+.page-header h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.page-header p {
+    margin: 0;
+    color: #777;
+    font-size: 14px;
+}
+
+
+/* BARRA DE FERRAMENTAS */
+
+.empresas-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    position: relative;
+    width: 360px;
+}
+
+.search-box i {
+    position: absolute;
+
+    left: 30px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: #888;
+}
+
+.search-box input {
+    width: 100%;
+
+    padding: 12px 15px 12px 42px;
+
+    border: 1px solid #ddd;
+    border-radius: 10px;
+
+    outline: none;
+
+    font-size: 14px;
+
+    background: #fff;
+
+    transition: border-color 0.2s;
+}
+
+.search-box input:focus {
+    border-color: #777;
+}
+
+.empresa-count {
+    font-size: 14px;
+    color: #777;
+}
+
+.empresa-count span {
+    font-weight: 700;
+    color: #222;
+}
+
+
+/* CARD DA TABELA */
+
+.empresas-card {
+    width: 100%;
+
+    background: #fff;
+
+    border: 1px solid #e8e8e8;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+}
+
+
+/* TABELA */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.empresas-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 900px;
+}
+
+.empresas-table thead {
+    background: #f7f7f7;
+}
+
+.empresas-table th {
+    padding: 15px 18px;
+
+    text-align: left;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    color: #666;
+
+    border-bottom: 1px solid #e5e5e5;
+
+    white-space: nowrap;
+}
+
+.empresas-table td {
+    padding: 17px 18px;
+
+    font-size: 14px;
+
+    border-bottom: 1px solid #eee;
+
+    white-space: nowrap;
+}
+
+.empresas-table tbody tr {
+    transition: background 0.15s;
+}
+
+.empresas-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.empresas-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* Empresa */
+
+.empresa-nome {
+    font-weight: 600;
+    color: #222;
+}
+
+.empresa-id {
+    display: block;
+
+    margin-top: 3px;
+
+    font-size: 11px;
+
+    color: #999;
+}
+
+
+/* Setor */
+
+.empresa-setor {
+    color: #666;
+}
+
+
+/* Valores */
+
+.valor-emissao {
+    font-weight: 600;
+}
+
+.unidade {
+    color: #999;
+    font-size: 11px;
+}
+
+
+/* LOADING */
+
+.loading {
+    padding: 45px !important;
+
+    text-align: center !important;
+
+    color: #888;
+}
+
+.loading i {
+    margin-right: 8px;
+}
+
+
+/*ESTADO VAZIO*/
+
+.empty-state {
+    padding: 60px 20px;
+
+    text-align: center;
+
+    color: #888;
+}
+
+.empty-state i {
+    font-size: 40px;
+
+    margin-bottom: 15px;
+
+    color: #bbb;
+}
+
+.empty-state h3 {
+    margin: 0 0 8px;
+
+    color: #444;
+
+    font-size: 17px;
+}
+
+.empty-state p {
+    margin: 0;
+
+    font-size: 14px;
+}
+
+.hidden {
+    display: none;
+}
+
+
+/*RESPONSIVIDADE*/
+
+@media (max-width: 768px) {
+
+    .empresas-toolbar {
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .empresa-count {
+        text-align: right;
+    }
+}
+

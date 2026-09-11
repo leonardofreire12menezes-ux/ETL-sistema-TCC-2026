@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Empresas | Carbon Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="empresas-page">
+
+    <!-- Cabeçalho -->
+    <div class="page-header">
+        <div>
+            <h1>Empresas</h1>
+            <p>Consulte as empresas e suas emissões de carbono.</p>
+        </div>
+    </div>
+
+    <!-- Barra de pesquisa -->
+    <div class="empresas-toolbar">
+
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="text"
+                id="buscarEmpresa"
+                placeholder="Buscar empresa..."
+            >
+        </div>
+
+        <div class="empresa-count">
+            <span id="totalEmpresas">0</span> empresas
+        </div>
+
+    </div>
+
+    <!-- Tabela -->
+    <div class="empresas-card">
+
+        <div class="table-container">
+
+            <table class="empresas-table">
+
+                <thead>
+                    <tr>
+                        <th>Empresa</th>
+                        <th>Setor</th>
+                        <th>Relatórios</th>
+                        <th>Emissões totais</th>
+                        <th>Escopo 1</th>
+                        <th>Escopo 2</th>
+                        <th>Escopo 3</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelaEmpresas">
+
+                    <tr>
+                        <td colspan="7" class="loading">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            Carregando empresas...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Estado vazio -->
+        <div id="semEmpresas" class="empty-state hidden">
+
+            <i class="fa-solid fa-building"></i>
+
+            <h3>Nenhuma empresa encontrada</h3>
+
+            <p>
+                Não encontramos empresas para a busca realizada.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', path='js/empresas.js') }}"></script>
+
+{% endblock %}

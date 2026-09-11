@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard ESG
+{% endblock %}
+
+{% block page_title %}
+Dashboard ESG
+{% endblock %}
+
+{% block page_description %}
+Visão geral das emissões de carbono.
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- Banner -->
+
+    <section class="banner">
+
+        <div class="banner-icon">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+        </div>
+
+        <div>
+
+            <h3>Pipeline ESG</h3>
+
+            <p>
+                Última atualização realizada com sucesso.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Cards -->
+
+    <section class="cards">
+
+        <div class="card">
+
+            <div class="card-top">
+
+                <h4>Emissões Totais</h4>
+
+                <i class="fa-solid fa-earth-americas"></i>
+
+            </div>
+
+            <h2 id="totalCarbono">
+                --
+            </h2>
+
+            <span>tCO₂e</span>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-top">
+
+                <h4>Escopo 1</h4>
+
+                <i class="fa-solid fa-industry"></i>
+
+            </div>
+
+            <h2 id="escopo1">
+                --
+            </h2>
+
+            <span>tCO₂e</span>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-top">
+
+                <h4>Escopo 2</h4>
+
+                <i class="fa-solid fa-bolt"></i>
+
+            </div>
+
+            <h2 id="escopo2">
+                --
+            </h2>
+
+            <span>tCO₂e</span>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-top">
+
+                <h4>Escopo 3</h4>
+
+                <i class="fa-solid fa-truck"></i>
+
+            </div>
+
+            <h2 id="escopo3">
+                --
+            </h2>
+
+            <span>tCO₂e</span>
+
+        </div>
+
+    </section>
+
+    <!-- Gráficos -->
+
+    <section class="charts">
+
+        <div class="chart-large">
+
+            <h3>Evolução das Emissões</h3>
+
+            <canvas id="graficoLinha"></canvas>
+
+        </div>
+
+        <div class="chart-small">
+
+            <h3>Distribuição por Escopo</h3>
+
+            <canvas id="graficoPizza"></canvas>
+
+        </div>
+
+    </section>
+
+    <!-- Linha inferior -->
+
+    <section class="bottom-grid">
+
+        <div class="empresas">
+
+            <h3>Empresas</h3>
+
+            <div id="listaEmpresas">
+
+            </div>
+
+        </div>
+
+        <div class="ultimos">
+
+            <h3>Últimos Relatórios</h3>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Empresa</th>
+
+                        <th>Ano</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="ultimosRelatorios">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="/static/js/dashboard.js"></script>
+
+{% endblock %}

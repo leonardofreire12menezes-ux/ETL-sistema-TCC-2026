@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Carbon Dashboard{% endblock %}</title>
+
+    <!-- CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/dashboard.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/empresas.css') }}"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Ícones -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <style>
+      /* A página inteira não participa da animação */
+      @view-transition {
+        navigation: auto;
+      }
+
+      /* Sidebar permanece completamente estática */
+      .sidebar {
+        view-transition-name: none;
+      }
+
+      /* Apenas o conteúdo recebe a transição */
+      .main-content {
+        view-transition-name: main-content;
+      }
+
+      /* Remove o fundo padrão da transição */
+      ::view-transition {
+        background: transparent;
+      }
+
+      /* Conteúdo antigo desaparece */
+      ::view-transition-old(main-content) {
+        animation: fadeOut 0.25s ease forwards;
+      }
+
+      /* Conteúdo novo aparece */
+      ::view-transition-new(main-content) {
+        animation: fadeIn 0.35s ease forwards;
+      }
+
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+        }
+
+        to {
+          opacity: 0;
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-old(main-content),
+        ::view-transition-new(main-content) {
+          animation: none;
+        }
+      }
+    </style>
+    
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <!-- Logo -->
+        <div class="logo">
+          <span class="logo-small">CENTRAL ESG</span>
+          <h1>Emissão<span>C02</span></h1>
+        </div>
+
+        <!-- Menu -->
+        <nav class="menu">
+          <a href="/" class="menu-item active">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a href="/empresas" class="menu-item">
+            <i class="fa-solid fa-building"></i>
+            <span>Empresas</span>
+          </a>
+
+          <a href="/relatorios" class="menu-item">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Relatórios</span>
+          </a>
+
+          <a href="/emissoes" class="menu-item">
+            <i class="fa-solid fa-leaf"></i>
+            <span>Emissões</span>
+          </a>
+
+          <a href="/analytics" class="menu-item">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Analytics</span>
+          </a>
+
+          <a href="/configuracoes" class="menu-item">
+            <i class="fa-solid fa-gear"></i>
+            <span>Configurações</span>
+          </a>
+        </nav>
+
+        <!-- Card inferior -->
+        <div class="sidebar-card">
+          <div class="card-icon">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+
+          <h3>Pipeline ESG</h3>
+
+          <p>
+            Faça upload dos relatórios em PDF e acompanhe automaticamente a
+            extração das emissões de carbono.
+          </p>
+        </div>
+      </aside>
+      <!-- Conteúdo -->
+      <main class="main-content">
+        <header class="header">
+          <div class="header-left">
+            <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+
+            <p>
+              {% block page_description %} Bem-vindo ao Carbon Insight {%
+              endblock %}
+            </p>
+          </div>
+
+          <div class="header-right">
+            <!-- Pesquisa -->
+
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+
+              <input type="text" placeholder="Pesquisar empresa..." />
+            </div>
+
+            <!-- Botão Upload -->
+
+            <button class="upload-btn">
+              <i class="fa-solid fa-upload"></i>
+
+              Novo Relatório
+            </button>
+
+            <!-- Perfil -->
+
+            <div class="profile">
+              <div class="avatar">L</div>
+
+              <div>
+                <h4>Leonardo</h4>
+
+                <span>Administrador</span>
+              </div>
+            </div>
+          </div>
+        </header>
+        <header class="header">{% block header %} {% endblock %}</header>
+
+        <!-- Conteúdo da página -->
+        <section class="content">{% block content %} {% endblock %}</section>
+      </main>
+    </div>
+
+    <!-- Js do base.html (não confundir com o js das outras aplicações, esse aqui é)-->
+
+    <!-- Js das aplicações -->
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
