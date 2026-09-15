@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}
+Configurações
+{% endblock %}
+
+{% block page_title %}
+Configurações
+{% endblock %}
+
+{% block page_description %}
+Gerencie as preferências e configurações do sistema.
+{% endblock %}
+
+{% block content %}
+
+<div class="configuracoes">
+
+
+    <!-- Perfil -->
+
+    <section class="config-card">
+
+        <div class="config-header">
+
+            <div class="config-icon">
+
+                <i class="fa-solid fa-user"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Perfil</h3>
+
+                <p>
+                    Informações do usuário administrador.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>Nome</label>
+
+                <input
+                    type="text"
+                    id="nomeUsuario"
+                    value="Leonardo"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>E-mail</label>
+
+                <input
+                    type="email"
+                    id="emailUsuario"
+                    placeholder="seu@email.com"
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="config-actions">
+
+            <button id="salvarPerfil" class="primary-btn">
+
+                <i class="fa-solid fa-check"></i>
+
+                Salvar alterações
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Processamento -->
+
+    <section class="config-card">
+
+        <div class="config-header">
+
+            <div class="config-icon">
+
+                <i class="fa-solid fa-gears"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Processamento</h3>
+
+                <p>
+                    Configure o comportamento do pipeline ESG.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="config-options">
+
+
+            <div class="config-option">
+
+                <div>
+
+                    <strong>Processamento automático</strong>
+
+                    <p>
+                        Processar automaticamente os PDFs enviados.
+                    </p>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="processamentoAutomatico"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="config-option">
+
+                <div>
+
+                    <strong>Gerar relatório automaticamente</strong>
+
+                    <p>
+                        Gerar o resultado após a conclusão do processamento.
+                    </p>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="gerarRelatorio"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="config-option">
+
+                <div>
+
+                    <strong>Notificações</strong>
+
+                    <p>
+                        Avisar quando um relatório terminar de ser processado.
+                    </p>
+
+                </div>
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="notificacoes"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Sistema -->
+
+    <section class="config-card">
+
+        <div class="config-header">
+
+            <div class="config-icon">
+
+                <i class="fa-solid fa-server"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Status do Sistema</h3>
+
+                <p>
+                    Informações sobre os serviços da aplicação.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="system-status">
+
+
+            <div class="status-item">
+
+                <span>API FastAPI</span>
+
+                <span class="status online">
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Online
+
+                </span>
+
+            </div>
+
+
+            <div class="status-item">
+
+                <span>Pipeline ESG</span>
+
+                <span class="status online">
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Ativo
+
+                </span>
+
+            </div>
+
+
+            <div class="status-item">
+
+                <span>Banco de dados</span>
+
+                <span
+                    id="statusBanco"
+                    class="status online"
+                >
+
+                    <i class="fa-solid fa-circle"></i>
+
+                    Conectado
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="/static/js/configuracoes.js"></script>
+
+{% endblock %}

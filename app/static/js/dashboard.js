@@ -1,5 +1,5 @@
-const respostaApi = "http://127.0.0.1:8000/api/dashboard/resumo"
-const distribuicaEscoposApi = "http://127.0.0.1:8000/api/dashboard/distribuicao-escopos"
+const resumoApi = "api/dashboard/resumo"
+const distribuicaEscoposApi = "api/dashboard/distribuicao-escopos"
 
 document.addEventListener("DOMContentLoaded", async ()=>{
 
@@ -19,7 +19,7 @@ async function carregarResumo(){
 
     try{
 
-        const resposta = await fetch(respostaApi);
+        const resposta = await fetch(resumoApi);
 
         const dados = await resposta.json();
 

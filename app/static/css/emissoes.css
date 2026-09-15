@@ -1,0 +1,627 @@
+/* =========================================================
+   EMISSÕES
+   CSS exclusivo da página de Emissões
+   ========================================================= */
+
+.emissoes {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   FILTROS
+   ========================================================= */
+
+.emissoes-filtros {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 16px;
+    align-items: end;
+
+    padding: 20px;
+    margin-bottom: 24px;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+
+    box-sizing: border-box;
+}
+
+.emissoes-filtro {
+    min-width: 0;
+}
+
+.emissoes-filtro label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.emissoes-filtro select {
+    width: 100%;
+    height: 42px;
+
+    padding: 0 12px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: #374151;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.emissoes-filtro select:hover {
+    border-color: #b8c0cc;
+}
+
+.emissoes-filtro select:focus {
+    border-color: #16a34a;
+
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10);
+}
+
+
+/* =========================================================
+   BOTÃO FILTRAR
+   ========================================================= */
+
+.emissoes-filter-btn {
+    height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 0 18px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: #166534;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.emissoes-filter-btn:hover {
+    background: #14532d;
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 5px 14px rgba(22, 101, 52, 0.18);
+}
+
+.emissoes-filter-btn:active {
+    transform: translateY(0);
+}
+
+.emissoes-filter-btn i {
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.emissoes-cards {
+    width: 100%;
+    min-width: 0;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 18px;
+
+    margin-bottom: 24px;
+}
+
+.emissao-card {
+    min-width: 0;
+
+    padding: 20px;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.emissao-card:hover {
+    transform: translateY(-2px);
+
+    border-color: #d1d5db;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.emissao-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.emissao-card-top h4 {
+    margin: 0;
+
+    min-width: 0;
+
+    color: #6b7280;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.emissao-card-top i {
+    flex: 0 0 auto;
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: #f0fdf4;
+    color: #16a34a;
+
+    font-size: 15px;
+}
+
+.emissao-card h2 {
+    margin: 14px 0 4px;
+
+    color: #111827;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+
+    line-height: 1.2;
+
+    word-break: break-word;
+}
+
+.emissao-card > span {
+    display: block;
+
+    color: #9ca3af;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   GRÁFICOS
+   ========================================================= */
+
+.emissoes-charts {
+    width: 100%;
+    min-width: 0;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+
+    gap: 18px;
+
+    margin-bottom: 24px;
+}
+
+.emissoes-chart {
+    min-width: 0;
+
+    padding: 20px;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+}
+
+.emissoes-chart h3 {
+    margin: 0 0 18px;
+
+    color: #111827;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.emissoes-chart-canvas {
+    position: relative;
+
+    width: 100%;
+    height: 320px;
+
+    min-width: 0;
+
+    box-sizing: border-box;
+}
+
+.emissoes-chart-canvas canvas {
+    display: block;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+}
+
+
+/* =========================================================
+   TABELA
+   ========================================================= */
+
+.emissoes-table {
+    width: 100%;
+    min-width: 0;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+}
+
+.emissoes-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 20px 20px 16px;
+
+    box-sizing: border-box;
+}
+
+.emissoes-section-header h3 {
+    margin: 0 0 5px;
+
+    color: #111827;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.emissoes-section-header p {
+    margin: 0;
+
+    color: #9ca3af;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   CONTAINER DA TABELA
+   ========================================================= */
+
+.emissoes-table-container {
+    width: 100%;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    box-sizing: border-box;
+}
+
+.emissoes-table-container table {
+    width: 100%;
+
+    min-width: 700px;
+
+    border-collapse: collapse;
+
+    font-size: 13px;
+}
+
+.emissoes-table-container thead {
+    background: #f9fafb;
+}
+
+.emissoes-table-container th {
+    padding: 13px 20px;
+
+    border-top: 1px solid #f0f0f0;
+    border-bottom: 1px solid #e5e7eb;
+
+    color: #6b7280;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    white-space: nowrap;
+}
+
+.emissoes-table-container td {
+    padding: 15px 20px;
+
+    border-bottom: 1px solid #f0f0f0;
+
+    color: #374151;
+
+    font-size: 13px;
+
+    vertical-align: middle;
+}
+
+.emissoes-table-container tbody tr {
+    transition: background 0.15s ease;
+}
+
+.emissoes-table-container tbody tr:hover {
+    background: #f9fafb;
+}
+
+.emissoes-table-container tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* =========================================================
+   PAGINAÇÃO
+   ========================================================= */
+
+.emissoes-paginacao {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 14px 20px;
+
+    border-top: 1px solid #f0f0f0;
+
+    box-sizing: border-box;
+}
+
+.paginas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    flex-wrap: wrap;
+}
+
+.pagina-btn,
+.pagina-numero {
+    height: 34px;
+    min-width: 34px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 0 10px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #374151;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.pagina-btn:hover:not(:disabled),
+.pagina-numero:hover {
+    border-color: #16a34a;
+    color: #166534;
+    background: #f0fdf4;
+}
+
+.pagina-numero.ativa {
+    border-color: #166534;
+    background: #166534;
+    color: #ffffff;
+}
+
+.pagina-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pagina-info {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .emissoes-paginacao {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .pagina-btn {
+        flex: 1;
+    }
+
+    .paginas {
+        order: -1;
+        width: 100%;
+    }
+}
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 1200px) {
+
+    .emissoes-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .emissoes-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emissoes-chart-canvas {
+        height: 300px;
+    }
+}
+
+
+@media (max-width: 900px) {
+
+    .emissoes-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .emissoes-filter-btn {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .emissoes-filtros {
+        grid-template-columns: 1fr;
+
+        padding: 16px;
+    }
+
+    .emissoes-cards {
+        grid-template-columns: 1fr;
+
+        gap: 14px;
+    }
+
+    .emissoes-chart {
+        padding: 16px;
+    }
+
+    .emissoes-chart-canvas {
+        height: 280px;
+    }
+
+    .emissoes-section-header {
+        padding: 16px;
+    }
+
+    .emissao-card {
+        padding: 18px;
+    }
+}
+
+
+/* =========================================================
+   ANIMAÇÃO
+   ========================================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    .emissoes-filtros,
+    .emissao-card,
+    .emissoes-chart,
+    .emissoes-table {
+        animation: emissoesFadeUp 0.45s ease both;
+    }
+
+    .emissao-card:nth-child(2) {
+        animation-delay: 0.05s;
+    }
+
+    .emissao-card:nth-child(3) {
+        animation-delay: 0.10s;
+    }
+
+    .emissao-card:nth-child(4) {
+        animation-delay: 0.15s;
+    }
+
+    .emissoes-chart:nth-child(2) {
+        animation-delay: 0.10s;
+    }
+}
+
+@keyframes emissoesFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

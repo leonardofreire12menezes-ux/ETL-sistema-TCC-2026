@@ -1,9 +1,6 @@
-const empresasApi = "http://127.0.0.1:8000/api/dashboard/empresas";
+const empresasApi = "api/dashboard/empresas";
 
 let empresas = [];
-
-
-/* INICIALIZAÇÃO */
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -21,9 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 });
-
-
-/* BUSCAR EMPRESAS NA API */
 
 async function carregarEmpresas() {
 
@@ -71,8 +65,6 @@ async function carregarEmpresas() {
     }
 }
 
-
-/* RENDERIZAR EMPRESAS */
 
 function renderizarEmpresas(lista) {
 
@@ -150,9 +142,6 @@ function renderizarEmpresas(lista) {
     });
 }
 
-
-/* FILTRO */
-
 function filtrarEmpresas(termo) {
 
     const resultado = empresas.filter(empresa => {
@@ -177,9 +166,6 @@ function filtrarEmpresas(termo) {
     renderizarEmpresas(resultado);
 }
 
-
-/* QUANTIDADE */
-
 function atualizarQuantidade(quantidade) {
 
     const elemento =
@@ -187,9 +173,6 @@ function atualizarQuantidade(quantidade) {
 
     elemento.textContent = quantidade;
 }
-
-
-/* FORMATAÇÃO */
 
 function formatarNumero(valor) {
 

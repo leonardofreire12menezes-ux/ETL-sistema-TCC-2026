@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}
+Emissões
+{% endblock %}
+
+{% block page_title %}
+Emissões
+{% endblock %}
+
+{% block page_description %}
+Acompanhe e analise as emissões de carbono das empresas.
+{% endblock %}
+
+{% block content %}
+
+<div class="emissoes">
+
+    <!-- =====================================================
+         FILTROS
+         ===================================================== -->
+
+    <section class="emissoes-filtros">
+
+        <div class="emissoes-filtro">
+            <label for="filtroEmpresa">Empresa</label>
+
+            <select id="filtroEmpresa">
+                <option value="">Todas as empresas</option>
+            </select>
+        </div>
+
+
+        <div class="emissoes-filtro">
+            <label for="filtroAno">Ano</label>
+
+            <select id="filtroAno">
+                <option value="">Todos os anos</option>
+            </select>
+        </div>
+
+
+        <div class="emissoes-filtro">
+            <label for="filtroEscopo">Escopo</label>
+
+            <select id="filtroEscopo">
+
+                <option value="">
+                    Todos os escopos
+                </option>
+
+                <option value="1">
+                    Escopo 1
+                </option>
+
+                <option value="2">
+                    Escopo 2
+                </option>
+
+                <option value="3">
+                    Escopo 3
+                </option>
+
+            </select>
+        </div>
+
+
+        <button
+            id="btnFiltrar"
+            class="emissoes-filter-btn"
+            type="button"
+        >
+
+            <i class="fa-solid fa-filter"></i>
+
+            Filtrar
+
+        </button>
+
+    </section>
+
+
+    <!-- =====================================================
+         CARDS
+         ===================================================== -->
+
+    <section class="emissoes-cards">
+
+
+        <!-- Emissões totais -->
+
+        <div class="emissao-card">
+
+            <div class="emissao-card-top">
+
+                <h4>
+                    Emissões Totais
+                </h4>
+
+                <i class="fa-solid fa-earth-americas"></i>
+
+            </div>
+
+
+            <h2 id="totalEmissoes">
+                --
+            </h2>
+
+
+            <span>
+                tCO₂e
+            </span>
+
+        </div>
+
+
+        <!-- Escopo 1 -->
+
+        <div class="emissao-card">
+
+            <div class="emissao-card-top">
+
+                <h4>
+                    Escopo 1
+                </h4>
+
+                <i class="fa-solid fa-industry"></i>
+
+            </div>
+
+
+            <h2 id="totalEscopo1">
+                --
+            </h2>
+
+
+            <span>
+                tCO₂e
+            </span>
+
+        </div>
+
+
+        <!-- Escopo 2 -->
+
+        <div class="emissao-card">
+
+            <div class="emissao-card-top">
+
+                <h4>
+                    Escopo 2
+                </h4>
+
+                <i class="fa-solid fa-bolt"></i>
+
+            </div>
+
+
+            <h2 id="totalEscopo2">
+                --
+            </h2>
+
+
+            <span>
+                tCO₂e
+            </span>
+
+        </div>
+
+
+        <!-- Escopo 3 -->
+
+        <div class="emissao-card">
+
+            <div class="emissao-card-top">
+
+                <h4>
+                    Escopo 3
+                </h4>
+
+                <i class="fa-solid fa-truck"></i>
+
+            </div>
+
+
+            <h2 id="totalEscopo3">
+                --
+            </h2>
+
+
+            <span>
+                tCO₂e
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         GRÁFICOS
+         ===================================================== -->
+
+    <section class="emissoes-charts">
+
+
+        <!-- Gráfico de evolução -->
+
+        <div class="emissoes-chart emissoes-chart-large">
+
+            <h3>
+                Evolução das Emissões
+            </h3>
+
+
+            <div class="emissoes-chart-canvas">
+
+                <canvas id="graficoEmissoes"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <!-- Gráfico por escopo -->
+
+        <div class="emissoes-chart emissoes-chart-small">
+
+            <h3>
+                Emissões por Escopo
+            </h3>
+
+
+            <div class="emissoes-chart-canvas">
+
+                <canvas id="graficoEscopos"></canvas>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         TABELA DE EMISSÕES
+         ===================================================== -->
+
+    <section class="emissoes-table">
+
+
+        <!-- Cabeçalho -->
+
+        <div class="emissoes-section-header">
+
+            <div>
+
+                <h3>
+                    Detalhamento das Emissões
+                </h3>
+
+                <p>
+                    Dados extraídos dos relatórios processados.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Container da tabela -->
+
+        <div class="emissoes-table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Empresa
+                        </th>
+
+                        <th>
+                            Ano
+                        </th>
+
+                        <th>
+                            Escopo
+                        </th>
+
+                        <th>
+                            Categoria
+                        </th>
+
+                        <th>
+                            Emissões
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="tabelaEmissoes">
+
+                    <!--
+                        Os dados são inseridos
+                        automaticamente pelo JavaScript.
+                    -->
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             PAGINAÇÃO
+             ================================================= -->
+
+        <div class="emissoes-paginacao">
+
+
+            <!-- Página anterior -->
+
+            <button
+                id="paginaAnterior"
+                class="pagina-btn"
+                type="button"
+            >
+
+                <i class="fa-solid fa-chevron-left"></i>
+
+                Anterior
+
+            </button>
+
+
+            <!-- Números das páginas -->
+
+            <div
+                id="paginas"
+                class="paginas"
+            >
+
+                <!--
+                    Os botões das páginas
+                    serão criados pelo JavaScript.
+                -->
+
+            </div>
+
+
+            <!-- Próxima página -->
+
+            <button
+                id="paginaProxima"
+                class="pagina-btn"
+                type="button"
+            >
+
+                Próxima
+
+                <i class="fa-solid fa-chevron-right"></i>
+
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<!-- Chart.js -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<!-- JavaScript da página de Emissões -->
+
+<script src="{{ url_for('static', path='js/emissoes.js') }}"></script>
+
+{% endblock %}

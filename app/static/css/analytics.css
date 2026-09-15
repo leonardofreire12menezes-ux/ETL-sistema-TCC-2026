@@ -1,0 +1,181 @@
+/* =========================================
+   ANALYTICS
+========================================= */
+
+.analytics {
+    width: 100%;
+    max-width: 100%;
+
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 24px;
+
+    padding: 30px 40px;
+}
+
+
+/* =========================================
+   CARDS
+========================================= */
+
+.analytics-cards {
+    width: 100%;
+    min-width: 0;
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 18px;
+}
+
+.analytics-cards > * {
+    min-width: 0;
+}
+
+
+/* =========================================
+   ÁREA DOS GRÁFICOS
+========================================= */
+
+.chart-full,
+.chart-box,
+.ranking {
+    width: 100%;
+    min-width: 0;
+
+    background: white;
+
+    border-radius: 16px;
+
+    padding: 24px;
+
+    overflow: hidden;
+}
+
+
+/* =========================================
+   GRÁFICO PRINCIPAL
+========================================= */
+
+.chart-full {
+    min-height: 350px;
+
+    position: relative;
+}
+
+
+/* =========================================
+   GRID DE GRÁFICOS
+========================================= */
+
+.analytics-grid {
+    width: 100%;
+    min-width: 0;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap: 24px;
+}
+
+
+/* =========================================
+   BOX DOS GRÁFICOS
+========================================= */
+
+.chart-box {
+    min-height: 320px;
+
+    position: relative;
+}
+
+
+/* =========================================
+   CANVAS CHART.JS
+========================================= */
+
+.chart-full canvas,
+.chart-box canvas {
+    display: block;
+
+    max-width: 100%;
+}
+
+
+/* =========================================
+   RANKING
+========================================= */
+
+.ranking {
+    width: 100%;
+    min-width: 0;
+
+    overflow-x: auto;
+}
+
+
+/* =========================================
+   TABELAS DO RANKING
+========================================= */
+
+.ranking table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 600px;
+}
+
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 1200px) {
+
+    .analytics {
+        padding: 28px 30px;
+    }
+
+    .analytics-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    .analytics {
+        padding: 20px;
+        gap: 18px;
+    }
+
+    .analytics-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-full,
+    .chart-box,
+    .ranking {
+        padding: 18px;
+    }
+
+    .chart-full {
+        min-height: 300px;
+    }
+
+    .chart-box {
+        min-height: 280px;
+    }
+}
