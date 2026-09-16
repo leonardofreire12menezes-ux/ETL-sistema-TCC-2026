@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Login - EmissãoCO2</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', path='css/auth.css') }}"
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    <div class="auth-page">
+      <div class="auth-card">
+        <!-- Logo -->
+        <div class="auth-brand">
+          <span>CENTRAL ESG</span>
+          <h1>Emissão<span>CO2</span></h1>
+        </div>
+
+        <!-- Cabeçalho -->
+        <div class="auth-header">
+          <div class="auth-icon">
+            <i class="fa-solid fa-right-to-bracket"></i>
+          </div>
+
+          <h2>Bem-vindo de volta</h2>
+
+          <p>Entre na sua conta para acessar o painel ESG.</p>
+        </div>
+
+        <!-- Erro -->
+        {% if erro %}
+        <div class="auth-message error">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span>{{ erro }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Formulário -->
+        <form class="auth-form" method="POST" action="/api/login">
+          <!-- E-mail -->
+          <div class="form-group">
+            <label for="email"> E-mail </label>
+
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope"></i>
+
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="seu@email.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Senha -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="senha"> Senha </label>
+            </div>
+
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock"></i>
+
+              <input
+                type="password"
+                id="senha"
+                name="senha"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                class="password-toggle"
+                data-target="senha"
+                aria-label="Mostrar senha"
+              >
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="link-esqueci-senha">
+            <a href="/esqueci_senha"> Esqueci a senha! </a>
+          </div>
+
+          <!-- Lembrar -->
+          <div class="terms">
+            <label>
+              <input type="checkbox" name="lembrar" value="1" />
+
+              <span> Lembrar de mim </span>
+            </label>
+          </div>
+
+          <!-- Botão -->
+          <button type="submit" class="auth-submit">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Entrar
+          </button>
+        </form>
+
+        <!-- Rodapé -->
+        <div class="auth-footer">
+          <p>
+            Ainda não possui uma conta?
+
+            <a href="/registro_de_conta"> Criar conta </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', path='js/auth.js') }}"></script>
+  </body>
+</html>

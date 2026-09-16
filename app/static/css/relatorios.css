@@ -1,6 +1,6 @@
-/* =========================================
+/* =========================================================
    RELATÓRIOS
-========================================= */
+   ========================================================= */
 
 .relatorios {
     width: 100%;
@@ -10,197 +10,407 @@
     display: flex;
     flex-direction: column;
 
-    gap: 24px;
+    gap: 20px;
 
-    padding: 30px 40px;
+    box-sizing: border-box;
 }
 
 
-/* =========================================
-   FILTROS
-========================================= */
+/* =========================================================
+   TOOLBAR
+   ========================================================= */
 
-.relatorios-filtros {
+.relatorios-toolbar {
     width: 100%;
     max-width: 100%;
     min-width: 0;
 
     display: flex;
-    align-items: flex-end;
+    align-items: center;
 
-    flex-wrap: wrap;
+    gap: 12px;
 
-    gap: 16px;
-
-    background: white;
-
-    padding: 20px;
-
-    border-radius: 16px;
-
-    border: 1px solid #E8E8E8;
+    box-sizing: border-box;
 }
 
-.relatorio-filtro {
+
+/* =========================================================
+   BUSCA
+   ========================================================= */
+
+.relatorios-toolbar .search-box {
+    width: 320px;
+    height: 44px;
+
+    flex: 0 0 320px;
+
     display: flex;
-    flex-direction: column;
+    align-items: center;
 
-    gap: 7px;
+    padding: 0 13px;
 
-    min-width: 0;
+    background: #ffffff;
+
+    border: 1px solid #d9dee5;
+    border-radius: 9px;
+
+    box-sizing: border-box;
+
+    box-shadow: none;
 }
 
-.relatorio-filtro label {
-    font-size: 13px;
 
-    font-weight: 600;
+.relatorios-toolbar .search-box i {
+    display: block;
 
-    color: #444;
+    flex-shrink: 0;
+
+    width: 16px;
+
+    margin-left: -25px;
+
+    color: #7b8794;
+
+    font-size: 14px;
 }
 
-.relatorio-filtro input,
-.relatorio-filtro select {
-    min-width: 180px;
 
-    padding: 11px 14px;
+.relatorios-toolbar .search-box input {
+    width: 100%;
+    height: 100%;
 
-    border: 1px solid #DCDCDC;
+    padding: 10px;
 
-    border-radius: 10px;
+    border: none;
+    outline: none;
 
-    background: white;
+
+    background: transparent;
 
     color: #333;
 
-    font-family: 'Inter', sans-serif;
+    font-family: "Inter", sans-serif;
+
+    font-size: 13px;
+}
+
+
+.relatorios-toolbar .search-box input::placeholder {
+    color: #9aa4b2;
+}
+
+
+/* =========================================================
+   FILTROS
+   ========================================================= */
+
+.relatorios-toolbar select {
+    width: 150px;
+    height: 44px;
+
+    flex: 0 0 150px;
+
+    padding: 0 12px;
+
+    border: 1px solid #d9dee5;
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #374151;
+
+    font-family: "Inter", sans-serif;
+
+    font-size: 13px;
 
     outline: none;
 
+    cursor: pointer;
+
+    box-sizing: border-box;
+
     transition:
-        border-color .2s ease,
-        box-shadow .2s ease;
-}
-
-.relatorio-filtro input {
-    width: 260px;
-}
-
-.relatorio-filtro input:focus,
-.relatorio-filtro select:focus {
-    border-color: #0B5D52;
-
-    box-shadow: 0 0 0 3px rgba(11, 93, 82, .08);
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 
-/* =========================================
-   LISTA DE RELATÓRIOS
-========================================= */
+.relatorios-toolbar select:hover {
+    border-color: #b9c2cc;
+}
 
-.lista-relatorios {
+
+.relatorios-toolbar select:focus {
+    border-color: #0b5d52;
+
+    box-shadow: 0 0 0 3px rgba(11, 93, 82, 0.08);
+}
+
+
+/* =========================================================
+   CARD
+   ========================================================= */
+
+.relatorios-card {
     width: 100%;
     max-width: 100%;
     min-width: 0;
 
-    background: white;
+    background: #ffffff;
 
-    border-radius: 18px;
+    border: 1px solid #e5e8eb;
 
-    overflow-x: auto;
+    border-radius: 12px;
 
-    border: 1px solid #E8E8E8;
+    overflow: hidden;
+
+    box-sizing: border-box;
 }
 
 
-/* =========================================
-   TABELA
-========================================= */
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
 
-.lista-relatorios table {
-    width: 100%;
+.relatorios-card .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-    min-width: 900px;
+    gap: 20px;
 
-    border-collapse: collapse;
+    padding: 20px 22px;
+
+    box-sizing: border-box;
 }
 
-.lista-relatorios thead {
-    background: #FAFAFA;
+
+.relatorios-card .section-header h3 {
+    margin: 0 0 5px;
+
+    color: #172033;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 16px;
+
+    font-weight: 600;
 }
 
-.lista-relatorios th {
-    padding: 17px 18px;
 
-    text-align: left;
+.relatorios-card .section-header p {
+    margin: 0;
 
-    color: #666;
+    color: #8a94a3;
 
-    font-size: 13px;
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   BOTÃO NOVO RELATÓRIO
+   ========================================================= */
+
+.relatorios-card .upload-btn {
+    height: 40px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 0 16px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #0b655b;
+
+    color: #ffffff;
+
+    font-family: "Inter", sans-serif;
+
+    font-size: 12px;
 
     font-weight: 600;
 
     white-space: nowrap;
 
-    border-bottom: 1px solid #EAEAEA;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.15s ease;
 }
 
-.lista-relatorios td {
-    padding: 17px 18px;
 
-    color: #333;
+.relatorios-card .upload-btn:hover {
+    background: #09564e;
 
-    font-size: 13px;
+    transform: translateY(-1px);
+}
+
+
+.relatorios-card .upload-btn:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   TABELA
+   ========================================================= */
+
+.relatorios-card .table-container {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+
+    box-sizing: border-box;
+}
+
+
+.relatorios-card table {
+    width: 100%;
+
+    min-width: 850px;
+
+    border-collapse: collapse;
+
+    table-layout: fixed;
+}
+
+
+.relatorios-card thead {
+    background: #f7f9fa;
+}
+
+
+.relatorios-card th {
+    height: 46px;
+
+    padding: 0 16px;
+
+    border-top: 1px solid #edf0f2;
+    border-bottom: 1px solid #e5e9ed;
+
+    color: #0b655b;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    text-align: left;
 
     white-space: nowrap;
-
-    border-bottom: 1px solid #EEEEEE;
-}
-
-.lista-relatorios tbody tr {
-    transition: background-color .2s ease;
-}
-
-.lista-relatorios tbody tr:hover {
-    background: #F8FAF9;
-}
-
-.lista-relatorios tbody tr:last-child td {
-    border-bottom: none;
 }
 
 
-/* =========================================
-   NOME DO ARQUIVO
-========================================= */
+.relatorios-card td {
+    height: 50px;
+
+    padding: 0 16px;
+
+    border-bottom: 1px solid #edf0f2;
+
+    color: #4b5563;
+
+    font-size: 12px;
+
+    vertical-align: middle;
+}
+
+
+.relatorios-card tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+
+.relatorios-card tbody tr:hover {
+    background: #f8fbfa;
+}
+
+
+/* =========================================================
+   COLUNAS
+   ========================================================= */
+
+.relatorios-card th:nth-child(1),
+.relatorios-card td:nth-child(1) {
+    width: 21%;
+}
+
+.relatorios-card th:nth-child(2),
+.relatorios-card td:nth-child(2) {
+    width: 10%;
+}
+
+.relatorios-card th:nth-child(3),
+.relatorios-card td:nth-child(3) {
+    width: 25%;
+}
+
+.relatorios-card th:nth-child(4),
+.relatorios-card td:nth-child(4) {
+    width: 15%;
+}
+
+.relatorios-card th:nth-child(5),
+.relatorios-card td:nth-child(5) {
+    width: 13%;
+}
+
+.relatorios-card th:nth-child(6),
+.relatorios-card td:nth-child(6) {
+    width: 16%;
+}
+
+
+/* =========================================================
+   ARQUIVO
+   ========================================================= */
 
 .nome-arquivo {
     display: flex;
 
     align-items: center;
 
-    gap: 10px;
+    gap: 9px;
 
-    max-width: 280px;
+    max-width: 100%;
 
     overflow: hidden;
 
-    text-overflow: ellipsis;
-
     white-space: nowrap;
+
+    text-overflow: ellipsis;
 }
+
 
 .nome-arquivo i {
-    color: #0B5D52;
-
-    font-size: 17px;
-
     flex-shrink: 0;
+
+    color: #0b5d52;
+
+    font-size: 15px;
 }
 
 
-/* =========================================
+.nome-arquivo span {
+    overflow: hidden;
+
+    white-space: nowrap;
+
+    text-overflow: ellipsis;
+}
+
+
+/* =========================================================
    STATUS
-========================================= */
+   ========================================================= */
 
 .status {
     display: inline-flex;
@@ -208,127 +418,152 @@
     align-items: center;
     justify-content: center;
 
-    padding: 6px 12px;
+    min-width: 82px;
 
-    border-radius: 20px;
+    height: 27px;
 
-    font-size: 12px;
+    padding: 0 10px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
 
     font-weight: 600;
 
     white-space: nowrap;
+
+    box-sizing: border-box;
 }
+
 
 .status-pendente {
-    background: #FFF5DD;
-
-    color: #9A7200;
+    background: #fff5dd;
+    color: #9a7200;
 }
+
 
 .status-processando {
-    background: #EAF2FF;
-
-    color: #3267B1;
+    background: #eaf2ff;
+    color: #3267b1;
 }
+
 
 .status-concluido {
-    background: #E8F5F1;
-
-    color: #0B5D52;
+    background: #e8f5f1;
+    color: #0b5d52;
 }
+
 
 .status-erro {
-    background: #FDECEC;
-
-    color: #B42318;
+    background: #fdecec;
+    color: #b42318;
 }
 
 
-/* =========================================
+/* =========================================================
    AÇÕES
-========================================= */
+   ========================================================= */
 
 .relatorio-acoes {
     display: flex;
 
     align-items: center;
 
-    gap: 8px;
+    gap: 6px;
 }
 
-.relatorio-acao {
-    width: 34px;
-    height: 34px;
 
-    display: flex;
+.relatorio-acao {
+    width: 32px;
+    height: 32px;
+
+    display: inline-flex;
 
     align-items: center;
     justify-content: center;
 
-    border: none;
+    padding: 0;
 
-    border-radius: 9px;
+    border: 1px solid #e1e6ea;
 
-    background: #F3F6F5;
+    border-radius: 7px;
 
-    color: #0B5D52;
+    background: #ffffff;
+
+    color: #66717f;
+
+    font-size: 12px;
 
     cursor: pointer;
 
     transition:
-        background-color .2s ease,
-        transform .2s ease;
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease;
 }
 
+
 .relatorio-acao:hover {
-    background: #E3F1ED;
+    background: #f0f8f6;
+
+    border-color: #b8dcd6;
+
+    color: #0b655b;
 
     transform: translateY(-1px);
 }
 
 
-/* =========================================
-   ESTADO VAZIO
-========================================= */
+/* =========================================================
+   VAZIO
+   ========================================================= */
 
 .relatorios-vazio {
     width: 100%;
 
-    padding: 60px 20px;
+    padding: 50px 20px;
 
     text-align: center;
 
-    color: #888;
+    color: #8a94a3;
+
+    box-sizing: border-box;
 }
+
 
 .relatorios-vazio i {
     display: block;
 
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 
-    font-size: 38px;
+    color: #b8ccc8;
 
-    color: #B8CCC8;
+    font-size: 32px;
 }
 
+
 .relatorios-vazio h3 {
-    margin-bottom: 6px;
+    margin: 0 0 6px;
 
     color: #555;
 
-    font-size: 17px;
+    font-size: 16px;
 }
+
 
 .relatorios-vazio p {
-    font-size: 13px;
+    margin: 0;
 
     color: #888;
+
+    font-size: 13px;
 }
 
 
-/* =========================================
+/* =========================================================
    LOADING
-========================================= */
+   ========================================================= */
 
 .relatorios-loading {
     display: flex;
@@ -342,83 +577,51 @@
 
     color: #777;
 
-    font-size: 14px;
-}
-
-.relatorios-loading i {
-    color: #0B5D52;
+    font-size: 13px;
 }
 
 
-/* =========================================
-   ANIMAÇÃO
-========================================= */
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
 
-.lista-relatorios {
-    animation: relatoriosEntrada .3s ease-out;
-}
+@media (max-width: 900px) {
 
-@keyframes relatoriosEntrada {
-    from {
-        opacity: 0;
-
-        transform: translateY(6px);
+    .relatorios-toolbar {
+        flex-wrap: wrap;
     }
 
-    to {
-        opacity: 1;
+    .relatorios-toolbar .search-box {
+        width: 100%;
 
-        transform: translateY(0);
-    }
-}
-
-
-/* =========================================
-   RESPONSIVIDADE
-========================================= */
-
-@media (max-width: 1200px) {
-
-    .relatorios {
-        padding: 28px 30px;
+        flex: 1 1 100%;
     }
 
-    .relatorios-filtros {
-        gap: 12px;
+    .relatorios-toolbar select {
+        flex: 1 1 180px;
+
+        width: auto;
     }
 
-    .relatorio-filtro input {
-        width: 220px;
-    }
 }
 
 
-@media (max-width: 800px) {
+@media (max-width: 600px) {
 
-    .relatorios {
-        padding: 20px;
-
-        gap: 18px;
-    }
-
-    .relatorios-filtros {
-        flex-direction: column;
-
+    .relatorios-card .section-header {
         align-items: stretch;
+
+        flex-direction: column;
     }
 
-    .relatorio-filtro {
+    .relatorios-card .upload-btn {
         width: 100%;
     }
 
-    .relatorio-filtro input,
-    .relatorio-filtro select {
+    .relatorios-toolbar select {
         width: 100%;
 
-        min-width: 0;
+        flex: 1 1 100%;
     }
 
-    .lista-relatorios {
-        border-radius: 14px;
-    }
 }

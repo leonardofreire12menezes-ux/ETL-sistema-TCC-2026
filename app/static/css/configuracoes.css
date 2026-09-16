@@ -1,57 +1,56 @@
-/* =========================================
+/* =========================================================
    CONFIGURAÇÕES
-========================================= */
+   ========================================================= */
 
 .configuracoes {
     width: 100%;
     min-width: 0;
 
-    padding: 32px 40px;
-
     display: flex;
     flex-direction: column;
 
-    gap: 24px;
+    gap: 22px;
 }
 
 
-/* =========================================
+/* =========================================================
    CARDS
-========================================= */
+   ========================================================= */
 
 .config-card {
     width: 100%;
     min-width: 0;
 
-    background: #FFFFFF;
+    background: #ffffff;
 
-    border: 1px solid #E7E7E7;
-
+    border: 1px solid #e5e9e7;
     border-radius: 18px;
 
-    padding: 24px;
+    padding: 26px 28px;
 
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    box-shadow: 0 5px 20px rgba(15, 40, 35, 0.045);
 
     transition:
-        transform .25s ease,
-        box-shadow .25s ease;
+        box-shadow 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+
+    animation: configCardEntrada 0.35s ease both;
 }
 
 .config-card:hover {
-    transform: translateY(-2px);
+    border-color: #d8e3e0;
 
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 8px 26px rgba(15, 40, 35, 0.07);
 }
 
 
-/* =========================================
-   CABEÇALHO DO CARD
-========================================= */
+/* =========================================================
+   CABEÇALHO
+   ========================================================= */
 
 .config-header {
     display: flex;
-
     align-items: center;
 
     gap: 14px;
@@ -60,62 +59,58 @@
 }
 
 .config-icon {
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
 
-    min-width: 46px;
+    flex-shrink: 0;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
 
-    border-radius: 13px;
+    border-radius: 12px;
 
-    background: #E8F5F1;
+    background: #e8f5f1;
+    color: #0b5d52;
 
-    color: #0B5D52;
+    font-size: 17px;
 }
 
-.config-icon i {
-    font-size: 18px;
-}
+.config-header h3 {
+    margin: 0;
 
-.config-header-text h3 {
-    color: #222;
+    color: #17201e;
 
-    font-family: 'Poppins', sans-serif;
-
-    font-size: 19px;
-
+    font-family: "Poppins", sans-serif;
+    font-size: 17px;
     font-weight: 600;
-
-    margin-bottom: 3px;
 }
 
-.config-header-text p {
-    color: #777;
+.config-header p {
+    margin: 3px 0 0;
 
-    font-size: 13px;
+    color: #7c8783;
+
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 
-/* =========================================
+/* =========================================================
    FORMULÁRIO
-========================================= */
+   ========================================================= */
 
-.config-form {
+.form-grid {
     width: 100%;
 
-    display: flex;
-    flex-direction: column;
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
 
     gap: 18px;
 }
 
 .form-group {
-    width: 100%;
-
     display: flex;
     flex-direction: column;
 
@@ -123,279 +118,364 @@
 }
 
 .form-group label {
-    color: #444;
+    color: #4c5754;
 
-    font-size: 13px;
-
+    font-size: 12px;
     font-weight: 600;
 }
 
 .form-group input {
     width: 100%;
-
     height: 44px;
 
     padding: 0 14px;
 
-    border: 1px solid #DCDCDC;
-
+    border: 1px solid #dce3e0;
     border-radius: 10px;
 
-    background: #FFFFFF;
+    background: #ffffff;
 
-    color: #333;
+    color: #26312f;
 
-    font-family: 'Inter', sans-serif;
-
-    font-size: 14px;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
 
     outline: none;
 
     transition:
-        border-color .2s ease,
-        box-shadow .2s ease;
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
 }
 
-.form-group input::placeholder {
-    color: #999;
+.form-group input:hover {
+    border-color: #c8d5d1;
 }
 
 .form-group input:focus {
-    border-color: #0B5D52;
+    border-color: #0b5d52;
 
     box-shadow:
-        0 0 0 3px rgba(11, 93, 82, .08);
+        0 0 0 3px rgba(11, 93, 82, 0.08);
+}
+
+.form-group input::placeholder {
+    color: #a4ada9;
 }
 
 
-/* =========================================
+/* =========================================================
    BOTÃO SALVAR
-========================================= */
+   ========================================================= */
 
 .config-actions {
     display: flex;
-
     justify-content: flex-end;
 
-    margin-top: 4px;
+    margin-top: 16px;
 }
 
-.btn-salvar {
-    display: inline-flex;
+.primary-btn {
+    height: 40px;
 
+    display: inline-flex;
     align-items: center;
     justify-content: center;
 
     gap: 8px;
 
-    padding: 11px 18px;
+    padding: 0 17px;
 
     border: none;
+    border-radius: 9px;
 
-    border-radius: 10px;
+    background: #0b5d52;
+    color: #ffffff;
 
-    background: #0B5D52;
-
-    color: white;
-
-    font-family: 'Inter', sans-serif;
-
+    font-family: "Inter", sans-serif;
     font-size: 13px;
-
     font-weight: 600;
 
     cursor: pointer;
 
+    box-shadow: 0 3px 8px rgba(11, 93, 82, 0.16);
+
     transition:
-        background-color .25s ease,
-        transform .2s ease;
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.btn-salvar:hover {
-    background: #11856F;
+.primary-btn i {
+    font-size: 12px;
+}
+
+.primary-btn:hover {
+    background: #084c43;
 
     transform: translateY(-1px);
+
+    box-shadow: 0 5px 12px rgba(11, 93, 82, 0.2);
 }
 
-.btn-salvar:active {
+.primary-btn:active {
     transform: translateY(0);
 }
 
 
-/* =========================================
-   PROCESSAMENTO
-========================================= */
+/* =========================================================
+   OPÇÕES DE PROCESSAMENTO
+   ========================================================= */
 
-.config-opcoes {
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 12px;
-}
-
-.config-opcao {
+.config-options {
     width: 100%;
 
+    display: flex;
+    flex-direction: column;
+}
+
+.config-option {
     min-height: 64px;
 
-    padding: 15px 16px;
-
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
 
     gap: 20px;
 
-    background: #F6F8F7;
+    padding: 13px 0;
 
-    border-radius: 12px;
-
-    transition: background-color .2s ease;
+    border-bottom: 1px solid #edf0ef;
 }
 
-.config-opcao:hover {
-    background: #F0F5F3;
+.config-option:first-child {
+    padding-top: 0;
 }
 
-.config-opcao-texto {
+.config-option:last-child {
+    padding-bottom: 0;
+
+    border-bottom: none;
+}
+
+.config-option > div:first-child {
     min-width: 0;
 }
 
-.config-opcao-texto h4 {
-    color: #222;
-
-    font-size: 14px;
-
-    font-weight: 600;
+.config-option strong {
+    display: block;
 
     margin-bottom: 3px;
+
+    color: #202a27;
+
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.config-opcao-texto p {
-    color: #777;
+.config-option p {
+    margin: 0;
+
+    color: #7b8582;
 
     font-size: 12px;
-
-    line-height: 18px;
+    line-height: 1.4;
 }
 
 
-/* =========================================
-   CHECKBOX
-========================================= */
+/* =========================================================
+   SWITCH
+   ========================================================= */
 
-.config-opcao input[type="checkbox"] {
+.switch {
+    position: relative;
+
+    width: 42px;
+    height: 24px;
+
+    flex-shrink: 0;
+
+    display: inline-block;
+}
+
+.switch input {
+    position: absolute;
+
+    width: 0;
+    height: 0;
+
+    opacity: 0;
+}
+
+.slider {
+    position: absolute;
+
+    inset: 0;
+
+    border-radius: 30px;
+
+    background: #d7dfdc;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s ease;
+}
+
+.slider::before {
+    content: "";
+
+    position: absolute;
+
     width: 18px;
     height: 18px;
 
-    min-width: 18px;
+    left: 3px;
+    top: 3px;
 
-    accent-color: #0B5D52;
+    border-radius: 50%;
 
-    cursor: pointer;
+    background: #ffffff;
+
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+
+    transition: transform 0.2s ease;
+}
+
+.switch input:checked + .slider {
+    background: #0b5d52;
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(18px);
+}
+
+.switch input:focus-visible + .slider {
+    outline: 3px solid rgba(11, 93, 82, 0.15);
 }
 
 
-/* =========================================
-   DIVISOR
-========================================= */
+/* =========================================================
+   STATUS DO SISTEMA
+   ========================================================= */
 
-.config-divider {
+.system-status {
     width: 100%;
 
-    height: 1px;
+    display: flex;
+    flex-direction: column;
+}
 
-    background: #EEEEEE;
+.status-item {
+    min-height: 48px;
 
-    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    border-bottom: 1px solid #edf0ef;
+
+    color: #38423f;
+
+    font-size: 13px;
+}
+
+.status-item:last-child {
+    border-bottom: none;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status i {
+    font-size: 7px;
+}
+
+.status.online {
+    color: #16805e;
+}
+
+.status.online i {
+    color: #22a06b;
 }
 
 
-/* =========================================
+/* =========================================================
    ANIMAÇÃO
-========================================= */
+   ========================================================= */
 
-.config-card {
-    animation: configCardIn .35s ease-out both;
-}
-
-.config-card:nth-child(2) {
-    animation-delay: .05s;
-}
-
-.config-card:nth-child(3) {
-    animation-delay: .1s;
-}
-
-@keyframes configCardIn {
+@keyframes configCardEntrada {
 
     from {
         opacity: 0;
-
-        transform: translateY(10px);
+        transform: translateY(8px);
     }
 
     to {
         opacity: 1;
-
         transform: translateY(0);
     }
+
 }
 
 
-/* =========================================
+/* =========================================================
    RESPONSIVIDADE
-========================================= */
+   ========================================================= */
 
-@media (max-width: 1200px) {
+@media (max-width: 900px) {
 
-    .configuracoes {
-        padding: 28px 30px;
+    .form-grid {
+        grid-template-columns: 1fr;
     }
 
 }
 
 
-@media (max-width: 800px) {
-
-    .configuracoes {
-        padding: 22px 20px;
-
-        gap: 18px;
-    }
+@media (max-width: 700px) {
 
     .config-card {
-        padding: 20px;
+        padding: 22px 20px;
 
         border-radius: 15px;
     }
 
-    .config-opcao {
-        align-items: flex-start;
+    .config-header {
+        margin-bottom: 20px;
+    }
+
+    .config-option {
+        gap: 14px;
+    }
+
+    .config-option p {
+        max-width: 90%;
+    }
+
+    .config-actions {
+        margin-top: 14px;
+    }
+
+    .primary-btn {
+        width: 100%;
     }
 
 }
 
 
-@media (max-width: 600px) {
+@media (prefers-reduced-motion: reduce) {
 
-    .configuracoes {
-        padding: 18px 15px;
-    }
-
-    .config-header {
-        gap: 10px;
-    }
-
-    .config-header-text h3 {
-        font-size: 17px;
-    }
-
-    .config-opcao {
-        padding: 13px;
+    .config-card {
+        animation: none;
+        transition: none;
     }
 
 }

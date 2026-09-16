@@ -30,46 +30,54 @@ body {
 ========================================= */
 
 .container {
-    display: flex;
-
     width: 100%;
     min-height: 100vh;
 
-    align-items: stretch;
+    box-sizing: border-box;
 }
-
 
 /* =========================================
    SIDEBAR
 ========================================= */
 
+/* =========================================================
+   SIDEBAR
+   ========================================================= */
+
 .sidebar {
-    flex: 0 0 270px;
+    position: fixed;
+
+    top: 0;
+    left: 0;
 
     width: 270px;
+    height: 100vh;
+
     min-width: 270px;
     max-width: 270px;
 
-    min-height: 100vh;
+    min-height: 0;
+    max-height: 100vh;
 
-    background: #0B5D52;
-
-    color: white;
+    flex: none;
+    align-self: auto;
 
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
 
-    justify-content: space-between;
+    box-sizing: border-box;
 
     padding: 30px 22px;
 
-    position: relative;
+    background: #0b655b;
+    color: #ffffff;
 
-    z-index: 100;
+    overflow-y: auto;
+    overflow-x: hidden;
 
-    overflow: hidden;
+    z-index: 1000;
 }
-
 
 /* =========================================
    LOGO
@@ -216,7 +224,7 @@ body {
     padding: 22px;
 
     border-radius: 18px;
-
+    margin-top: 20px;
     flex-shrink: 0;
 }
 
@@ -262,21 +270,17 @@ body {
 ========================================= */
 
 .main-content {
-    flex: 1 1 auto;
-
     width: calc(100% - 270px);
 
     min-width: 0;
-
     min-height: 100vh;
 
-    display: flex;
+    margin-left: 270px;
 
-    flex-direction: column;
+    box-sizing: border-box;
 
     overflow-x: hidden;
 }
-
 
 /* =========================================
    HEADER

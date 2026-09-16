@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recuperar senha - EmissãoCO2</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='css/auth.css') }}"
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <div class="auth-card auth-card-small">
+
+        <!-- Logo -->
+        <div class="auth-brand">
+            <span>CENTRAL ESG</span>
+            <h1>Emissão<span>CO2</span></h1>
+        </div>
+
+
+        <!-- Cabeçalho -->
+        <div class="auth-header">
+
+            <div class="auth-icon">
+                <i class="fa-solid fa-key"></i>
+            </div>
+
+            <h2>Recuperar senha</h2>
+
+            <p>
+                Informe o e-mail da sua conta e enviaremos
+                as instruções para redefinir sua senha.
+            </p>
+
+        </div>
+
+
+        <!-- Erro -->
+        {% if erro %}
+        <div class="auth-message error">
+
+            <i class="fa-solid fa-circle-exclamation"></i>
+
+            <span>
+                {{ erro }}
+            </span>
+
+        </div>
+        {% endif %}
+
+
+        <!-- Sucesso -->
+        {% if mensagem %}
+        <div class="auth-message success">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <span>
+                {{ mensagem }}
+            </span>
+
+        </div>
+        {% endif %}
+
+
+        <!-- Formulário -->
+        <form
+            class="auth-form"
+            method="POST"
+            action="/api/esqueci-senha"
+        >
+
+            <div class="form-group">
+
+                <label for="email">
+                    E-mail
+                </label>
+
+                <div class="input-wrapper">
+
+                    <i class="fa-solid fa-envelope"></i>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="seu@email.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- Botão -->
+            <button
+                type="submit"
+                class="auth-submit"
+            >
+
+                <i class="fa-solid fa-paper-plane"></i>
+
+                Enviar instruções
+
+            </button>
+
+        </form>
+
+
+        <!-- Rodapé -->
+        <div class="auth-footer">
+
+            <p>
+
+                <a href="/login">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Voltar para o login
+                </a>
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', path='js/auth.js') }}"></script>
+
+</body>
+</html>

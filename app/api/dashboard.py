@@ -1,18 +1,45 @@
-from fastapi import APIRouter, Depends
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Form
+from fastapi.responses import RedirectResponse
+
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func
+
+from passlib.context import CryptContext
+
 from app.db.database import SessionLocal
 from app.db.models import (
     Empresa,
     Escopo,
     Emissao,
-    Relatorio
+    Relatorio,
+    Usuario
 )
+
+
+# ============================================================
+# CONFIGURAÇÃO
+# ============================================================
 
 router = APIRouter(
     prefix="/dashboard",
     tags=["Dashboard"]
 )
+
+auth_router = APIRouter(
+    tags=["Autenticação"]
+)
+
+pwd_context = CryptContext(
+    schemes=["bcrypt"],
+    deprecated="auto"
+)
+
+
+# ============================================================
+# BANCO DE DADOS
+# ============================================================
 
 def get_db():
     db = SessionLocal()
@@ -23,12 +50,249 @@ def get_db():
     finally:
         db.close()
 
+
+# ============================================================
+# SESSÃO / AUTENTICAÇÃO
+# ============================================================
+
+def get_usuario_atual(request: Request,db: Session = Depends(get_db)):
+
+    usuario_id = request.session.get("usuario_id")
+
+    if not usuario_id:
+        return None
+
+    usuario = (
+        db.query(Usuario)
+        .filter(Usuario.id == usuario_id)
+        .first()
+    )
+
+    # Usuário não existe mais
+    if not usuario:
+        request.session.clear()
+        return None
+
+    # Conta desativada
+    if not usuario.ativo:
+        request.session.clear()
+        return None
+
+    return usuario
+
+
+def usuario_obrigatorio(usuario: Usuario = Depends(get_usuario_atual)):
+    if not usuario:
+        raise HTTPException(
+            status_code=401,
+            detail="Usuário não autenticado"
+        )
+
+    return usuario
+
+
+def administrador_obrigatorio(usuario: Usuario = Depends(usuario_obrigatorio)):
+    if usuario.perfil != "Administrador":
+        raise HTTPException(
+            status_code=403,
+            detail="Acesso permitido apenas para administradores"
+        )
+
+    return usuario
+
+
+# ============================================================
+# LOGIN
+# ============================================================
+
+@auth_router.post("/login")
+def login(request: 
+        Request, email: str = Form(...), 
+        senha: str = Form(...), db: 
+        Session = Depends(get_db)):
+
+    email = email.strip().lower()
+
+    usuario = (
+        db.query(Usuario)
+        .filter(Usuario.email == email)
+        .first()
+    )
+
+    # Não informar se o e-mail existe ou não.
+    if not usuario:
+        return RedirectResponse(
+            "/login?erro=credenciais",
+            status_code=303
+        )
+
+    # Conta desativada
+    if not usuario.ativo:
+        return RedirectResponse(
+            "/login?erro=conta_inativa",
+            status_code=303
+        )
+
+    # Verifica a senha
+    try:
+        senha_valida = pwd_context.verify(
+            senha,
+            usuario.senha_hash
+        )
+    except Exception:
+        senha_valida = False
+
+    if not senha_valida:
+        return RedirectResponse(
+            "/login?erro=credenciais",
+            status_code=303
+        )
+
+    # Limpa qualquer sessão anterior
+    request.session.clear()
+
+    # Guarda somente o ID do usuário
+    request.session["usuario_id"] = usuario.id
+
+    # Atualiza último acesso
+    usuario.ultimo_acesso = datetime.now(timezone.utc)
+
+    db.commit()
+
+    return RedirectResponse(
+        "/",
+        status_code=303
+    )
+
+
+# ============================================================
+# REGISTRO
+# ============================================================
+
+@auth_router.post("/registrar")
+def registrar(
+    request: Request,
+    nome: str = Form(...),
+    email: str = Form(...),
+    senha: str = Form(...),
+    confirmar_senha: str = Form(...),
+    termos: str | None = Form(None),
+    db: Session = Depends(get_db)
+):
+    nome = nome.strip()
+    email = email.strip().lower()
+
+    # --------------------------------------------------------
+    # VALIDAÇÕES
+    # --------------------------------------------------------
+
+    if not nome:
+        return RedirectResponse(
+            "/registrar?erro=nome",
+            status_code=303
+        )
+
+    if not email:
+        return RedirectResponse(
+            "/registrar?erro=email",
+            status_code=303
+        )
+
+    if len(senha) < 8:
+        return RedirectResponse(
+            "/registrar?erro=senha",
+            status_code=303
+        )
+
+    if senha != confirmar_senha:
+        return RedirectResponse(
+            "/registrar?erro=senhas",
+            status_code=303
+        )
+
+    if not termos:
+        return RedirectResponse(
+            "/registrar?erro=termos",
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # VERIFICA E-MAIL EXISTENTE
+    # --------------------------------------------------------
+
+    usuario_existente = (
+        db.query(Usuario)
+        .filter(Usuario.email == email)
+        .first()
+    )
+
+    if usuario_existente:
+        return RedirectResponse(
+            "/registrar?erro=email_existente",
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # CRIA USUÁRIO
+    # --------------------------------------------------------
+
+    agora = datetime.now(timezone.utc)
+
+    usuario = Usuario(
+        nome=nome,
+        email=email,
+        senha_hash=pwd_context.hash(senha),
+        perfil="Analista",
+        ativo=True,
+        data_criacao=agora,
+        data_modificacao=agora
+    )
+
+    db.add(usuario)
+    db.commit()
+    db.refresh(usuario)
+
+    # --------------------------------------------------------
+    # LOGIN AUTOMÁTICO APÓS CADASTRO
+    # --------------------------------------------------------
+
+    request.session.clear()
+
+    request.session["usuario_id"] = usuario.id
+
+    return RedirectResponse(
+        "/",
+        status_code=303
+    )
+
+
+# ============================================================
+# LOGOUT
+# ============================================================
+
+@auth_router.get("/logout")
+def logout(request: Request):
+    """
+    Encerra a sessão atual.
+    """
+
+    request.session.clear()
+
+    return RedirectResponse(
+        "/login",
+        status_code=303
+    )
+
+
 # ============================================================
 # RESUMO DO DASHBOARD
 # ============================================================
 
 @router.get("/resumo")
-def resumo_dashboard(db: Session = Depends(get_db)):
+def resumo_dashboard(
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
+):
 
     total_emissoes = (
         db.query(
@@ -95,7 +359,10 @@ def resumo_dashboard(db: Session = Depends(get_db)):
 # ============================================================
 
 @router.get("/grafico-anual")
-def grafico_anual(db: Session = Depends(get_db)):
+def grafico_anual(
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
+):
 
     dados = (
         db.query(
@@ -129,7 +396,8 @@ def grafico_anual(db: Session = Depends(get_db)):
 
 @router.get("/distribuicao-escopos")
 def distribuicao_escopos(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     dados = (
@@ -175,7 +443,8 @@ def distribuicao_escopos(
 
 @router.get("/empresas")
 def listar_empresas(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     empresas = (
@@ -194,7 +463,6 @@ def listar_empresas(
 
     resultado = []
 
-
     for empresa in empresas:
 
         relatorios = (
@@ -207,12 +475,10 @@ def listar_empresas(
             .all()
         )
 
-
         relatorio_ids = [
             relatorio.id
             for relatorio in relatorios
         ]
-
 
         if not relatorio_ids:
 
@@ -246,7 +512,6 @@ def listar_empresas(
 
             continue
 
-
         emissoes = (
             db.query(Emissao)
 
@@ -265,13 +530,11 @@ def listar_empresas(
             .all()
         )
 
-
         total = 0
 
         escopo_1 = 0
         escopo_2 = 0
         escopo_3 = 0
-
 
         for emissao in emissoes:
 
@@ -280,7 +543,6 @@ def listar_empresas(
             )
 
             total += valor
-
 
             if emissao.escopo:
 
@@ -295,7 +557,6 @@ def listar_empresas(
                 elif emissao.escopo.nome == "Escopo 3":
 
                     escopo_3 += valor
-
 
         resultado.append({
 
@@ -331,7 +592,6 @@ def listar_empresas(
                 escopo_3
         })
 
-
     return resultado
 
 
@@ -341,7 +601,8 @@ def listar_empresas(
 
 @router.get("/relatorios")
 def listar_relatorios(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     relatorios = (
@@ -360,9 +621,7 @@ def listar_relatorios(
         .all()
     )
 
-
     resultado = []
-
 
     for relatorio in relatorios:
 
@@ -400,7 +659,6 @@ def listar_relatorios(
                 relatorio.hash_arquivo
         })
 
-
     return resultado
 
 
@@ -410,7 +668,8 @@ def listar_relatorios(
 
 @router.get("/emissoes")
 def listar_emissoes(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     emissoes = (
@@ -440,19 +699,15 @@ def listar_emissoes(
         .all()
     )
 
-
     resultado = []
-
 
     for emissao in emissoes:
 
         empresa = None
 
-
         if emissao.relatorio:
 
             empresa = emissao.relatorio.empresa
-
 
         resultado.append({
 
@@ -504,7 +759,6 @@ def listar_emissoes(
                 emissao.status_validacao
         })
 
-
     return resultado
 
 
@@ -514,7 +768,8 @@ def listar_emissoes(
 
 @router.get("/anos")
 def listar_anos(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     dados = (
@@ -535,7 +790,6 @@ def listar_anos(
         .all()
     )
 
-
     return {
         "anos": [
             registro.ano_referencia
@@ -550,7 +804,8 @@ def listar_anos(
 
 @router.get("/analytics/empresas")
 def analytics_empresas(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     dados = (
@@ -594,7 +849,6 @@ def analytics_empresas(
         .all()
     )
 
-
     return [
 
         {
@@ -621,7 +875,8 @@ def analytics_empresas(
 
 @router.get("/analytics/evolucao-empresas")
 def analytics_evolucao_empresas(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     dados = (
@@ -674,7 +929,6 @@ def analytics_evolucao_empresas(
         .all()
     )
 
-
     return [
 
         {
@@ -704,7 +958,8 @@ def analytics_evolucao_empresas(
 
 @router.get("/analytics/escopos")
 def analytics_escopos(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(usuario_obrigatorio)
 ):
 
     dados = (
@@ -751,7 +1006,6 @@ def analytics_escopos(
 
         .all()
     )
-
 
     return [
 

@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EmissãoCO2 - Gestão de Emissões ESG</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', path='css/home.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="home-header">
+
+        <div class="home-container">
+
+            <a href="/" class="home-logo">
+                <span>CENTRAL ESG</span>
+                <h1>Emissão<span>CO2</span></h1>
+            </a>
+
+            <nav class="home-nav">
+
+                <a href="#sobre">
+                    Sobre
+                </a>
+
+                <a href="#recursos">
+                    Recursos
+                </a>
+
+                <a href="#como-funciona">
+                    Como funciona
+                </a>
+
+            </nav>
+
+            <div class="home-actions">
+
+                <a
+                    href="/login"
+                    class="btn-login"
+                >
+                    Entrar
+                </a>
+
+                <a
+                    href="/registro_de_conta"
+                    class="btn-register"
+                >
+                    Criar conta
+                </a>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- HERO -->
+
+    <main>
+
+        <section class="hero">
+
+            <div class="home-container hero-container">
+
+                <div class="hero-content">
+
+                    <div class="hero-badge">
+                        <i class="fa-solid fa-leaf"></i>
+                        Gestão ESG inteligente
+                    </div>
+
+                    <h2>
+                        Transforme dados de emissões em
+                        <span>informações estratégicas.</span>
+                    </h2>
+
+                    <p>
+                        O EmissãoCO2 centraliza seus relatórios ambientais,
+                        organiza suas emissões de carbono e transforma dados
+                        complexos em informações claras para a gestão ESG.
+                    </p>
+
+                    <div class="hero-buttons">
+
+                        <a
+                            href="/registro_de_conta"
+                            class="hero-primary"
+                        >
+                            Começar agora
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+
+                        <a
+                            href="#como-funciona"
+                            class="hero-secondary"
+                        >
+                            Como funciona
+                        </a>
+
+                    </div>
+
+                    <div class="hero-trust">
+
+                        <div>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Dados organizados
+                        </div>
+
+                        <div>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Análise de emissões
+                        </div>
+
+                        <div>
+                            <i class="fa-solid fa-circle-check"></i>
+                            Relatórios ESG
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MOCKUP DO DASHBOARD -->
+
+                <div class="hero-visual">
+
+                    <div class="dashboard-window">
+
+                        <div class="window-top">
+
+                            <div class="window-dots">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <div class="window-title">
+                                Carbon Dashboard
+                            </div>
+
+                        </div>
+
+                        <div class="mock-dashboard">
+
+                            <div class="mock-sidebar">
+
+                                <div class="mock-logo">
+                                    Emissão<span>CO2</span>
+                                </div>
+
+                                <div class="mock-menu active">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    Dashboard
+                                </div>
+
+                                <div class="mock-menu">
+                                    <i class="fa-solid fa-building"></i>
+                                    Empresas
+                                </div>
+
+                                <div class="mock-menu">
+                                    <i class="fa-solid fa-leaf"></i>
+                                    Emissões
+                                </div>
+
+                                <div class="mock-menu">
+                                    <i class="fa-solid fa-chart-pie"></i>
+                                    Analytics
+                                </div>
+
+                            </div>
+
+
+                            <div class="mock-content">
+
+                                <div class="mock-header">
+                                    <div>
+                                        <strong>Dashboard</strong>
+                                        <small>Visão geral das emissões</small>
+                                    </div>
+
+                                    <div class="mock-avatar">
+                                        L
+                                    </div>
+                                </div>
+
+
+                                <div class="mock-cards">
+
+                                    <div class="mock-card">
+                                        <small>Emissões Totais</small>
+                                        <strong>12.480</strong>
+                                        <span>tCO₂e</span>
+                                    </div>
+
+                                    <div class="mock-card">
+                                        <small>Escopo 1</small>
+                                        <strong>4.280</strong>
+                                        <span>tCO₂e</span>
+                                    </div>
+
+                                    <div class="mock-card">
+                                        <small>Escopo 2</small>
+                                        <strong>3.160</strong>
+                                        <span>tCO₂e</span>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="mock-chart">
+
+                                    <div class="mock-chart-title">
+                                        Evolução das Emissões
+                                    </div>
+
+                                    <div class="chart-lines">
+
+                                        <span class="line line-1"></span>
+                                        <span class="line line-2"></span>
+                                        <span class="line line-3"></span>
+                                        <span class="line line-4"></span>
+                                        <span class="line line-5"></span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SOBRE -->
+
+        <section
+            id="sobre"
+            class="section"
+        >
+
+            <div class="home-container">
+
+                <div class="section-heading">
+
+                    <span>EMISSÃOCO2</span>
+
+                    <h2>
+                        Uma visão centralizada
+                        das suas emissões.
+                    </h2>
+
+                    <p>
+                        Tenha uma visão mais clara dos dados ambientais
+                        da sua organização em um único lugar.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-grid">
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                        </div>
+
+                        <h3>
+                            Relatórios centralizados
+                        </h3>
+
+                        <p>
+                            Organize os documentos e relatórios utilizados
+                            no processo de análise das emissões.
+                        </p>
+
+                    </div>
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+
+                        <h3>
+                            Acompanhamento
+                        </h3>
+
+                        <p>
+                            Acompanhe a evolução das emissões ao longo
+                            dos períodos analisados.
+                        </p>
+
+                    </div>
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+
+                        <h3>
+                            Analytics
+                        </h3>
+
+                        <p>
+                            Visualize indicadores e distribuições para
+                            compreender melhor os dados ambientais.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECURSOS -->
+
+        <section
+            id="recursos"
+            class="section section-light"
+        >
+
+            <div class="home-container">
+
+                <div class="section-heading">
+
+                    <span>RECURSOS</span>
+
+                    <h2>
+                        Tudo em um único ambiente.
+                    </h2>
+
+                </div>
+
+
+                <div class="resources-grid">
+
+                    <div class="resource-item">
+
+                        <i class="fa-solid fa-building"></i>
+
+                        <div>
+                            <h3>Gestão de empresas</h3>
+
+                            <p>
+                                Cadastre e acompanhe as organizações
+                                presentes na sua base.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="resource-item">
+
+                        <i class="fa-solid fa-earth-americas"></i>
+
+                        <div>
+                            <h3>Emissões de carbono</h3>
+
+                            <p>
+                                Consulte os dados separados por escopo,
+                                empresa e período.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="resource-item">
+
+                        <i class="fa-solid fa-file-pdf"></i>
+
+                        <div>
+                            <h3>Relatórios</h3>
+
+                            <p>
+                                Centralize os documentos utilizados
+                                na análise ESG.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="resource-item">
+
+                        <i class="fa-solid fa-filter"></i>
+
+                        <div>
+                            <h3>Filtros e análises</h3>
+
+                            <p>
+                                Explore os dados utilizando diferentes
+                                filtros e perspectivas.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- COMO FUNCIONA -->
+
+        <section
+            id="como-funciona"
+            class="section"
+        >
+
+            <div class="home-container">
+
+                <div class="section-heading">
+
+                    <span>COMO FUNCIONA</span>
+
+                    <h2>
+                        Do relatório à informação.
+                    </h2>
+
+                </div>
+
+
+                <div class="steps">
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            01
+                        </div>
+
+                        <div>
+                            <h3>
+                                Envie os relatórios
+                            </h3>
+
+                            <p>
+                                Os documentos da organização são
+                                centralizados no sistema.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            02
+                        </div>
+
+                        <div>
+                            <h3>
+                                Organize os dados
+                            </h3>
+
+                            <p>
+                                As informações ficam estruturadas
+                                para consulta e análise.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            03
+                        </div>
+
+                        <div>
+                            <h3>
+                                Analise as emissões
+                            </h3>
+
+                            <p>
+                                Consulte indicadores, gráficos,
+                                escopos e evolução.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CTA -->
+
+        <section class="cta">
+
+            <div class="home-container">
+
+                <div class="cta-box">
+
+                    <div>
+
+                        <span>
+                            CENTRAL ESG
+                        </span>
+
+                        <h2>
+                            Comece a organizar seus dados ESG.
+                        </h2>
+
+                        <p>
+                            Acesse a plataforma e tenha uma visão
+                            centralizada das suas emissões.
+                        </p>
+
+                    </div>
+
+                    <a
+                        href="/login"
+                        class="cta-button"
+                    >
+                        Acessar plataforma
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="home-footer">
+
+        <div class="home-container">
+
+            <div class="footer-logo">
+
+                <span>CENTRAL ESG</span>
+
+                <strong>
+                    Emissão<span>CO2</span>
+                </strong>
+
+            </div>
+
+            <p>
+                Plataforma de gestão e análise de emissões de carbono.
+            </p>
+
+            <span class="footer-copy">
+                © 2026 EmissãoCO2
+            </span>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>

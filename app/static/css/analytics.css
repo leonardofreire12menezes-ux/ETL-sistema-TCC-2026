@@ -5,7 +5,6 @@
 .analytics {
     width: 100%;
     max-width: 100%;
-
     min-width: 0;
 
     display: flex;
@@ -13,7 +12,146 @@
 
     gap: 24px;
 
-    padding: 30px 40px;
+    box-sizing: border-box;
+}
+
+
+/* =========================================
+   FILTROS
+========================================= */
+
+.analytics > .filtros {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    padding: 20px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+
+    box-sizing: border-box;
+}
+
+.analytics > .filtros .filtro {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    min-width: 0;
+}
+
+.analytics > .filtros .filtro label {
+    font-family: 'Inter', sans-serif;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    color: #344054;
+}
+
+.analytics > .filtros .filtro select {
+    width: 220px;
+    height: 42px;
+
+    padding: 0 38px 0 14px;
+
+    border: 1px solid #D9E0DE;
+    border-radius: 10px;
+
+    background: #FFFFFF;
+
+    color: #344054;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+
+    outline: none;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.analytics > .filtros .filtro select:hover {
+    border-color: #0B5D52;
+}
+
+.analytics > .filtros .filtro select:focus {
+    border-color: #0B5D52;
+
+    box-shadow: 0 0 0 3px rgba(11, 93, 82, 0.10);
+}
+
+
+/* =========================================
+   BOTÃO FILTRAR / ATUALIZAR
+========================================= */
+
+.analytics > .filtros .filter-btn {
+    height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 0 18px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #0B5D52;
+    color: #FFFFFF;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.analytics > .filtros .filter-btn:hover {
+    background: #084C43;
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 5px 12px rgba(11, 93, 82, 0.18);
+}
+
+.analytics > .filtros .filter-btn:active {
+    transform: translateY(0);
+
+    box-shadow: none;
+}
+
+.analytics > .filtros .filter-btn i {
+    font-size: 13px;
 }
 
 
@@ -21,39 +159,102 @@
    CARDS
 ========================================= */
 
-.analytics-cards {
+.analytics .analytics-cards {
     width: 100%;
+    max-width: 100%;
     min-width: 0;
 
     display: grid;
 
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
 
-    gap: 18px;
+    gap: 16px;
 }
 
-.analytics-cards > * {
-    min-width: 0;
-}
-
-
-/* =========================================
-   ÁREA DOS GRÁFICOS
-========================================= */
-
-.chart-full,
-.chart-box,
-.ranking {
-    width: 100%;
+.analytics .analytics-cards .card {
     min-width: 0;
 
-    background: white;
-
-    border-radius: 16px;
+    min-height: 190px;
 
     padding: 24px;
 
+    background: #FFFFFF;
+
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+
+    box-sizing: border-box;
+
     overflow: hidden;
+
+    position: relative;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.analytics .analytics-cards .card:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.analytics .analytics-cards .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+.analytics .analytics-cards .card-top h4 {
+    margin: 0;
+
+    color: #667085;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.analytics .analytics-cards .card-top i {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 10px;
+
+    background: #EAF8F2;
+
+    color: #0B5D52;
+
+    font-size: 17px;
+}
+
+.analytics .analytics-cards .card h2 {
+    margin: 24px 0 6px;
+
+    color: #101828;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+}
+
+.analytics .analytics-cards .card > span {
+    color: #98A2B3;
+
+    font-size: 13px;
 }
 
 
@@ -61,51 +262,90 @@
    GRÁFICO PRINCIPAL
 ========================================= */
 
-.chart-full {
-    min-height: 350px;
+.analytics .chart-full {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 
-    position: relative;
+    padding: 24px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+}
+
+.analytics .chart-full h3 {
+    margin: 0 0 20px;
+
+    color: #101828;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.analytics .chart-full canvas {
+    display: block;
+
+    width: 100% !important;
+    max-width: 100% !important;
 }
 
 
 /* =========================================
-   GRID DE GRÁFICOS
+   GRÁFICOS INFERIORES
 ========================================= */
 
-.analytics-grid {
+.analytics .analytics-grid {
     width: 100%;
+    max-width: 100%;
     min-width: 0;
 
     display: grid;
 
     grid-template-columns:
-        minmax(0, 1fr)
-        minmax(0, 1fr);
+        repeat(2, minmax(0, 1fr));
 
-    gap: 24px;
+    gap: 16px;
 }
 
+.analytics .chart-box {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 
-/* =========================================
-   BOX DOS GRÁFICOS
-========================================= */
+    padding: 24px;
 
-.chart-box {
-    min-height: 320px;
+    background: #FFFFFF;
 
-    position: relative;
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
 }
 
+.analytics .chart-box h3 {
+    margin: 0 0 20px;
 
-/* =========================================
-   CANVAS CHART.JS
-========================================= */
+    color: #101828;
 
-.chart-full canvas,
-.chart-box canvas {
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.analytics .chart-box canvas {
     display: block;
 
-    max-width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
 }
 
 
@@ -113,24 +353,114 @@
    RANKING
 ========================================= */
 
-.ranking {
+.analytics .ranking {
     width: 100%;
+    max-width: 100%;
     min-width: 0;
 
-    overflow-x: auto;
+    background: #FFFFFF;
+
+    border: 1px solid #E5E7EB;
+    border-radius: 16px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+}
+
+.analytics .ranking .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 24px;
+
+    box-sizing: border-box;
+}
+
+.analytics .ranking .section-header h3 {
+    margin: 0 0 5px;
+
+    color: #101828;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.analytics .ranking .section-header p {
+    margin: 0;
+
+    color: #98A2B3;
+
+    font-size: 13px;
 }
 
 
 /* =========================================
-   TABELAS DO RANKING
+   TABELA
 ========================================= */
 
-.ranking table {
+.analytics .ranking .table-container {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+
+    box-sizing: border-box;
+}
+
+.analytics .ranking table {
     width: 100%;
 
-    border-collapse: collapse;
+    min-width: 700px;
 
-    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.analytics .ranking thead {
+    background: #F8FAFA;
+}
+
+.analytics .ranking th {
+    padding: 14px 20px;
+
+    text-align: left;
+
+    color: #667085;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.analytics .ranking td {
+    padding: 15px 20px;
+
+    color: #344054;
+
+    font-size: 13px;
+
+    white-space: nowrap;
+
+    border-bottom: 1px solid #F0F2F1;
+}
+
+.analytics .ranking tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.analytics .ranking tbody tr:hover {
+    background: #F8FAF9;
+}
+
+.analytics .ranking tbody tr:last-child td {
+    border-bottom: none;
 }
 
 
@@ -140,42 +470,58 @@
 
 @media (max-width: 1200px) {
 
-    .analytics {
-        padding: 28px 30px;
+    .analytics .analytics-cards {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
     }
 
-    .analytics-cards {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .analytics-grid {
-        grid-template-columns: 1fr;
+    .analytics > .filtros .filtro select {
+        width: 200px;
     }
 }
 
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
 
     .analytics {
-        padding: 20px;
         gap: 18px;
     }
 
-    .analytics-cards {
+    .analytics > .filtros {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .analytics > .filtros .filtro {
+        width: 100%;
+    }
+
+    .analytics > .filtros .filtro select {
+        width: 100%;
+    }
+
+    .analytics > .filtros .filter-btn {
+        width: 100%;
+    }
+
+    .analytics .analytics-cards {
         grid-template-columns: 1fr;
     }
 
-    .chart-full,
-    .chart-box,
-    .ranking {
-        padding: 18px;
+    .analytics .analytics-grid {
+        grid-template-columns: 1fr;
     }
 
-    .chart-full {
-        min-height: 300px;
+    .analytics .analytics-cards .card {
+        min-height: 160px;
     }
+}
 
-    .chart-box {
-        min-height: 280px;
+
+@media (prefers-reduced-motion: reduce) {
+
+    .analytics .analytics-cards .card,
+    .analytics > .filtros .filter-btn {
+        transition: none;
     }
 }

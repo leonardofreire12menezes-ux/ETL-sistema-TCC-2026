@@ -165,17 +165,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         emissoesFiltradas = todasEmissoes.filter(emissao => {
 
-            const empresaOk =
-                !empresaSelecionada ||
-                String(emissao.id_empresa) === String(empresaSelecionada);
+            const empresaOk = !empresaSelecionada || String(emissao.id_empresa) === String(empresaSelecionada);
 
-            const anoOk =
-                !anoSelecionado ||
-                String(emissao.ano_referencia) === String(anoSelecionado);
+            const anoOk = !anoSelecionado || String(emissao.ano_referencia) === String(anoSelecionado);
 
-            const escopoOk =
-                !escopoSelecionado ||
-                String(emissao.id_escopo) === String(escopoSelecionado);
+            const escopoOk = !escopoSelecionado || String(emissao.id_escopo) === String(escopoSelecionado);
 
             return empresaOk && anoOk && escopoOk;
 
