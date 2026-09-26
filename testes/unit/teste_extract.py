@@ -14,6 +14,8 @@ from app.etl.extract import documento_existe
 from app.db.database import SessionLocal
 from app.db.models import Relatorio, Empresa
 
+
+# Cenarios positivos dentro da aplicação, Caixa Branca!
 # Primeiro teste
 def test_calcular_md5():
     print("\n" + "=" * 60)
@@ -499,3 +501,250 @@ def test_executar_extracao():
     print("O processo de extração foi executado corretamente.")
     print("TESTE APROVADO")
     print("=" * 70)
+
+# Cenarios negativos, caixa branca!
+# Primeiro teste negativo.
+def test_calcular_md5_arquivo_inexistente():
+    print("\n" + "=" * 70)
+    print("TESTE NEGATIVO - CÁLCULO DE MD5 COM ARQUIVO INEXISTENTE")
+    print("=" * 70)
+
+    caminho = Path("testes/unit/arquivo_que_nao_existe.txt")
+
+    print("[1] Arquivo utilizado no teste:")
+    print(f"{caminho}")
+
+    print("\n[2] Verificando se o arquivo realmente não existe...")
+
+    assert not caminho.exists()
+
+    print("Arquivo não existe: OK")
+
+    print("\n[3] Executando calcular_md5()...")
+    print("Comportamento esperado: FileNotFoundError")
+
+    try:
+        calcular_md5(caminho)
+
+    except FileNotFoundError as erro:
+        print("\n[4] Exceção identificada:")
+        print(f"{type(erro).__name__}")
+        print(f"{erro}")
+
+        print("\n[5] Resultado:")
+        print("O sistema identificou corretamente que o arquivo não existe.")
+        print("TESTE NEGATIVO APROVADO")
+        print("=" * 70)
+
+    else:
+        raise AssertionError("O teste deveria gerar FileNotFoundError.")
+
+# Segundo teste
+def test_extrair_texto_e_tabelas_pdf_pdf_corrompido():
+    print("\n" + "=" * 70)
+    print("TESTE NEGATIVO - EXTRAÇÃO DE PDF CORROMPIDO")
+    print("=" * 70)
+
+    caminho = Path("testes/unit/pdf_corrompido.pdf")
+
+    # 1. Criar um PDF real
+    print("[1] Criando PDF de teste:")
+    print(f"    {caminho}")
+
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+
+    documento = pymupdf.open()
+    pagina = documento.new_page()
+
+    pagina.insert_text(
+        (50, 50),
+        "RELATÓRIO DE SUSTENTABILIDADE\n"
+        "Empresa: Empresa Teste LTDA\n"
+        "Ano de referência: 2025\n"
+        "Escopo 1: 150 tCO2e\n"
+        "Escopo 2: 200 tCO2e\n"
+        "Escopo 3: 500 tCO2e",
+        fontsize=12
+    )
+
+    documento.save(caminho)
+    documento.close()
+
+    print("PDF criado com sucesso.")
+    print(f"Tamanho original: {caminho.stat().st_size} bytes")
+
+    # 2. Corromper o PDF
+    print("\n[2] Corrompendo o arquivo PDF...")
+
+    dados = caminho.read_bytes()
+
+    # Remove parte dos dados finais do documento,
+    # danificando sua estrutura.
+    dados_corrompidos = dados[:len(dados) // 2]
+
+    caminho.write_bytes(dados_corrompidos)
+
+    print("PDF corrompido.")
+    print(f"Tamanho após corrupção: {caminho.stat().st_size} bytes")
+
+    # 3. Tentar extrair o conteúdo
+    print("\n[3] Executando extrair_texto_e_tabelas_pdf()...")
+    print("Comportamento esperado:")
+    print("O sistema deve identificar que o PDF está corrompido.")
+
+    try:
+        extrair_texto_e_tabelas_pdf(caminho)
+
+    except Exception as erro:
+        print("\n[4] Exceção identificada:")
+        print(f"Tipo: {type(erro).__name__}")
+        print(f"Mensagem: {erro}")
+
+        print("\n[5] Resultado:")
+        print("O PDF corrompido gerou uma exceção durante a leitura.")
+        print("TESTE NEGATIVO APROVADO")
+        print("=" * 70)
+
+    else:
+        raise AssertionError(
+            "O teste deveria gerar uma exceção ao tentar "
+            "processar o PDF corrompido."
+        )
+
+    '''
+    # Opcional, aqui faz a remoção do arquivo dentro da aplicação de teste.
+    finally:
+        if caminho.exists():
+            caminho.unlink()
+            print("\nPDF de teste removido.")
+    '''
+
+# Terceiro teste
+def test_fluxo_extracao_arquivo_inacessivel():
+    print("\n" + "=" * 70)
+    print("TESTE NEGATIVO - FALHA NA PRIMEIRA ETAPA DA EXTRAÇÃO")
+    print("=" * 70)
+
+    caminho = Path("testes/unit/pdf_que_nao_existe.pdf")
+
+    print("[1] Arquivo utilizado no teste:")
+    print(f"{caminho}")
+
+    print("\n[2] Verificando se o arquivo não existe...")
+
+    assert not caminho.exists()
+
+    print("Arquivo não encontrado: OK")
+
+    print("\n[3] Iniciando o fluxo de extração...")
+    print("Primeira etapa: cálculo do MD5")
+    print("Comportamento esperado:")
+    print("O processo deve ser interrompido antes da extração do PDF.")
+
+    try:
+        calcular_md5(caminho)
+
+    except FileNotFoundError as erro:
+
+        print("\n[4] Exceção identificada:")
+        print(f"Tipo: {type(erro).__name__}")
+        print(f"Mensagem: {erro}")
+
+        print("\n[5] Fluxo interrompido:")
+        print("MD5 não pôde ser calculado.")
+        print("Extração do PDF não deve ser executada.")
+
+        print("\n[6] Resultado:")
+        print("A falha foi identificada na primeira etapa.")
+        print("TESTE NEGATIVO APROVADO")
+        print("=" * 70)
+
+    else:
+        raise AssertionError(
+            "O teste deveria gerar FileNotFoundError "
+            "na primeira etapa do fluxo."
+        )
+
+# Quarto teste
+def test_encontrar_pdfs_pasta_inexistente():
+    print("\n" + "=" * 70)
+    print("TESTE NEGATIVO - LOCALIZAÇÃO DE PDFs EM PASTA INEXISTENTE")
+    print("=" * 70)
+
+    pasta_teste = Path("testes/unit/pasta_que_nao_existe")
+
+    print("[1] Pasta utilizada no teste:")
+    print(f"{pasta_teste}")
+
+    print("\n[2] Verificando se a pasta realmente não existe...")
+
+    assert not pasta_teste.exists()
+
+    print("Pasta não existe: OK")
+
+    print("\n[3] Executando encontrar_pdfs()...")
+    print("Comportamento esperado:")
+    print("O sistema deve identificar que a pasta não existe.")
+
+    try:
+        encontrar_pdfs(pasta_teste)
+
+    except FileNotFoundError as erro:
+
+        print("\n[4] Exceção identificada:")
+        print(f"Tipo: {type(erro).__name__}")
+        print(f"Mensagem: {erro}")
+
+        print("\n[5] Resultado:")
+        print("O sistema identificou corretamente")
+        print("que a pasta de entrada não existe.")
+        print("TESTE NEGATIVO APROVADO")
+        print("=" * 70)
+
+    else:
+        raise AssertionError(
+            "O teste deveria gerar FileNotFoundError "
+            "quando a pasta não existe."
+        )
+
+# Quinto teste
+def test_documento_nao_existe():
+    print("\n" + "=" * 70)
+    print("TESTE NEGATIVO - DOCUMENTO NÃO CADASTRADO")
+    print("=" * 70)
+
+    hash_md5 = "00000000000000000000000000000000"
+
+    print("[1] Hash MD5 utilizado no teste:")
+    print(f"{hash_md5}")
+
+    print("\n[2] Abrindo conexão com o banco de dados...")
+
+    db = SessionLocal()
+
+    try:
+        print("Conexão estabelecida.")
+
+        print("\n[3] Executando documento_existe()...")
+        print("Comportamento esperado:")
+        print("O sistema deve informar que o documento não existe.")
+
+        resultado = documento_existe(db, hash_md5)
+
+        print("\n[4] Resultado retornado:")
+        print(f"{resultado}")
+
+        print("\n[5] Verificações:")
+
+        assert resultado is False
+
+        print("Documento não encontrado no banco: OK")
+
+        print("\n[6] Resultado:")
+        print("O sistema identificou corretamente que")
+        print("o documento ainda não está cadastrado.")
+        print("TESTE NEGATIVO APROVADO")
+        print("=" * 70)
+
+    finally:
+        db.close()
