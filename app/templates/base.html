@@ -138,9 +138,10 @@
 
                 <!-- DASHBOARD -->
 
-                <a href="/"
-                    class="nav-item {% if request.url.path == '/' %}active{% endif %}"
-                >
+                <a href="/dashboard" class="nav-item 
+                {% if request.url.path == '/' %}
+                    active
+                {% endif %}">
 
                     <i class="fas fa-chart-line"></i>
 
@@ -153,9 +154,10 @@
 
                 <!-- EMPRESAS -->
 
-                <a href="/empresas"
-                    class="nav-item {% if request.url.path.startswith('/empresas') %}active{% endif %}"
-                >
+                <a href="/empresas" class="nav-item 
+                {% if request.url.path.startswith('/empresas') %}
+                    active
+                {% endif %}">
 
                     <i class="fas fa-building"></i>
 

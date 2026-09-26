@@ -95,3 +95,4 @@ def executar_extracao():
             resultados.append(dados)
 
     return resultados
+

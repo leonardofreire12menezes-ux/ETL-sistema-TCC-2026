@@ -23,6 +23,8 @@ python-jose[cryptography]
 passlib[bcrypt]
 jinja2
 itsdangerous
-
+bcrypt==4.3.0
+pytest
+httpx
 
 plotly

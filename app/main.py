@@ -50,14 +50,8 @@ templates = Jinja2Templates(
 print(templates)
 
 print("BASE_DIR:", BASE_DIR)
-print(
-    "Templates existe:",
-    (BASE_DIR / "templates").exists()
-)
-print(
-    "Teste existe:",
-    (BASE_DIR / "templates" / "teste.html").exists()
-)
+print("Templates existe:", (BASE_DIR / "templates").exists())
+print("Teste existe:", (BASE_DIR / "templates" / "teste.html").exists())
 
 app.include_router(
     auth.router,
@@ -83,6 +77,16 @@ async def painel_home(request: Request):
         }
     )
 
+@app.get("/dashboard")
+async def pagina_dashboard(request: Request):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={
+            "request": request
+        }
+    )
 
 @app.get("/empresas")
 async def empresas(request: Request):
@@ -151,11 +155,16 @@ async def configuracoes(request: Request):
 @app.get("/registro_de_conta")
 def registro(request: Request):
 
+    erro = request.query_params.get("erro")
+    sucesso = request.query_params.get("sucesso")
+
     return templates.TemplateResponse(
         request=request,
         name="registro.html",
         context={
-            "request": request
+            "request": request,
+            "erro": erro,
+            "sucesso": sucesso
         }
     )
 

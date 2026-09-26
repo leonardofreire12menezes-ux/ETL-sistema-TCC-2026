@@ -1,6 +1,5 @@
-# Declarando as tabelas do banco, vamos usar SQLAlchemy para montar.
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import (ForeignKey, String, BigInteger, Boolean, Integer, Numeric, Text, TIMESTAMP,)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -27,14 +26,10 @@ class Setor(Base):
     descricao: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     # Data de criação
-    data_criacao: Mapped[datetime] = mapped_column(
-        TIMESTAMP(timezone=True), nullable=False
-    )
+    data_criacao: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False)
 
     # Data da última modificação
-    data_modificacao: Mapped[datetime] = mapped_column(
-        TIMESTAMP(timezone=True), nullable=False
-    )
+    data_modificacao: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False)
 
     # Relacionamento:
     # Um setor pode possuir várias empresas.
@@ -436,14 +431,10 @@ class Usuario(Base):
     ativo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     # Data de criação
-    data_criacao: Mapped[datetime] = mapped_column(
-        TIMESTAMP(timezone=True), nullable=False
-    )
+    data_criacao: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
     # Data da última modificação
-    data_modificacao: Mapped[datetime] = mapped_column(
-        TIMESTAMP(timezone=True), nullable=False
-    )
+    data_modificacao: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
     # Último acesso do usuário
     ultimo_acesso: Mapped[Optional[datetime]] = mapped_column(
