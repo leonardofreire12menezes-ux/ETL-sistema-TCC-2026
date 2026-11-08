@@ -1,264 +1,562 @@
-/* PÁGINA DE EMPRESAS */
+.main-content:has(#paginaEmpresas) {
+    min-width: 0;
+}
+
+.main-content:has(#paginaEmpresas) .content {
+    min-width: 0;
+    padding: 24px;
+}
 
 .empresas-page {
+    --emp-verde: #0b655b;
+    --emp-borda: #e2e9e5;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
     width: 100%;
+    max-width: 1440px;
+    min-width: 0;
+    margin: 0 auto;
+
+    color: #425e4c;
+    font-family: "Inter", sans-serif;
 }
 
-/* Cabeçalho */
-
-.page-header {
-    margin-bottom: 28px;
+.empresas-page,
+.empresas-page * {
+    box-sizing: border-box;
 }
 
-.page-header h1 {
-    margin: 0 0 6px;
-    font-size: 28px;
-    font-weight: 700;
+.empresas-page [hidden] {
+    display: none !important;
 }
 
-.page-header p {
-    margin: 0;
-    color: #777;
-    font-size: 14px;
+.empresas-page button,
+.empresas-page input {
+    font: inherit;
 }
 
+.empresas-page button:focus-visible,
+.empresas-page input:focus-visible {
+    outline: 2px solid #68ab93;
+    outline-offset: 3px;
+}
 
-/* BARRA DE FERRAMENTAS */
-
-.empresas-toolbar {
+.empresas-page .empresas-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
 
-    gap: 20px;
-    margin-bottom: 20px;
+    min-width: 0;
+    margin: 0;
 }
 
-.search-box {
-    position: relative;
-    width: 360px;
-}
+.empresas-page .empresas-busca {
+    display: flex;
+    align-items: center;
+    gap: 11px;
 
-.search-box i {
-    position: absolute;
+    flex: 0 1 440px;
+    min-width: 0;
+    height: 46px;
+    padding: 0 15px;
 
-    left: 30px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    color: #888;
-}
-
-.search-box input {
-    width: 100%;
-
-    padding: 12px 15px 12px 42px;
-
-    border: 1px solid #ddd;
+    border: 1px solid var(--emp-borda);
     border-radius: 10px;
-
-    outline: none;
-
-    font-size: 14px;
-
-    background: #fff;
-
-    transition: border-color 0.2s;
+    background: #ffffff;
 }
 
-.search-box input:focus {
-    border-color: #777;
+.empresas-page .empresas-busca:focus-within {
+    border-color: #8dbba7;
+    box-shadow: 0 0 0 3px rgb(11 101 91 / 6%);
 }
 
-.empresa-count {
-    font-size: 14px;
-    color: #777;
-}
+.empresas-page .empresas-busca > i {
+    position: static;
 
-.empresa-count span {
-    font-weight: 700;
-    color: #222;
-}
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-
-/* CARD DA TABELA */
-
-.empresas-card {
-    width: 100%;
-
-    background: #fff;
-
-    border: 1px solid #e8e8e8;
-
-    border-radius: 14px;
-
-    overflow: hidden;
-}
-
-
-/* TABELA */
-
-.table-container {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.empresas-table {
-    width: 100%;
-
-    border-collapse: collapse;
-
-    min-width: 900px;
-}
-
-.empresas-table thead {
-    background: #f7f7f7;
-}
-
-.empresas-table th {
-    padding: 15px 18px;
-
-    text-align: left;
-
-    font-size: 12px;
-    font-weight: 600;
-
-    color: #666;
-
-    border-bottom: 1px solid #e5e5e5;
-
-    white-space: nowrap;
-}
-
-.empresas-table td {
-    padding: 17px 18px;
-
-    font-size: 14px;
-
-    border-bottom: 1px solid #eee;
-
-    white-space: nowrap;
-}
-
-.empresas-table tbody tr {
-    transition: background 0.15s;
-}
-
-.empresas-table tbody tr:hover {
-    background: #fafafa;
-}
-
-.empresas-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-
-/* Empresa */
-
-.empresa-nome {
-    font-weight: 600;
-    color: #222;
-}
-
-.empresa-id {
-    display: block;
-
-    margin-top: 3px;
-
-    font-size: 11px;
-
-    color: #999;
-}
-
-
-/* Setor */
-
-.empresa-setor {
-    color: #666;
-}
-
-
-/* Valores */
-
-.valor-emissao {
-    font-weight: 600;
-}
-
-.unidade {
-    color: #999;
-    font-size: 11px;
-}
-
-
-/* LOADING */
-
-.loading {
-    padding: 45px !important;
-
-    text-align: center !important;
-
-    color: #888;
-}
-
-.loading i {
-    margin-right: 8px;
-}
-
-
-/*ESTADO VAZIO*/
-
-.empty-state {
-    padding: 60px 20px;
-
-    text-align: center;
-
-    color: #888;
-}
-
-.empty-state i {
-    font-size: 40px;
-
-    margin-bottom: 15px;
-
-    color: #bbb;
-}
-
-.empty-state h3 {
-    margin: 0 0 8px;
-
-    color: #444;
-
-    font-size: 17px;
-}
-
-.empty-state p {
+    flex: 0 0 16px;
+    width: 16px;
     margin: 0;
 
+    color: #87998c;
     font-size: 14px;
+    transform: none;
 }
 
-.hidden {
-    display: none;
+.empresas-page .empresas-busca input {
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+
+    border: 0;
+    outline: 0;
+    background: transparent;
+    box-shadow: none;
+
+    color: #4b6554;
+    font-size: 13px;
 }
 
+.empresas-page .empresas-busca input::placeholder {
+    color: #97a398;
+}
 
-/*RESPONSIVIDADE*/
+.empresas-page .empresas-quantidade {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 
-@media (max-width: 768px) {
+    flex-shrink: 0;
+    padding: 9px 12px;
 
-    .empresas-toolbar {
-        align-items: stretch;
+    border: 1px solid var(--emp-borda);
+    border-radius: 9px;
+    background: #ffffff;
 
-        flex-direction: column;
+    color: #87988b;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.empresas-page .empresas-quantidade i {
+    color: #83a08c;
+    font-size: 13px;
+}
+
+.empresas-page .empresas-quantidade strong {
+    color: #4a7156;
+    font-weight: 600;
+}
+
+.empresas-page .empresas-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--emp-borda);
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.empresas-page .empresas-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    padding: 22px;
+}
+
+.empresas-page .empresas-apresentacao {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.empresas-page .empresas-cabecalho-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+
+    border: 1px solid #dfebe3;
+    border-radius: 12px;
+    background: #eff7f2;
+
+    color: #62896e;
+    font-size: 18px;
+}
+
+.empresas-page .empresas-apresentacao h3 {
+    margin: 0 0 5px;
+
+    color: #385a43;
+    font-family: "Poppins", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.empresas-page .empresas-apresentacao p {
+    margin: 0;
+
+    color: #8d9c91;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.empresas-page .empresas-atualizar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 9px 13px;
+
+    border: 1px solid #d6e5db;
+    border-radius: 8px;
+    background: #ffffff;
+
+    color: #6a8b74;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.empresas-page .empresas-atualizar:hover {
+    border-color: #abcdb8;
+    background: #f3f9f5;
+}
+
+.empresas-page .empresas-atualizar:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.empresas-page .empresas-tabela-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d2e1d7 #f7faf8;
+}
+
+.empresas-page .empresas-table {
+    width: 100%;
+    min-width: 1120px;
+
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.empresas-page .empresas-table thead {
+    background: #f7faf8;
+}
+
+.empresas-page .empresas-table th {
+    height: 58px;
+    padding: 12px 16px;
+
+    border-top: 1px solid #edf2ee;
+    border-bottom: 1px solid #e6ede8;
+
+    color: #7b9181;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.empresas-page .empresas-table th small {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #a0afa4;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.empresas-page .empresas-table td {
+    height: 72px;
+    padding: 15px 16px;
+
+    border-bottom: 1px solid #edf2ee;
+
+    color: #7e9082;
+    font-size: 12px;
+    line-height: 1.5;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.empresas-page .empresas-table th:nth-child(1),
+.empresas-page .empresas-table td:nth-child(1) {
+    width: 22%;
+}
+
+.empresas-page .empresas-table th:nth-child(2),
+.empresas-page .empresas-table td:nth-child(2) {
+    width: 14%;
+}
+
+.empresas-page .empresas-table th:nth-child(3),
+.empresas-page .empresas-table td:nth-child(3) {
+    width: 8%;
+    text-align: center;
+}
+
+.empresas-page .empresas-table th:nth-child(n + 4),
+.empresas-page .empresas-table td:nth-child(n + 4) {
+    width: 14%;
+    text-align: right;
+}
+
+.empresas-page .empresas-table tbody tr:hover {
+    background: #fafcfb;
+}
+
+.empresas-page .empresas-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.empresas-page .empresa-identidade {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.empresas-page .empresa-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 33px;
+    width: 33px;
+    height: 33px;
+
+    border: 1px solid #e1ece5;
+    border-radius: 9px;
+    background: #f1f7f3;
+
+    color: #799b83;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.empresas-page .empresa-identidade-texto {
+    min-width: 0;
+}
+
+.empresas-page .empresa-nome {
+    display: block;
+
+    overflow: hidden;
+
+    color: #4a6852;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.empresas-page .empresa-id {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #a0ada3;
+    font-size: 10px;
+}
+
+.empresas-page .empresa-setor {
+    display: block;
+
+    overflow: hidden;
+
+    color: #85978a;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.empresas-page .empresa-relatorios {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 27px;
+    min-height: 25px;
+    padding: 3px 7px;
+
+    border: 1px solid #e4ece7;
+    border-radius: 6px;
+    background: #f7faf8;
+
+    color: #809387;
+    font-size: 11px;
+}
+
+.empresas-page .valor-emissao {
+    color: #7b9080;
+    font-size: 12px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.empresas-page .valor-emissao-total {
+    color: #4b7257;
+    font-weight: 600;
+}
+
+.empresas-page .empresas-table td.empresas-estado-cell {
+    width: auto;
+    height: auto;
+    padding: 42px 20px;
+
+    text-align: center;
+    white-space: normal;
+}
+
+.empresas-page .empresas-estado,
+.empresas-page .empresas-estado-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    text-align: center;
+}
+
+.empresas-page .empresas-estado {
+    max-width: 430px;
+    margin: 0 auto;
+}
+
+.empresas-page .empresas-estado-vazio {
+    padding: 45px 20px;
+}
+
+.empresas-page .empresas-estado-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    margin-bottom: 3px;
+
+    border: 1px solid #e0ebe3;
+    border-radius: 13px;
+    background: #f2f7f4;
+
+    color: #88a491;
+    font-size: 20px;
+}
+
+.empresas-page .empresas-estado[data-tipo="erro"]
+.empresas-estado-icone {
+    border-color: #f0ded5;
+    background: #fff5f0;
+    color: #b68c77;
+}
+
+.empresas-page .empresas-estado h3,
+.empresas-page .empresas-estado-vazio h3 {
+    margin: 0;
+
+    color: #617f69;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.empresas-page .empresas-estado p,
+.empresas-page .empresas-estado-vazio p {
+    margin: 0;
+
+    color: #94a297;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.empresas-page .empresas-tentar-novamente {
+    margin-top: 5px;
+    padding: 9px 13px;
+
+    border: 1px solid #dce8e0;
+    border-radius: 8px;
+    background: #ffffff;
+
+    color: #698b74;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.empresas-page .empresas-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    padding: 15px 22px;
+
+    border-top: 1px solid #edf2ee;
+
+    color: #96a398;
+    font-size: 11px;
+}
+
+.empresas-page .empresas-girando {
+    animation: empresasGirar 1s linear infinite;
+}
+
+@keyframes empresasGirar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 700px) {
+    .main-content:has(#paginaEmpresas) .content {
+        padding: 16px;
     }
 
-    .search-box {
+    .empresas-page .empresas-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .empresas-page .empresas-busca {
+        flex: auto;
         width: 100%;
     }
 
-    .empresa-count {
-        text-align: right;
+    .empresas-page .empresas-quantidade {
+        align-self: flex-end;
+    }
+
+    .empresas-page .empresas-cabecalho {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .empresas-page .empresas-atualizar {
+        width: 100%;
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .empresas-page .empresas-girando {
+        animation: none;
+    }
+}

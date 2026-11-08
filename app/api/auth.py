@@ -1,25 +1,25 @@
+import secrets
+
 from datetime import datetime, timedelta, timezone
 from typing import Optional
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, status, Form, Request
+from fastapi import (APIRouter, Depends, HTTPException, status, Form, Request)
+
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from jose import JWTError, jwt
+from jose import jwt
 from passlib.context import CryptContext
-from urllib.parse import quote
 
 from app.db.database import SessionLocal
 from app.db.models import Usuario
+from app.utils.email import enviar_codigo_verificacao
 
-SECRET_KEY = "chave-secreta-do-sistema-esg-2026"
+SECRET_KEY = "09a3fafa7d99ad3dcf825e974aab711e"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
-
-# ============================================================
-# PASSWORD HASH
-# ============================================================
 
 pwd_context = CryptContext(
     schemes=["bcrypt"],
@@ -27,25 +27,18 @@ pwd_context = CryptContext(
 )
 
 
-# ============================================================
-# ROUTER
-# ============================================================
-
 router = APIRouter(
     prefix="/auth",
     tags=["Autenticação"]
 )
 
 
-# ============================================================
-# BANCO
-# ============================================================
-
 def get_db():
     db = SessionLocal()
 
     try:
         yield db
+
     finally:
         db.close()
 
@@ -54,19 +47,93 @@ def get_db():
 # SENHAS
 # ============================================================
 
-def verificar_senha(senha_plana: str, senha_hash: str) -> bool:
+def verificar_senha(
+    senha_plana: str,
+    senha_hash: str
+) -> bool:
     return pwd_context.verify(
         senha_plana,
         senha_hash
     )
 
 
-def obter_hash_senha(senha: str) -> str:
+def obter_hash_senha(
+    senha: str
+) -> str:
     return pwd_context.hash(senha)
 
 
+def validar_forca_senha(
+    senha: str
+) -> bool:
+    """
+    Verifica se a senha atende aos requisitos mínimos.
+
+    Requisitos:
+    - pelo menos 8 caracteres;
+    - uma letra maiúscula;
+    - uma letra minúscula;
+    - um número;
+    - um caractere especial.
+    """
+
+    if len(senha) < 8:
+        return False
+
+    if not any(c.isupper() for c in senha):
+        return False
+
+    if not any(c.islower() for c in senha):
+        return False
+
+    if not any(c.isdigit() for c in senha):
+        return False
+
+    if not any(not c.isalnum() for c in senha):
+        return False
+
+    return True
+
+
 # ============================================================
-# JWT
+# VERIFICAÇÃO DE E-MAIL
+# ============================================================
+
+def gerar_codigo_verificacao() -> str:
+    """
+    Gera um código numérico aleatório de 6 dígitos.
+    """
+
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def obter_hash_codigo(
+    codigo: str
+) -> str:
+    """
+    Gera o hash do código de verificação.
+    """
+
+    return pwd_context.hash(codigo)
+
+
+def verificar_codigo(
+    codigo: str,
+    codigo_hash: str
+) -> bool:
+    """
+    Verifica se o código informado corresponde
+    ao hash armazenado.
+    """
+
+    return pwd_context.verify(
+        codigo,
+        codigo_hash
+    )
+
+
+# ============================================================
+# TOKEN
 # ============================================================
 
 def criar_token_acesso(
@@ -101,47 +168,55 @@ def registrar(
     email: str = Form(...),
     senha: str = Form(...),
     confirmar_senha: str = Form(...),
-    termos: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
     """
     Cria uma nova conta de usuário.
 
-    Usuários registrados publicamente recebem
-    automaticamente o perfil Analista.
+    Usuários registrados recebem automaticamente
+    o perfil Analista e precisam verificar o
+    endereço de e-mail antes de realizar o login.
     """
 
     # --------------------------------------------------------
-    # Validação da senha
+    # Verifica se as senhas são iguais
     # --------------------------------------------------------
 
     if senha != confirmar_senha:
-        return RedirectResponse(
-            url="/registro_de_conta?erro=As%20senhas%20não%20coincidem.",
-            status_code=303
-        )
 
-    if len(senha) < 6:
+        mensagem = "As senhas não coincidem."
+
         return RedirectResponse(
-            url="/registro_de_conta?erro=A%20senha%20deve%20possuir%20pelo%20menos%206%20caracteres.",
+            url=f"/registro_de_conta?erro={quote(mensagem)}",
             status_code=303
         )
 
     # --------------------------------------------------------
-    # Validação dos termos
+    # Verifica força da senha
     # --------------------------------------------------------
 
-    if not termos:
+    if not validar_forca_senha(senha):
+
+        mensagem = (
+            "A senha deve possuir pelo menos 8 caracteres, "
+            "uma letra maiúscula, uma letra minúscula, "
+            "um número e um caractere especial."
+        )
+
         return RedirectResponse(
-            url="/registro_de_conta?erro=Você%20precisa%20aceitar%20os%20termos%20de%20uso.",
+            url=f"/registro_de_conta?erro={quote(mensagem)}",
             status_code=303
         )
+
+    # --------------------------------------------------------
+    # Normaliza o e-mail
+    # --------------------------------------------------------
+
+    email_normalizado = email.strip().lower()
 
     # --------------------------------------------------------
     # Verifica se o e-mail já existe
     # --------------------------------------------------------
-
-    email_normalizado = email.strip().lower()
 
     usuario_existente = db.execute(
         select(Usuario).where(
@@ -150,14 +225,34 @@ def registrar(
     ).scalar_one_or_none()
 
     if usuario_existente:
+
+        mensagem = "Este e-mail já está cadastrado."
+
         return RedirectResponse(
-            url="/registro_de_conta?erro=Este%20e-mail%20já%20está%20cadastrado.",
+            url=f"/registro_de_conta?erro={quote(mensagem)}",
             status_code=303
         )
 
     # --------------------------------------------------------
+    # Gera código de verificação
+    # --------------------------------------------------------
+
+    codigo_verificacao = gerar_codigo_verificacao()
+
+    codigo_verificacao_hash = obter_hash_codigo(
+        codigo_verificacao
+    )
+
+    codigo_verificacao_expira_em = (
+        datetime.now(timezone.utc)
+        + timedelta(minutes=10)
+    )
+
+    # --------------------------------------------------------
     # Cria usuário
     # --------------------------------------------------------
+
+    agora = datetime.now(timezone.utc)
 
     novo_usuario = Usuario(
         nome=nome.strip(),
@@ -165,23 +260,297 @@ def registrar(
         senha_hash=obter_hash_senha(senha),
         perfil="Analista",
         ativo=True,
-        data_criacao=datetime.now(timezone.utc),
-        data_modificacao=datetime.now(timezone.utc)
+
+        # E-mail ainda não foi confirmado
+        email_verificado=False,
+
+        # Código armazenado somente como hash
+        codigo_verificacao_hash=codigo_verificacao_hash,
+
+        # Código válido durante 10 minutos
+        codigo_verificacao_expira_em=codigo_verificacao_expira_em,
+
+        data_criacao=agora,
+        data_modificacao=agora
     )
 
     db.add(novo_usuario)
     db.commit()
     db.refresh(novo_usuario)
+    enviar_codigo_verificacao(email_normalizado, codigo_verificacao)
 
     # --------------------------------------------------------
-    # Cadastro concluído
+    # Redireciona para a tela de verificação
     # --------------------------------------------------------
 
     return RedirectResponse(
-        url="/login?sucesso=Conta%20criada%20com%20sucesso!%20Faça%20login%20para%20continuar.",
+        url=(
+            "/verificar_email?email="
+            + quote(email_normalizado)
+        ),
         status_code=303
     )
 
+# ============================================================
+# VERIFICAÇÃO DE E-MAIL
+# ============================================================
+
+@router.post("/verificar_email")
+def verificar_email(
+    request: Request,
+    email: str = Form(...),
+    codigo: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    """
+    Verifica o código enviado para o e-mail do usuário.
+    """
+
+    email_normalizado = email.strip().lower()
+
+    # --------------------------------------------------------
+    # Busca usuário
+    # --------------------------------------------------------
+
+    usuario = db.execute(
+        select(Usuario).where(
+            Usuario.email == email_normalizado
+        )
+    ).scalar_one_or_none()
+
+    if not usuario:
+
+        mensagem = "Usuário não encontrado."
+
+        return RedirectResponse(
+            url=f"/verificar_email?erro={quote(mensagem)}",
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Verifica se o e-mail já foi confirmado
+    # --------------------------------------------------------
+
+    if usuario.email_verificado:
+
+        mensagem = "Este e-mail já foi verificado."
+
+        return RedirectResponse(
+            url=f"/login?sucesso={quote(mensagem)}",
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Verifica se existe código
+    # --------------------------------------------------------
+
+    if not usuario.codigo_verificacao_hash:
+
+        mensagem = (
+            "Não existe um código de verificação válido. "
+            "Solicite um novo código."
+        )
+
+        return RedirectResponse(
+            url=(
+                "/verificar_email?email="
+                + quote(email_normalizado)
+                + "&erro="
+                + quote(mensagem)
+            ),
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Verifica se o código expirou
+    # --------------------------------------------------------
+
+    agora = datetime.now(timezone.utc)
+
+    if (
+        not usuario.codigo_verificacao_expira_em
+        or usuario.codigo_verificacao_expira_em < agora
+    ):
+
+        mensagem = (
+            "O código de verificação expirou. "
+            "Solicite um novo código."
+        )
+
+        return RedirectResponse(
+            url=(
+                "/verificar_email?email="
+                + quote(email_normalizado)
+                + "&erro="
+                + quote(mensagem)
+            ),
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Verifica o formato do código
+    # --------------------------------------------------------
+
+    codigo = codigo.strip()
+
+    if (
+        len(codigo) != 6
+        or not codigo.isdigit()
+    ):
+
+        mensagem = "Digite um código de 6 dígitos."
+
+        return RedirectResponse(
+            url=(
+                "/verificar_email?email="
+                + quote(email_normalizado)
+                + "&erro="
+                + quote(mensagem)
+            ),
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Compara o código com o hash
+    # --------------------------------------------------------
+
+    if not verificar_codigo(
+        codigo,
+        usuario.codigo_verificacao_hash
+    ):
+
+        mensagem = "Código de verificação incorreto."
+
+        return RedirectResponse(
+            url=(
+                "/verificar_email?email="
+                + quote(email_normalizado)
+                + "&erro="
+                + quote(mensagem)
+            ),
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Confirma o e-mail
+    # --------------------------------------------------------
+
+    usuario.email_verificado = True
+
+    # Remove o código utilizado
+    usuario.codigo_verificacao_hash = None
+    usuario.codigo_verificacao_expira_em = None
+
+    usuario.data_modificacao = agora
+
+    db.commit()
+
+    # --------------------------------------------------------
+    # Redireciona para login
+    # --------------------------------------------------------
+
+    mensagem = (
+        "E-mail verificado com sucesso! "
+        "Agora você pode fazer login."
+    )
+
+    return RedirectResponse(
+        url=f"/login?sucesso={quote(mensagem)}",
+        status_code=303
+    )
+
+
+# ============================================================
+# REENVIAR CÓDIGO DE VERIFICAÇÃO
+# ============================================================
+
+@router.post("/reenviar_codigo")
+def reenviar_codigo(
+    email: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    """
+    Gera um novo código de verificação para o usuário.
+    """
+
+    email_normalizado = email.strip().lower()
+
+    # --------------------------------------------------------
+    # Busca usuário
+    # --------------------------------------------------------
+
+    usuario = db.execute(
+        select(Usuario).where(
+            Usuario.email == email_normalizado
+        )
+    ).scalar_one_or_none()
+
+    if not usuario:
+
+        mensagem = "Usuário não encontrado."
+
+        return RedirectResponse(
+            url=f"/verificar_email?erro={quote(mensagem)}",
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Verifica se já foi confirmado
+    # --------------------------------------------------------
+
+    if usuario.email_verificado:
+
+        mensagem = "Este e-mail já foi verificado."
+
+        return RedirectResponse(
+            url=f"/login?sucesso={quote(mensagem)}",
+            status_code=303
+        )
+
+    # --------------------------------------------------------
+    # Gera novo código
+    # --------------------------------------------------------
+
+    codigo_verificacao = gerar_codigo_verificacao()
+
+    codigo_verificacao_hash = obter_hash_codigo(
+        codigo_verificacao
+    )
+
+    codigo_verificacao_expira_em = (
+        datetime.now(timezone.utc)
+        + timedelta(minutes=10)
+    )
+
+    # --------------------------------------------------------
+    # Atualiza usuário
+    # --------------------------------------------------------
+
+    usuario.codigo_verificacao_hash = (
+        codigo_verificacao_hash
+    )
+
+    usuario.codigo_verificacao_expira_em = (
+        codigo_verificacao_expira_em
+    )
+
+    usuario.data_modificacao = (
+        datetime.now(timezone.utc)
+    )
+
+    db.commit()
+    enviar_codigo_verificacao(email_normalizado, codigo_verificacao)
+    mensagem = ("Um novo código de verificação foi gerado.")
+
+    return RedirectResponse(
+        url=(
+            "/verificar_email?email="
+            + quote(email_normalizado)
+            + "&sucesso="
+            + quote(mensagem)
+        ),
+        status_code=303
+    )
 # ============================================================
 # LOGIN
 # ============================================================
@@ -193,11 +562,11 @@ def login(
     senha: str = Form(...),
     db: Session = Depends(get_db)
 ):
-    """
-    Realiza login usando e-mail e senha.
-    """
-
     email_normalizado = email.strip().lower()
+
+    # --------------------------------------------------------
+    # Busca usuário
+    # --------------------------------------------------------
 
     usuario = db.execute(
         select(Usuario).where(
@@ -216,26 +585,42 @@ def login(
             usuario.senha_hash
         )
     ):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="E-mail ou senha incorretos."
+
+        return RedirectResponse(
+            url="/login?erro=E-mail%20ou%20senha%20incorretos.",
+            status_code=303
         )
 
     # --------------------------------------------------------
-    # Verifica usuário ativo
+    # Verifica se usuário está ativo
     # --------------------------------------------------------
 
     if not usuario.ativo:
+
         raise HTTPException(
             status_code=400,
             detail="Usuário inativo."
         )
 
     # --------------------------------------------------------
+    # Verifica e-mail
+    # --------------------------------------------------------
+
+    if not usuario.email_verificado:
+
+        return RedirectResponse(
+            url=(
+                "/verificar_email?email="
+                + quote(usuario.email)
+            ),
+            status_code=303
+        )
+
+    # --------------------------------------------------------
     # Atualiza último acesso
     # --------------------------------------------------------
 
-    usuario.ultimo_acesso = datetime.utcnow()
+    usuario.ultimo_acesso = datetime.now(timezone.utc)
 
     db.commit()
 
@@ -243,10 +628,16 @@ def login(
     # Salva usuário na sessão
     # --------------------------------------------------------
 
-    request.session["usuario_id"] = usuario.id
+    request.session.clear()
+    request.session.update(
+        usuario_id=usuario.id,
+        usuario_nome=usuario.nome,
+        usuario_email=usuario.email,
+        usuario_perfil=usuario.perfil,
+    )
 
     # --------------------------------------------------------
-    # Cria JWT
+    # Cria token
     # --------------------------------------------------------
 
     tempo_token = timedelta(
@@ -261,7 +652,7 @@ def login(
     )
 
     # --------------------------------------------------------
-    # Redireciona para dashboard
+    # Acesso ao dashboard
     # --------------------------------------------------------
 
     return RedirectResponse(
@@ -278,14 +669,22 @@ def obter_usuario_atual(
     request: Request,
     db: Session = Depends(get_db)
 ):
-    """
-    Obtém o usuário atualmente autenticado
-    através da sessão.
-    """
+    usuario_id = request.session.get(
+        "usuario_id"
+    )
 
-    usuario_id = request.session.get("usuario_id")
+    try:
+        if isinstance(usuario_id, bool):
+            raise ValueError
+        usuario_id = int(usuario_id)
+        if usuario_id < 1:
+            raise ValueError
+    except (TypeError, ValueError, OverflowError):
+        request.session.clear()
+        raise HTTPException(status_code=401, detail="Entre novamente no sistema.")
 
     if not usuario_id:
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Usuário não autenticado."
@@ -298,6 +697,7 @@ def obter_usuario_atual(
     ).scalar_one_or_none()
 
     if not usuario:
+
         request.session.clear()
 
         raise HTTPException(
@@ -306,6 +706,7 @@ def obter_usuario_atual(
         )
 
     if not usuario.ativo:
+
         request.session.clear()
 
         raise HTTPException(
@@ -316,13 +717,23 @@ def obter_usuario_atual(
     return usuario
 
 
+def administrador_obrigatorio(
+    usuario: Usuario = Depends(obter_usuario_atual),
+):
+    # O perfil vem do banco em cada requisição, nunca do formulário ou da sessão.
+    if usuario.perfil != "Administrador":
+        raise HTTPException(status_code=403, detail="Acesso exclusivo de administradores.")
+    return usuario
+
+
 # ============================================================
 # LOGOUT
 # ============================================================
 
 @router.post("/logout")
-def logout(request: Request):
-
+def logout(
+    request: Request
+):
     request.session.clear()
 
     return RedirectResponse(
@@ -330,11 +741,12 @@ def logout(request: Request):
         status_code=303
     )
 
+
 # ============================================================
-# CONSULTAR USUÁRIOS
+# LISTAR USUÁRIOS
 # ============================================================
 
-@router.get("/usuarios")
+@router.get("/usuarios", dependencies=[Depends(administrador_obrigatorio)])
 def listar_usuarios(
     db: Session = Depends(get_db)
 ):
@@ -349,6 +761,7 @@ def listar_usuarios(
             "email": usuario.email,
             "perfil": usuario.perfil,
             "ativo": usuario.ativo,
+            "email_verificado": usuario.email_verificado,
             "data_criacao": usuario.data_criacao,
             "data_modificacao": usuario.data_modificacao,
             "ultimo_acesso": usuario.ultimo_acesso

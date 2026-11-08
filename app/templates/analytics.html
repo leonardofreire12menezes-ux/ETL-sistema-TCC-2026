@@ -1,12 +1,8 @@
 {% extends "base.html" %}
 
-{% block title %}
-Analytics
-{% endblock %}
+{% block title %}Analytics{% endblock %}
 
-{% block page_title %}
-Analytics
-{% endblock %}
+{% block page_title %}Analytics{% endblock %}
 
 {% block page_description %}
 Análise avançada dos indicadores de emissões de carbono.
@@ -16,216 +12,131 @@ Análise avançada dos indicadores de emissões de carbono.
 
 <div class="analytics">
 
-    <!-- Filtros -->
-
     <section class="filtros">
-
         <div class="filtro">
-
-            <label>Empresa</label>
-
+            <label for="analyticsEmpresa">Empresa</label>
             <select id="analyticsEmpresa">
                 <option value="">Todas as empresas</option>
             </select>
-
         </div>
 
-
         <div class="filtro">
-
-            <label>Período</label>
-
+            <label for="analyticsPeriodo">Período</label>
             <select id="analyticsPeriodo">
                 <option value="">Todos os anos</option>
             </select>
-
         </div>
 
-
-        <button id="btnAnalytics" class="filter-btn">
-
+        <button id="btnAnalytics" class="filter-btn" type="button">
             <i class="fa-solid fa-chart-line"></i>
-
             Atualizar análise
-
         </button>
-
     </section>
 
-
-    <!-- Indicadores -->
+    <p id="analyticsStatus" class="analytics-status" role="status" hidden></p>
 
     <section class="analytics-cards">
-
         <div class="card">
-
             <div class="card-top">
-
                 <h4>Emissões Totais</h4>
-
                 <i class="fa-solid fa-cloud"></i>
-
             </div>
-
-            <h2 id="analyticsTotal">
-                --
-            </h2>
-
+            <h2 id="analyticsTotal">--</h2>
             <span>tCO₂e</span>
-
         </div>
 
-
         <div class="card">
-
             <div class="card-top">
-
                 <h4>Variação Anual</h4>
-
                 <i class="fa-solid fa-arrow-trend-down"></i>
-
             </div>
-
-            <h2 id="variacaoAnual">
-                --
-            </h2>
-
-            <span>vs. período anterior</span>
-
+            <h2 id="variacaoAnual">--</h2>
+            <span>vs. ano anterior</span>
         </div>
 
-
         <div class="card">
-
             <div class="card-top">
-
                 <h4>Maior Emissor</h4>
-
                 <i class="fa-solid fa-building"></i>
-
             </div>
-
-            <h2 id="maiorEmissor">
-                --
-            </h2>
-
+            <h2 id="maiorEmissor">--</h2>
             <span>empresa</span>
-
         </div>
-
 
         <div class="card">
-
             <div class="card-top">
-
                 <h4>Escopo Predominante</h4>
-
                 <i class="fa-solid fa-chart-pie"></i>
-
             </div>
-
-            <h2 id="escopoPredominante">
-                --
-            </h2>
-
+            <h2 id="escopoPredominante">--</h2>
             <span>maior participação</span>
-
         </div>
-
     </section>
-
-
-    <!-- Gráfico principal -->
 
     <section class="chart-full">
-
         <h3>Comparativo de Emissões</h3>
-
-        <canvas id="graficoComparativo"></canvas>
-
+        <div class="analytics-chart-container analytics-chart-container--principal">
+            <canvas
+                id="graficoComparativo"
+                role="img"
+                aria-label="Comparativo de emissões por ano"
+            ></canvas>
+        </div>
     </section>
-
-
-    <!-- Gráficos inferiores -->
 
     <section class="analytics-grid">
-
         <div class="chart-box">
-
             <h3>Emissões por Empresa</h3>
-
-            <canvas id="graficoEmpresas"></canvas>
-
+            <div class="analytics-chart-container">
+                <canvas
+                    id="graficoEmpresas"
+                    role="img"
+                    aria-label="Emissões por empresa"
+                ></canvas>
+            </div>
         </div>
-
 
         <div class="chart-box">
-
             <h3>Distribuição por Escopo</h3>
-
-            <canvas id="graficoAnalyticsEscopo"></canvas>
-
+            <div class="analytics-chart-container">
+                <canvas
+                    id="graficoAnalyticsEscopo"
+                    role="img"
+                    aria-label="Distribuição das emissões por escopo"
+                ></canvas>
+            </div>
         </div>
-
     </section>
 
-
-    <!-- Ranking -->
-
     <section class="ranking">
-
         <div class="section-header">
-
             <div>
-
                 <h3>Ranking de Empresas</h3>
-
-                <p>
-                    Empresas com maior volume de emissões.
-                </p>
-
+                <p>Empresas com maior volume de emissões.</p>
             </div>
-
         </div>
-
 
         <div class="table-container">
-
             <table>
-
                 <thead>
-
                     <tr>
-                        <th>#</th>
-                        <th>Empresa</th>
-                        <th>Emissões</th>
-                        <th>Participação</th>
-                        <th>Variação</th>
+                        <th scope="col">#</th>
+                        <th scope="col">Empresa</th>
+                        <th scope="col">Emissões</th>
+                        <th scope="col">Participação</th>
+                        <th scope="col">Variação</th>
                     </tr>
-
                 </thead>
-
-                <tbody id="rankingEmpresas">
-
-                    <!-- Dados carregados pelo JS -->
-
-                </tbody>
-
+                <tbody id="rankingEmpresas"></tbody>
             </table>
-
         </div>
-
     </section>
 
 </div>
 
 {% endblock %}
 
-
 {% block scripts %}
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script src="/static/js/analytics.js"></script>
-
 {% endblock %}

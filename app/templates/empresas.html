@@ -1,93 +1,217 @@
 {% extends "base.html" %}
 
-{% block title %}Empresas | Carbon Dashboard{% endblock %}
+{% block title %}
+Empresas | Central ESG
+{% endblock %}
+
+{% block page_title %}
+Empresas
+{% endblock %}
+
+{% block page_description %}
+Consulte as empresas e suas emissões de carbono.
+{% endblock %}
+
+{% block head %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='css/empresas.css') }}?v=5"
+>
+{% endblock %}
 
 {% block content %}
 
-<div class="empresas-page">
+<div class="empresas-page" id="paginaEmpresas">
 
-    <!-- Cabeçalho -->
-    <div class="page-header">
-        <div>
-            <h1>Empresas</h1>
-            <p>Consulte as empresas e suas emissões de carbono.</p>
-        </div>
-    </div>
+    <section
+        class="empresas-toolbar"
+        aria-label="Pesquisa de empresas"
+    >
 
-    <!-- Barra de pesquisa -->
-    <div class="empresas-toolbar">
+        <div class="empresas-busca">
 
-        <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass"></i>
+            <i
+                class="fa-solid fa-magnifying-glass"
+                aria-hidden="true"
+            ></i>
 
             <input
-                type="text"
+                type="search"
                 id="buscarEmpresa"
-                placeholder="Buscar empresa..."
+                placeholder="Pesquisar nome ou setor..."
+                aria-label="Pesquisar empresa por nome ou setor"
+                autocomplete="off"
+                disabled
             >
+
         </div>
 
-        <div class="empresa-count">
-            <span id="totalEmpresas">0</span> empresas
+        <div
+            class="empresas-quantidade"
+            role="status"
+            aria-live="polite"
+        >
+            <i
+                class="fa-regular fa-building"
+                aria-hidden="true"
+            ></i>
+
+            <strong id="totalEmpresas">—</strong>
+
+            <span id="rotuloQuantidade">
+                empresas
+            </span>
         </div>
 
-    </div>
+    </section>
 
-    <!-- Tabela -->
-    <div class="empresas-card">
+    <section
+        class="empresas-card"
+        aria-labelledby="tituloListaEmpresas"
+    >
 
-        <div class="table-container">
+        <header class="empresas-cabecalho">
 
-            <table class="empresas-table">
+            <div class="empresas-apresentacao">
+
+                <span
+                    class="empresas-cabecalho-icone"
+                    aria-hidden="true"
+                >
+                    <i class="fa-regular fa-building"></i>
+                </span>
+
+                <div>
+
+                    <h3 id="tituloListaEmpresas">
+                        Empresas cadastradas
+                    </h3>
+
+                    <p>
+                        Emissões acumuladas e distribuição por escopo.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                class="empresas-atualizar"
+                id="btnAtualizarEmpresas"
+                disabled
+            >
+                <i
+                    class="fa-solid fa-arrows-rotate"
+                    aria-hidden="true"
+                ></i>
+
+                Atualizar dados
+            </button>
+
+        </header>
+
+        <div class="empresas-tabela-container">
+
+            <table
+                class="empresas-table"
+                id="listaEmpresasTabela"
+                aria-label="Empresas e emissões de carbono"
+                aria-busy="true"
+            >
 
                 <thead>
+
                     <tr>
-                        <th>Empresa</th>
-                        <th>Setor</th>
-                        <th>Relatórios</th>
-                        <th>Emissões totais</th>
-                        <th>Escopo 1</th>
-                        <th>Escopo 2</th>
-                        <th>Escopo 3</th>
+
+                        <th scope="col">
+                            Empresa
+                        </th>
+
+                        <th scope="col">
+                            Setor
+                        </th>
+
+                        <th scope="col">
+                            Relatórios
+                        </th>
+
+                        <th scope="col">
+                            Emissões totais
+                            <small>tCO₂e</small>
+                        </th>
+
+                        <th scope="col">
+                            Escopo 1
+                            <small>tCO₂e</small>
+                        </th>
+
+                        <th scope="col">
+                            Escopo 2
+                            <small>tCO₂e</small>
+                        </th>
+
+                        <th scope="col">
+                            Escopo 3
+                            <small>tCO₂e</small>
+                        </th>
+
                     </tr>
+
                 </thead>
 
-                <tbody id="tabelaEmpresas">
-
-                    <tr>
-                        <td colspan="7" class="loading">
-                            <i class="fa-solid fa-spinner fa-spin"></i>
-                            Carregando empresas...
-                        </td>
-                    </tr>
-
-                </tbody>
+                <tbody id="tabelaEmpresas"></tbody>
 
             </table>
 
         </div>
 
-        <!-- Estado vazio -->
-        <div id="semEmpresas" class="empty-state hidden">
+        <div
+            id="semEmpresas"
+            class="empresas-estado-vazio"
+            role="status"
+            hidden
+        >
 
-            <i class="fa-solid fa-building"></i>
+            <span
+                class="empresas-estado-icone"
+                aria-hidden="true"
+            >
+                <i class="fa-regular fa-building"></i>
+            </span>
 
-            <h3>Nenhuma empresa encontrada</h3>
+            <h3 id="tituloSemEmpresas">
+                Nenhuma empresa encontrada
+            </h3>
 
-            <p>
-                Não encontramos empresas para a busca realizada.
+            <p id="descricaoSemEmpresas">
+                Tente pesquisar outro nome ou setor.
             </p>
 
         </div>
 
-    </div>
+        <footer class="empresas-rodape">
+
+            <span
+                id="contadorEmpresas"
+                role="status"
+                aria-live="polite"
+            >
+                Carregando empresas…
+            </span>
+
+            <span>
+                Valores em tCO₂e
+            </span>
+
+        </footer>
+
+    </section>
 
 </div>
 
 {% endblock %}
 
 {% block scripts %}
-
-<script src="{{ url_for('static', path='js/empresas.js') }}"></script>
-
+<script src="{{ url_for('static', path='js/empresas.js') }}?v=5"></script>
 {% endblock %}

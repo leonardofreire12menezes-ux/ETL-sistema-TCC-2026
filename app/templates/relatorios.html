@@ -1,88 +1,224 @@
 {% extends "base.html" %}
 
-{% block title %}
-Relatórios
-{% endblock %}
+{% block title %}Relatórios{% endblock %}
 
-{% block page_title %}
-Relatórios
-{% endblock %}
+{% block page_title %}Relatórios{% endblock %}
 
 {% block page_description %}
 Gerencie os relatórios ESG processados pelo sistema.
 {% endblock %}
 
+{% block head %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='css/relatorios.css') }}?v=5"
+>
+{% endblock %}
+
 {% block content %}
 
-<div class="relatorios">
+<div class="relatorios" id="paginaRelatorios">
 
-    <section class="relatorios-toolbar">
+    <section
+        class="relatorios-toolbar"
+        aria-label="Filtros dos relatórios"
+    >
 
-        <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass"></i>
+        <div class="relatorios-busca">
+
+            <i
+                class="fa-solid fa-magnifying-glass"
+                aria-hidden="true"
+            ></i>
+
             <input
-                type="text"
+                type="search"
                 id="pesquisaRelatorio"
-                placeholder="Pesquisar relatório..."
+                placeholder="Pesquisar empresa ou relatório..."
+                aria-label="Pesquisar empresa ou relatório"
+                autocomplete="off"
             >
+
         </div>
 
-        <select id="filtroAno">
-            <option value="">Todos os anos</option>
-        </select>
+        <div class="relatorios-filtro">
 
-        <select id="filtroStatus">
-            <option value="">Todos os status</option>
-            <option value="processado">Processado</option>
-            <option value="processando">Processando</option>
-            <option value="erro">Erro</option>
-        </select>
+            <i
+                class="fa-regular fa-calendar"
+                aria-hidden="true"
+            ></i>
+
+            <select
+                id="filtroAno"
+                aria-label="Filtrar por ano"
+            >
+                <option value="">Todos os anos</option>
+            </select>
+
+        </div>
+
+        <div class="relatorios-filtro">
+
+            <i
+                class="fa-solid fa-sliders"
+                aria-hidden="true"
+            ></i>
+
+            <select
+                id="filtroStatus"
+                aria-label="Filtrar por status"
+            >
+                <option value="">Todos os status</option>
+                <option value="processado">Processado</option>
+                <option value="processando">Processando</option>
+                <option value="pendente">Pendente</option>
+                <option value="erro">Erro</option>
+            </select>
+
+        </div>
 
     </section>
 
+    <section
+        class="relatorios-card"
+        aria-labelledby="tituloRelatorios"
+    >
 
-    <section class="relatorios-card">
+        <header class="relatorios-cabecalho">
 
-        <div class="section-header">
+            <div class="relatorios-apresentacao">
 
-            <div>
-                <h3>Relatórios processados</h3>
-                <p>Documentos enviados para análise de emissões.</p>
+                <span class="relatorios-cabecalho-icone">
+                    <i
+                        class="fa-regular fa-folder-open"
+                        aria-hidden="true"
+                    ></i>
+                </span>
+
+                <div>
+                    <h3 id="tituloRelatorios">
+                        Relatórios processados
+                    </h3>
+
+                    <p>
+                        Documentos enviados para análise de emissões.
+                    </p>
+                </div>
+
             </div>
 
-            <button class="upload-btn">
-                <i class="fa-solid fa-upload"></i>
-                Novo Relatório
+            <button
+                type="button"
+                class="relatorios-upload"
+                id="btnNovoRelatorio"
+            >
+                <i
+                    class="fa-solid fa-arrow-up-from-bracket"
+                    aria-hidden="true"
+                ></i>
+
+                <span id="textoBotaoUpload">
+                    Novo relatório
+                </span>
+            </button>
+
+        </header>
+
+        <input
+            type="file"
+            id="arquivoRelatorio"
+            accept=".pdf,application/pdf"
+            hidden
+        >
+
+        <div
+            id="mensagemUpload"
+            class="relatorios-mensagem"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden
+        >
+
+            <span
+                class="relatorios-mensagem-icone"
+                aria-hidden="true"
+            >
+                <i id="iconeMensagemUpload"></i>
+            </span>
+
+            <div class="relatorios-mensagem-conteudo">
+                <strong id="tituloMensagemUpload"></strong>
+                <p id="textoMensagemUpload"></p>
+            </div>
+
+            <button
+                type="button"
+                class="relatorios-fechar-mensagem"
+                id="fecharMensagemUpload"
+                aria-label="Fechar mensagem"
+            >
+                <i
+                    class="fa-solid fa-xmark"
+                    aria-hidden="true"
+                ></i>
             </button>
 
         </div>
 
+        <div class="relatorios-tabela-container">
 
-        <div class="table-container">
-
-            <table>
+            <table
+                class="relatorios-tabela"
+                id="tabelaRelatorios"
+                aria-label="Relatórios ESG cadastrados"
+                aria-busy="true"
+            >
 
                 <thead>
                     <tr>
-                        <th>Empresa</th>
-                        <th>Ano</th>
-                        <th>Arquivo</th>
-                        <th>Data</th>
-                        <th>Status</th>
-                        <th>Ações</th>
+                        <th scope="col">Empresa</th>
+                        <th scope="col">Ano</th>
+                        <th scope="col">Arquivo</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Ações</th>
                     </tr>
                 </thead>
 
-                <tbody id="listaRelatorios">
-                    <!-- JS -->
-                </tbody>
+                <tbody id="listaRelatorios"></tbody>
 
             </table>
 
         </div>
 
+        <footer class="relatorios-rodape">
+
+            <span
+                id="contadorRelatorios"
+                role="status"
+                aria-live="polite"
+            >
+                Carregando relatórios…
+            </span>
+
+            <span class="relatorios-formatos">
+                <i
+                    class="fa-regular fa-file-pdf"
+                    aria-hidden="true"
+                ></i>
+
+                Arquivos PDF
+            </span>
+
+        </footer>
+
     </section>
 
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/relatorios.js') }}?v=5"></script>
 {% endblock %}

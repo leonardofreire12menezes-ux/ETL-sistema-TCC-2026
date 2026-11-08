@@ -1,331 +1,88 @@
 <!doctype html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>
-        {% block title %}Carbon Dashboard{% endblock %}
-    </title>
-
-    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}?v=2"/>
-
-    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=2"/>
-
-    <link rel="stylesheet" href="{{ url_for('static', path='css/empresas.css') }}?v=2"/>
-
-    <link rel="stylesheet" href="{{ url_for('static', path='css/relatorios.css') }}?v=2"/>
-
-    <link rel="stylesheet" href="{{ url_for('static', path='css/emissoes.css') }}?v=2"/>
-
-    <link rel="stylesheet" href="{{ url_for('static', path='css/analytics.css') }}?v=2"/>
-
-    <link rel="stylesheet" href="{{ url_for('static', path='css/configuracoes.css') }}" />
-
-
-    <!-- =========================================
-         FONTES
-    ========================================== -->
-
+    <title>{% block title %}Carbon Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/empresas.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/relatorios.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/emissoes.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/analytics.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/configuracoes.css') }}?v=8">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-
-    <!-- =========================================
-         FONT AWESOME
-    ========================================== -->
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-
-    <!-- =========================================
-         VIEW TRANSITIONS
-    ========================================== -->
-
     <style>
-
-        @view-transition {
-            navigation: auto;
-        }
-
-        .sidebar {
-            view-transition-name: none;
-        }
-
-        .main-content {
-            view-transition-name: main-content;
-        }
-
-        ::view-transition {
-            background: transparent;
-        }
-
-        ::view-transition-old(main-content) {
-            animation: fadeOut .20s ease forwards;
-        }
-
-        ::view-transition-new(main-content) {
-            animation: fadeIn .30s ease forwards;
-        }
-
-
-        @keyframes fadeOut {
-
-            from {
-                opacity: 1;
-            }
-
-            to {
-                opacity: 0;
-            }
-
-        }
-
-
-        @keyframes fadeIn {
-
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-
-        }
-
+        @view-transition { navigation: auto; }
+        .sidebar { view-transition-name: none; }
+        .main-content { view-transition-name: main-content; }
+        ::view-transition { background: transparent; }
+        ::view-transition-old(main-content) { animation: fadeOut .2s ease forwards; }
+        ::view-transition-new(main-content) { animation: fadeIn .3s ease forwards; }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .menu form { margin: 0; }
+        .menu button.nav-item { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+        .menu button.nav-item:hover { background: #edf5f0; }
+        .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .header-home { color: #0b655b; text-decoration: none; font: inherit; }
         @media (prefers-reduced-motion: reduce) {
-
-            ::view-transition-old(main-content),
-            ::view-transition-new(main-content) {
-
-                animation: none;
-
-            }
-
+            ::view-transition-old(main-content), ::view-transition-new(main-content) { animation: none; }
         }
-
     </style>
-
+    {% block head %}{% endblock %}
 </head>
-
-
 <body>
-
+    {% set conectado = usuario is defined and usuario is not none %}
+    {% set nome_usuario = usuario.nome if conectado else "Visitante" %}
+    {% set perfil_usuario = usuario.perfil if conectado else "Acesso público" %}
+    {% set administrador = conectado and usuario.perfil == "Administrador" %}
     <div class="container">
-
         <aside class="sidebar">
-
-
-            <!-- LOGO -->
-
-            <div class="logo">
-
-                <span class="logo-small">
-                    CENTRAL ESG
-                </span>
-
-                <h1>
-                    Emissão<span>CO2</span>
-                </h1>
-
-            </div>
-
-
-            <!-- MENU -->
-
-            <nav class="menu">
-
-
-                <!-- DASHBOARD -->
-
-                <a href="/dashboard" class="nav-item 
-                {% if request.url.path == '/' %}
-                    active
-                {% endif %}">
-
-                    <i class="fas fa-chart-line"></i>
-
-                    <span>
-                        Dashboard
-                    </span>
-
-                </a>
-
-
-                <!-- EMPRESAS -->
-
-                <a href="/empresas" class="nav-item 
-                {% if request.url.path.startswith('/empresas') %}
-                    active
-                {% endif %}">
-
-                    <i class="fas fa-building"></i>
-
-                    <span>
-                        Empresas
-                    </span>
-
-                </a>
-
-
-                <!-- RELATÓRIOS -->
-
-                <a href="/relatorios" class="nav-item {% if request.url.path.startswith('/relatorios') %}active{% endif %}">
-
-                    <i class="fas fa-file-pdf"></i>
-
-                    <span>
-                        Relatórios
-                    </span>
-
-                </a>
-                
-                <a href="/emissoes" class="nav-item {% if request.url.path.startswith('/emissoes') %}active{% endif %}">
-
-                    <i class="fas fa-leaf"></i>
-
-                    <span>
-                        Emissões
-                    </span>
-
-                </a>
-
-                <a href="/analytics" class="nav-item {% if request.url.path.startswith('/analytics') %}active{% endif %}">
-
-                    <i class="fas fa-chart-pie"></i>
-
-                    <span>
-                        Analytics
-                    </span>
-
-                </a>
-
-                <a href="/configuracoes" class="nav-item {% if request.url.path.startswith('/configuracoes') %}active{% endif %}">
-
-                    <i class="fas fa-cog"></i>
-
-                    <span>
-                        Configurações
-                    </span>
-
-                </a>
-
-
+            <div class="logo"><span class="logo-small">CENTRAL ESG</span><h1>Emissão<span>CO2</span></h1></div>
+            <nav class="menu" aria-label="Menu principal">
+                <a href="/" class="nav-item {% if request.url.path == '/' %}active{% endif %}"><i class="fas fa-house" aria-hidden="true"></i><span>Home</span></a>
+                <a href="/dashboard" class="nav-item {% if request.url.path.startswith('/dashboard') %}active{% endif %}"><i class="fas fa-chart-line" aria-hidden="true"></i><span>Dashboard</span></a>
+                <a href="/empresas" class="nav-item {% if request.url.path.startswith('/empresas') %}active{% endif %}"><i class="fas fa-building" aria-hidden="true"></i><span>Empresas</span></a>
+                <a href="/relatorios" class="nav-item {% if request.url.path.startswith('/relatorios') %}active{% endif %}"><i class="fas fa-file-pdf" aria-hidden="true"></i><span>Relatórios</span></a>
+                <a href="/emissoes" class="nav-item {% if request.url.path.startswith('/emissoes') %}active{% endif %}"><i class="fas fa-leaf" aria-hidden="true"></i><span>Emissões</span></a>
+                <a href="/analytics" class="nav-item {% if request.url.path.startswith('/analytics') %}active{% endif %}"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Analytics</span></a>
+                {% if conectado %}
+                <a href="/minha-conta" class="nav-item {% if request.url.path == '/minha-conta' %}active{% endif %}"><i class="fas fa-user-gear" aria-hidden="true"></i><span>Minha conta</span></a>
+                {% if administrador %}
+                <a href="/configuracoes" class="nav-item {% if request.url.path == '/configuracoes' %}active{% endif %}"><i class="fas fa-cog" aria-hidden="true"></i><span>Administração</span></a>
+                {% endif %}
+                <form method="post" action="/api/auth/logout">
+                    <button type="submit" class="nav-item"><i class="fas fa-right-from-bracket" aria-hidden="true"></i><span>Sair da conta</span></button>
+                </form>
+                {% else %}
+                <a href="/login" class="nav-item"><i class="fas fa-right-to-bracket" aria-hidden="true"></i><span>Entrar</span></a>
+                {% endif %}
             </nav>
-
             <div class="sidebar-card">
-
-                <div class="card-icon">
-
-                    <i class="fa-solid fa-seedling"></i>
-
-                </div>
-
-
-                <h3>
-                    Pipeline ESG
-                </h3>
-
-
-                <p>
-                    Faça upload dos relatórios em PDF e acompanhe automaticamente a
-                    extração das emissões de carbono.
-                </p>
-
+                <div class="card-icon"><i class="fa-solid fa-seedling" aria-hidden="true"></i></div>
+                <h3>Pipeline ESG</h3>
+                <p>Acompanhe os relatórios e a extração das emissões de carbono.</p>
             </div>
-
-
         </aside>
-
         <main class="main-content">
-
             <header class="header">
-
                 <div class="header-left">
-
-                    <h2>
-                        {% block page_title %}
-                            Dashboard
-                        {% endblock %}
-                    </h2>
-
-
-                    <p>
-                        {% block page_description %}
-                            Bem-vindo ao Carbon Insight
-                        {% endblock %}
-                    </p>
-
+                    <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+                    <p>{% block page_description %}Bem-vindo ao Carbon Insight{% endblock %}</p>
                 </div>
-
-
-                <div class="header-right">
-
-
-                    <!-- PESQUISA -->
-
-                    <div class="search-box">
-
-                        <i class="fa-solid fa-magnifying-glass"></i>
-
-                        <input type="text" placeholder="Pesquisar empresa...">
-
-                    </div>
-
-
-                    <!-- NOVO RELATÓRIO -->
-
-                    <button class="upload-btn">
-
-                        <i class="fa-solid fa-upload"></i>
-
-                        Novo Relatório
-
-                    </button>
-
-
-                    <!-- PERFIL -->
-
+                <div class="header-right header-actions">
+                    <a class="header-home" href="/"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
                     <div class="profile">
-
-                        <div class="avatar">
-                            L
-                        </div>
-
-
-                        <div>
-
-                            <h4>
-                                Leonardo
-                            </h4>
-
-                            <span>
-                                Administrador
-                            </span>
-
-                        </div>
-
+                        <div class="avatar">{{ (nome_usuario or 'U')[0] | upper }}</div>
+                        <div><h4>{{ nome_usuario }}</h4><span>{{ perfil_usuario }}</span></div>
                     </div>
-
-
                 </div>
-
             </header>
-            <section class="content">
-
-                {% block content %}
-                {% endblock %}
-
-            </section>
-
+            <section class="content">{% block content %}{% endblock %}</section>
         </main>
-
     </div>
-
-    {% block scripts %}
-    {% endblock %}
-
-
+    {% block scripts %}{% endblock %}
 </body>
-
 </html>

@@ -515,10 +515,91 @@ body {
     text-decoration: underline;
 }
 
+/* =========================================================
+   VALIDAÇÃO DE SENHA
+   ========================================================= */
+
+.password-requirements {
+    margin-top: 10px;
+    padding: 11px 13px;
+
+    border-radius: 9px;
+
+    background: #f7faf9;
+    border: 1px solid #e4ebe9;
+}
+
+.password-requirements-title {
+    margin-bottom: 7px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    color: #66736f;
+}
+
+.password-rule {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    margin-top: 5px;
+
+    font-size: 11px;
+
+    color: #8a9693;
+
+    transition:
+        color 0.2s ease;
+}
+
+.password-rule i {
+    font-size: 10px;
+
+    transition:
+        color 0.2s ease;
+}
+
+.password-rule.valid {
+    color: #087f70;
+}
+
+.password-rule.valid i {
+    color: #087f70;
+}
+
+.password-rule.invalid {
+    color: #8a9693;
+}
+
+.password-rule.invalid i {
+    color: #b8c2bf;
+}
+
 
 /* =========================================================
-   ANIMAÇÃO
+   CONFIRMAÇÃO DA SENHA
    ========================================================= */
+
+.password-match {
+    min-height: 16px;
+
+    margin-top: 6px;
+
+    font-size: 11px;
+
+    transition:
+        color 0.2s ease;
+}
+
+.password-match.valid {
+    color: #087f70;
+}
+
+.password-match.invalid {
+    color: #b42318;
+}
 
 @keyframes authAppear {
     from {
@@ -533,11 +614,6 @@ body {
         transform: translateY(0);
     }
 }
-
-
-/* =========================================================
-   RESPONSIVO
-   ========================================================= */
 
 @media (max-width: 520px) {
 

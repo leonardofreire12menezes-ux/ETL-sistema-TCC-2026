@@ -430,15 +430,29 @@ class Usuario(Base):
     # Indica se o usuário está ativo
     ativo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
+    # Indica se o e-mail do usuário foi confirmado
+    email_verificado: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    # Hash do código de verificação enviado por e-mail
+    codigo_verificacao_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
+    # Data e hora de expiração do código de verificação
+    codigo_verificacao_expira_em: Mapped[Optional[datetime]] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
+
     # Data de criação
     data_criacao: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
     # Data da última modificação
-    data_modificacao: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    data_modificacao: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc)
+    )
 
     # Último acesso do usuário
     ultimo_acesso: Mapped[Optional[datetime]] = mapped_column(
-        TIMESTAMP(timezone=True), nullable=True
+        TIMESTAMP(timezone=True),
+        nullable=True
     )
 
     def __repr__(self) -> str:
@@ -449,10 +463,11 @@ class Usuario(Base):
             f"email={self.email!r}, "
             f"perfil={self.perfil!r}, "
             f"ativo={self.ativo!r}, "
+            f"email_verificado={self.email_verificado!r}, "
+            f"codigo_verificacao_expira_em={self.codigo_verificacao_expira_em!r}, "
             f"ultimo_acesso={self.ultimo_acesso!r}"
             f")"
         )
-
 
 # TABELA: LOG ETL
 class LogETL(Base):

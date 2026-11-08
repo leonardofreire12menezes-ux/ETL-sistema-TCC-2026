@@ -4,11 +4,6 @@ document.addEventListener("DOMContentLoaded", () => {
         empresas: "api/dashboard/empresas"
     };
 
-
-    /* =========================================================
-       ELEMENTOS
-       ========================================================= */
-
     const filtroEmpresa = document.getElementById("filtroEmpresa");
     const filtroAno = document.getElementById("filtroAno");
     const filtroEscopo = document.getElementById("filtroEscopo");
@@ -25,11 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const paginaProxima = document.getElementById("paginaProxima");
     const paginas = document.getElementById("paginas");
 
-
-    /* =========================================================
-       ESTADO
-       ========================================================= */
-
     let todasEmissoes = [];
     let emissoesFiltradas = [];
 
@@ -40,10 +30,6 @@ document.addEventListener("DOMContentLoaded", () => {
     let graficoEmissoes = null;
     let graficoEscopos = null;
 
-
-    /* =========================================================
-       INICIALIZAÇÃO
-       ========================================================= */
 
     carregarDados();
 
@@ -91,10 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    /* =========================================================
-       EMPRESAS
-       ========================================================= */
-
     function preencherEmpresas(empresas) {
 
         if (!Array.isArray(empresas)) {
@@ -118,11 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-
-    /* =========================================================
-       ANOS
-       ========================================================= */
-
     function preencherAnos(emissoes) {
 
         const anos = [
@@ -145,11 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
     }
-
-
-    /* =========================================================
-       FILTROS
-       ========================================================= */
 
     btnFiltrar.addEventListener("click", () => {
         aplicarFiltros();
@@ -182,11 +154,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-
-    /* =========================================================
-       ATUALIZAÇÃO
-       ========================================================= */
-
     function atualizarTudo() {
 
         atualizarCards();
@@ -198,11 +165,6 @@ document.addEventListener("DOMContentLoaded", () => {
         atualizarGraficos();
 
     }
-
-
-    /* =========================================================
-       CARDS
-       ========================================================= */
 
     function atualizarCards() {
 
@@ -249,11 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
         totalEscopo3.textContent = formatarNumero(escopo3);
 
     }
-
-
-    /* =========================================================
-       TABELA
-       ========================================================= */
 
     function atualizarTabela() {
 
@@ -342,10 +299,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    /* =========================================================
-       PAGINAÇÃO
-       ========================================================= */
-
     function atualizarPaginacao() {
 
         const totalPaginas =
@@ -411,10 +364,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    /* =========================================================
-       BOTÕES ANTERIOR / PRÓXIMA
-       ========================================================= */
-
     paginaAnterior.addEventListener("click", () => {
 
         if (paginaAtual > 1) {
@@ -451,10 +400,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-
-    /* =========================================================
-       GRÁFICOS
-       ========================================================= */
 
     function atualizarGraficos() {
 
@@ -587,8 +532,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        const canvas =
-            document.getElementById("graficoEscopos");
+        const canvas = document.getElementById("graficoEscopos");
 
 
         if (!canvas) {
@@ -636,13 +580,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-
-    /* =========================================================
-       FORMATAÇÃO
-       ========================================================= */
-
     function formatarNumero(valor) {
-
         return Number(valor || 0).toLocaleString(
             "pt-BR",
             {

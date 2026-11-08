@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}
-Configurações
+Configurações administrativas
 {% endblock %}
 
 {% block page_title %}
@@ -9,283 +9,712 @@ Configurações
 {% endblock %}
 
 {% block page_description %}
-Gerencie as preferências e configurações do sistema.
+Gerencie sua conta, os usuários e os relatórios do sistema.
 {% endblock %}
 
 {% block content %}
 
-<div class="configuracoes">
+<div class="configuracoes" id="configuracoes">
 
+    <p
+        id="configMensagem"
+        class="config-feedback"
+        role="status"
+        aria-live="polite"
+    >
+        Verificando acesso administrativo…
+    </p>
 
-    <!-- Perfil -->
+    <div id="configConteudo" hidden>
 
-    <section class="config-card">
-
-        <div class="config-header">
-
-            <div class="config-icon">
-
-                <i class="fa-solid fa-user"></i>
-
-            </div>
+        <header class="config-toolbar">
 
             <div>
-
-                <h3>Perfil</h3>
-
-                <p>
-                    Informações do usuário administrador.
-                </p>
-
+                <h2>Administração do sistema</h2>
+                <p>Gerencie os acessos e os documentos cadastrados.</p>
             </div>
 
-        </div>
+            <button
+                type="button"
+                class="cfg-secondary"
+                id="atualizarConfig"
+            >
+                <i
+                    class="fa-solid fa-arrows-rotate"
+                    aria-hidden="true"
+                ></i>
 
-
-        <div class="form-grid">
-
-            <div class="form-group">
-
-                <label>Nome</label>
-
-                <input
-                    type="text"
-                    id="nomeUsuario"
-                    value="Leonardo"
-                >
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label>E-mail</label>
-
-                <input
-                    type="email"
-                    id="emailUsuario"
-                    placeholder="seu@email.com"
-                >
-
-            </div>
-
-        </div>
-
-
-        <div class="config-actions">
-
-            <button id="salvarPerfil" class="primary-btn">
-
-                <i class="fa-solid fa-check"></i>
-
-                Salvar alterações
-
+                Atualizar dados
             </button>
 
-        </div>
+        </header>
 
-    </section>
+        <section
+            class="config-resumo"
+            aria-label="Resumo administrativo"
+        >
 
-
-    <!-- Processamento -->
-
-    <section class="config-card">
-
-        <div class="config-header">
-
-            <div class="config-icon">
-
-                <i class="fa-solid fa-gears"></i>
-
+            <div>
+                <span>Contas cadastradas</span>
+                <strong id="cfgTotalUsuarios">—</strong>
             </div>
 
             <div>
-
-                <h3>Processamento</h3>
-
-                <p>
-                    Configure o comportamento do pipeline ESG.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="config-options">
-
-
-            <div class="config-option">
-
-                <div>
-
-                    <strong>Processamento automático</strong>
-
-                    <p>
-                        Processar automaticamente os PDFs enviados.
-                    </p>
-
-                </div>
-
-                <label class="switch">
-
-                    <input
-                        type="checkbox"
-                        id="processamentoAutomatico"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="config-option">
-
-                <div>
-
-                    <strong>Gerar relatório automaticamente</strong>
-
-                    <p>
-                        Gerar o resultado após a conclusão do processamento.
-                    </p>
-
-                </div>
-
-                <label class="switch">
-
-                    <input
-                        type="checkbox"
-                        id="gerarRelatorio"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div class="config-option">
-
-                <div>
-
-                    <strong>Notificações</strong>
-
-                    <p>
-                        Avisar quando um relatório terminar de ser processado.
-                    </p>
-
-                </div>
-
-                <label class="switch">
-
-                    <input
-                        type="checkbox"
-                        id="notificacoes"
-                        checked
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- Sistema -->
-
-    <section class="config-card">
-
-        <div class="config-header">
-
-            <div class="config-icon">
-
-                <i class="fa-solid fa-server"></i>
-
+                <span>Contas ativas</span>
+                <strong id="cfgTotalAtivos">—</strong>
             </div>
 
             <div>
-
-                <h3>Status do Sistema</h3>
-
-                <p>
-                    Informações sobre os serviços da aplicação.
-                </p>
-
+                <span>Administradores ativos</span>
+                <strong id="cfgTotalAdmins">—</strong>
             </div>
 
-        </div>
-
-
-        <div class="system-status">
-
-
-            <div class="status-item">
-
-                <span>API FastAPI</span>
-
-                <span class="status online">
-
-                    <i class="fa-solid fa-circle"></i>
-
-                    Online
-
-                </span>
-
+            <div>
+                <span>Relatórios cadastrados</span>
+                <strong id="cfgTotalRelatorios">—</strong>
             </div>
 
+        </section>
 
-            <div class="status-item">
+        <nav
+            class="config-nav"
+            aria-label="Seções administrativas"
+        >
 
-                <span>Pipeline ESG</span>
+            <button
+                type="button"
+                data-painel="usuarios"
+                aria-pressed="true"
+            >
+                <i
+                    class="fa-solid fa-users"
+                    aria-hidden="true"
+                ></i>
 
-                <span class="status online">
+                Usuários
+            </button>
 
-                    <i class="fa-solid fa-circle"></i>
+            <button
+                type="button"
+                data-painel="relatorios"
+                aria-pressed="false"
+            >
+                <i
+                    class="fa-solid fa-file-pdf"
+                    aria-hidden="true"
+                ></i>
 
-                    Ativo
+                Relatórios
+            </button>
 
-                </span>
+            <button
+                type="button"
+                data-painel="conta"
+                aria-pressed="false"
+            >
+                <i
+                    class="fa-solid fa-user-gear"
+                    aria-hidden="true"
+                ></i>
 
-            </div>
+                Minha conta
+            </button>
 
+        </nav>
 
-            <div class="status-item">
+        <section data-secao="usuarios">
 
-                <span>Banco de dados</span>
+            <article class="config-card">
 
-                <span
-                    id="statusBanco"
-                    class="status online"
+                <div class="config-header">
+
+                    <div class="config-icon">
+                        <i
+                            class="fa-solid fa-users"
+                            aria-hidden="true"
+                        ></i>
+                    </div>
+
+                    <div>
+                        <h3>Usuários do sistema</h3>
+                        <p>
+                            Consulte contas, altere permissões e exclua usuários.
+                        </p>
+                    </div>
+
+                </div>
+
+                <form
+                    class="config-busca"
+                    id="buscarUsuarios"
                 >
 
-                    <i class="fa-solid fa-circle"></i>
+                    <label
+                        class="cfg-sr"
+                        for="filtroUsuarios"
+                    >
+                        Buscar por nome ou e-mail
+                    </label>
 
-                    Conectado
+                    <input
+                        id="filtroUsuarios"
+                        type="search"
+                        maxlength="100"
+                        placeholder="Buscar por nome ou e-mail"
+                    >
 
-                </span>
+                    <button
+                        class="cfg-primary"
+                        type="submit"
+                    >
+                        Buscar
+                    </button>
+
+                    <button
+                        class="cfg-secondary"
+                        type="button"
+                        data-limpar="usuarios"
+                    >
+                        Limpar
+                    </button>
+
+                </form>
+
+                <p
+                    id="usuariosMensagem"
+                    class="config-ajuda"
+                    role="status"
+                ></p>
+
+                <div class="config-table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Usuário</th>
+                                <th scope="col">Perfil</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Último acesso</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cfgUsuarios"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="config-paginacao">
+
+                    <button
+                        class="cfg-secondary"
+                        type="button"
+                        id="usuariosAnterior"
+                        disabled
+                    >
+                        Anterior
+                    </button>
+
+                    <span id="usuariosPagina"></span>
+
+                    <button
+                        class="cfg-secondary"
+                        type="button"
+                        id="usuariosProxima"
+                        disabled
+                    >
+                        Próxima
+                    </button>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <section
+            data-secao="relatorios"
+            hidden
+        >
+
+            <article class="config-card">
+
+                <div class="config-header">
+
+                    <div class="config-icon">
+                        <i
+                            class="fa-solid fa-file-pdf"
+                            aria-hidden="true"
+                        ></i>
+                    </div>
+
+                    <div>
+                        <h3>Relatórios cadastrados</h3>
+                        <p>
+                            Consulte os documentos e gerencie sua exclusão.
+                        </p>
+                    </div>
+
+                </div>
+
+                <form
+                    class="config-busca"
+                    id="buscarRelatorios"
+                >
+
+                    <label
+                        class="cfg-sr"
+                        for="filtroRelatorios"
+                    >
+                        Buscar por empresa ou arquivo
+                    </label>
+
+                    <input
+                        id="filtroRelatorios"
+                        type="search"
+                        maxlength="100"
+                        placeholder="Buscar por empresa ou nome do arquivo"
+                    >
+
+                    <button
+                        class="cfg-primary"
+                        type="submit"
+                    >
+                        Buscar
+                    </button>
+
+                    <button
+                        class="cfg-secondary"
+                        type="button"
+                        data-limpar="relatorios"
+                    >
+                        Limpar
+                    </button>
+
+                </form>
+
+                <p class="config-ajuda">
+                    Consulte os dados vinculados antes de confirmar uma exclusão.
+                </p>
+
+                <p
+                    id="relatoriosMensagem"
+                    class="config-ajuda"
+                    role="status"
+                ></p>
+
+                <div class="config-table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Empresa e arquivo</th>
+                                <th scope="col">Ano</th>
+                                <th scope="col">Processamento</th>
+                                <th scope="col">Upload</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cfgRelatorios"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="config-paginacao">
+
+                    <button
+                        class="cfg-secondary"
+                        type="button"
+                        id="relatoriosAnterior"
+                        disabled
+                    >
+                        Anterior
+                    </button>
+
+                    <span id="relatoriosPagina"></span>
+
+                    <button
+                        class="cfg-secondary"
+                        type="button"
+                        id="relatoriosProxima"
+                        disabled
+                    >
+                        Próxima
+                    </button>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <section
+            data-secao="conta"
+            hidden
+        >
+
+            <article class="config-card">
+
+                <div class="config-header">
+
+                    <div class="config-icon">
+                        <i
+                            class="fa-solid fa-user"
+                            aria-hidden="true"
+                        ></i>
+                    </div>
+
+                    <div>
+                        <h3>Minha conta</h3>
+                        <p>
+                            Atualize seu nome e seu endereço de e-mail.
+                        </p>
+                    </div>
+
+                </div>
+
+                <form id="formPerfil">
+
+                    <div class="config-form-grid">
+
+                        <div class="config-form-group">
+
+                            <label for="nomeUsuario">
+                                Nome
+                            </label>
+
+                            <input
+                                id="nomeUsuario"
+                                name="nome"
+                                type="text"
+                                maxlength="250"
+                                autocomplete="name"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="config-form-group">
+
+                            <label for="emailUsuario">
+                                E-mail
+                            </label>
+
+                            <input
+                                id="emailUsuario"
+                                name="email"
+                                type="email"
+                                maxlength="255"
+                                autocomplete="email"
+                                required
+                            >
+
+                            <small id="cfgEmailStatus"></small>
+
+                        </div>
+
+                        <div class="config-form-group">
+
+                            <label for="senhaPerfil">
+                                Senha atual
+                            </label>
+
+                            <input
+                                id="senhaPerfil"
+                                name="senha_atual"
+                                type="password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <small>
+                                Confirme sua senha para salvar as alterações.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="config-actions">
+
+                        <button
+                            id="salvarPerfil"
+                            class="cfg-primary"
+                            type="submit"
+                        >
+                            Salvar alterações
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </article>
+
+            <article class="config-card">
+
+                <div class="config-header">
+
+                    <div class="config-icon">
+                        <i
+                            class="fa-solid fa-shield-halved"
+                            aria-hidden="true"
+                        ></i>
+                    </div>
+
+                    <div>
+                        <h3>Alterar senha</h3>
+                        <p>
+                            Escolha uma nova senha para sua conta.
+                        </p>
+                    </div>
+
+                </div>
+
+                <form id="formSenha">
+
+                    <div class="config-form-grid">
+
+                        <div class="config-form-group">
+
+                            <label for="senhaAtual">
+                                Senha atual
+                            </label>
+
+                            <input
+                                id="senhaAtual"
+                                type="password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="config-form-group">
+
+                            <label for="novaSenha">
+                                Nova senha
+                            </label>
+
+                            <input
+                                id="novaSenha"
+                                type="password"
+                                minlength="8"
+                                maxlength="72"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="config-form-group">
+
+                            <label for="confirmarSenha">
+                                Confirmar nova senha
+                            </label>
+
+                            <input
+                                id="confirmarSenha"
+                                type="password"
+                                minlength="8"
+                                maxlength="72"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <p class="config-ajuda">
+                        Use pelo menos 8 caracteres.
+                    </p>
+
+                    <div class="config-actions">
+
+                        <button
+                            id="alterarSenha"
+                            class="cfg-primary"
+                            type="submit"
+                        >
+                            Alterar senha
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </article>
+
+        </section>
+
+    </div>
+
+    <dialog
+        id="dialogUsuario"
+        aria-labelledby="tituloDialogUsuario"
+    >
+
+        <form id="formUsuario">
+
+            <h3 id="tituloDialogUsuario">
+                Editar acesso
+            </h3>
+
+            <p id="usuarioSelecionado"></p>
+
+            <div class="config-form-group">
+
+                <label for="perfilSelecionado">
+                    Perfil
+                </label>
+
+                <select
+                    id="perfilSelecionado"
+                    required
+                >
+                    <option value="Analista">
+                        Analista
+                    </option>
+
+                    <option value="Auditor">
+                        Auditor
+                    </option>
+
+                    <option value="Administrador">
+                        Administrador
+                    </option>
+                </select>
 
             </div>
 
-        </div>
+            <label class="config-checkbox">
 
-    </section>
+                <input
+                    type="checkbox"
+                    id="usuarioAtivo"
+                >
+
+                Conta ativa
+
+            </label>
+
+            <p
+                id="usuarioDialogMensagem"
+                class="config-feedback"
+                role="status"
+                hidden
+            ></p>
+
+            <div class="config-actions">
+
+                <button
+                    type="button"
+                    class="cfg-secondary"
+                    data-fechar="dialogUsuario"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="cfg-primary"
+                    id="salvarAcesso"
+                >
+                    Salvar acesso
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <dialog
+        id="dialogExcluir"
+        aria-labelledby="tituloDialogExcluir"
+    >
+
+        <form id="formExcluir">
+
+            <div class="config-delete-icon">
+                <i
+                    class="fa-solid fa-trash-can"
+                    aria-hidden="true"
+                ></i>
+            </div>
+
+            <h3 id="tituloDialogExcluir">
+                Confirmar exclusão
+            </h3>
+
+            <p id="excluirNome"></p>
+
+            <p
+                id="excluirDescricao"
+                class="config-ajuda"
+            ></p>
+
+            <ul id="excluirImpacto"></ul>
+
+            <div class="config-form-group">
+
+                <label for="confirmacaoExcluir">
+                    Para confirmar, digite
+                    <strong id="textoConfirmacao"></strong>
+                </label>
+
+                <input
+                    id="confirmacaoExcluir"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    required
+                >
+
+            </div>
+
+            <p
+                id="excluirDialogMensagem"
+                class="config-feedback"
+                role="status"
+                hidden
+            ></p>
+
+            <div class="config-actions">
+
+                <button
+                    type="button"
+                    class="cfg-secondary"
+                    data-fechar="dialogExcluir"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="cfg-danger"
+                    id="confirmarExclusao"
+                    disabled
+                >
+                    Excluir definitivamente
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
 
 </div>
 
 {% endblock %}
 
-
 {% block scripts %}
-
-<script src="/static/js/configuracoes.js"></script>
-
+<script src="/static/js/configuracoes.js?v=5"></script>
 {% endblock %}

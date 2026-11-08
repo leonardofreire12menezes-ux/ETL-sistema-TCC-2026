@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}
+Minha conta | Central ESG
+{% endblock %}
+
+{% block page_title %}
+Minha conta
+{% endblock %}
+
+{% block page_description %}
+Atualize seus dados pessoais e sua senha.
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="/static/css/conta.css?v=1">
+
+<div class="minha-conta" id="minhaConta">
+
+    <p
+        class="conta-feedback"
+        id="contaEstado"
+        role="status"
+        aria-live="polite"
+    >
+        Carregando sua conta…
+    </p>
+
+    <button
+        type="button"
+        class="conta-btn conta-btn-sec"
+        id="contaRecarregar"
+        hidden
+    >
+        Tentar novamente
+    </button>
+
+    <noscript>
+        Ative o JavaScript para consultar e atualizar sua conta.
+    </noscript>
+
+    <div id="contaConteudo" hidden>
+
+        <header class="conta-banner">
+
+            <div
+                class="conta-avatar"
+                id="contaAvatar"
+                aria-hidden="true"
+            >
+                U
+            </div>
+
+            <div class="conta-identidade">
+
+                <span class="conta-eyebrow">
+                    CENTRAL ESG · MINHA CONTA
+                </span>
+
+                <h2 id="contaNomeExibido">
+                    Sua conta
+                </h2>
+
+                <p id="contaEmailExibido"></p>
+
+            </div>
+
+            <span class="conta-selo">
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                Conta pessoal
+            </span>
+
+        </header>
+
+        <div class="conta-grid">
+
+            <!-- Dados pessoais -->
+
+            <section
+                class="conta-card"
+                aria-labelledby="tituloPerfil"
+            >
+
+                <header class="conta-card-header">
+
+                    <span class="conta-icone">
+                        <i
+                            class="fa-regular fa-address-card"
+                            aria-hidden="true"
+                        ></i>
+                    </span>
+
+                    <div>
+
+                        <h3 id="tituloPerfil">
+                            Dados pessoais
+                        </h3>
+
+                        <p>
+                            Mantenha seu nome e e-mail atualizados.
+                        </p>
+
+                    </div>
+
+                </header>
+
+                <form id="contaPerfilForm">
+
+                    <fieldset id="contaPerfilCampos">
+
+                        <div class="conta-campo">
+
+                            <label for="contaNome">
+                                Nome
+                            </label>
+
+                            <input
+                                id="contaNome"
+                                name="nome"
+                                type="text"
+                                autocomplete="name"
+                                maxlength="250"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="conta-campo">
+
+                            <label for="contaEmail">
+                                E-mail
+                            </label>
+
+                            <input
+                                id="contaEmail"
+                                name="email"
+                                type="email"
+                                autocomplete="email"
+                                maxlength="255"
+                                aria-describedby="contaEmailAjuda"
+                                required
+                            >
+
+                            <small id="contaEmailAjuda">
+                                Ao alterar o e-mail, será necessário verificar
+                                o novo endereço.
+                            </small>
+
+                        </div>
+
+                        <div class="conta-campo">
+
+                            <label for="contaSenhaPerfil">
+                                Senha atual
+                            </label>
+
+                            <div class="conta-input-senha">
+
+                                <input
+                                    id="contaSenhaPerfil"
+                                    name="senha_atual"
+                                    type="password"
+                                    autocomplete="current-password"
+                                    maxlength="1024"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    data-ver-senha="contaSenhaPerfil"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+                                    <i
+                                        class="fa-regular fa-eye"
+                                        aria-hidden="true"
+                                    ></i>
+                                </button>
+
+                            </div>
+
+                            <small>
+                                Confirme sua senha para salvar as alterações.
+                            </small>
+
+                        </div>
+
+                        <p
+                            id="contaPerfilMensagem"
+                            class="conta-feedback"
+                            role="status"
+                            aria-live="polite"
+                            hidden
+                        ></p>
+
+                        <div class="conta-acoes">
+
+                            <button
+                                class="conta-btn"
+                                type="submit"
+                            >
+                                <i
+                                    class="fa-solid fa-check"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Salvar alterações
+                            </button>
+
+                            <button
+                                class="conta-btn conta-btn-sec"
+                                type="button"
+                                id="contaCancelar"
+                            >
+                                Cancelar
+                            </button>
+
+                        </div>
+
+                    </fieldset>
+
+                </form>
+
+            </section>
+
+            <!-- Senha -->
+
+            <section
+                class="conta-card"
+                aria-labelledby="tituloSenha"
+            >
+
+                <header class="conta-card-header">
+
+                    <span class="conta-icone">
+                        <i
+                            class="fa-solid fa-lock"
+                            aria-hidden="true"
+                        ></i>
+                    </span>
+
+                    <div>
+
+                        <h3 id="tituloSenha">
+                            Segurança da conta
+                        </h3>
+
+                        <p>
+                            Escolha uma senha que só você conheça.
+                        </p>
+
+                    </div>
+
+                </header>
+
+                <form id="contaSenhaForm">
+
+                    <fieldset id="contaSenhaCampos">
+
+                        <div class="conta-campo">
+
+                            <label for="contaSenhaAtual">
+                                Senha atual
+                            </label>
+
+                            <div class="conta-input-senha">
+
+                                <input
+                                    id="contaSenhaAtual"
+                                    name="senha_atual"
+                                    type="password"
+                                    autocomplete="current-password"
+                                    maxlength="1024"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    data-ver-senha="contaSenhaAtual"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+                                    <i
+                                        class="fa-regular fa-eye"
+                                        aria-hidden="true"
+                                    ></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="conta-campo">
+
+                            <label for="contaNovaSenha">
+                                Nova senha
+                            </label>
+
+                            <div class="conta-input-senha">
+
+                                <input
+                                    id="contaNovaSenha"
+                                    name="nova_senha"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    maxlength="72"
+                                    aria-describedby="contaSenhaAjuda"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    data-ver-senha="contaNovaSenha"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+                                    <i
+                                        class="fa-regular fa-eye"
+                                        aria-hidden="true"
+                                    ></i>
+                                </button>
+
+                            </div>
+
+                            <small id="contaSenhaAjuda">
+                                Use pelo menos 8 caracteres. Limite de 72 bytes.
+                            </small>
+
+                        </div>
+
+                        <div class="conta-campo">
+
+                            <label for="contaConfirmarSenha">
+                                Confirmar nova senha
+                            </label>
+
+                            <div class="conta-input-senha">
+
+                                <input
+                                    id="contaConfirmarSenha"
+                                    name="confirmar_senha"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    maxlength="72"
+                                    required
+                                >
+
+                                <button
+                                    type="button"
+                                    data-ver-senha="contaConfirmarSenha"
+                                    aria-label="Mostrar senha"
+                                    aria-pressed="false"
+                                >
+                                    <i
+                                        class="fa-regular fa-eye"
+                                        aria-hidden="true"
+                                    ></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <p
+                            id="contaSenhaMensagem"
+                            class="conta-feedback"
+                            role="status"
+                            aria-live="polite"
+                            hidden
+                        ></p>
+
+                        <div class="conta-acoes">
+
+                            <button
+                                class="conta-btn"
+                                type="submit"
+                            >
+                                <i
+                                    class="fa-solid fa-key"
+                                    aria-hidden="true"
+                                ></i>
+
+                                Alterar senha
+                            </button>
+
+                        </div>
+
+                    </fieldset>
+
+                </form>
+
+                <div
+                    class="conta-recuperacao"
+                    id="contaRecuperacao"
+                    hidden
+                >
+
+                    <p>
+                        Esqueceu sua senha atual?
+                    </p>
+
+                    <a id="contaRecuperarLink">
+                        Recuperar senha por e-mail
+
+                        <i
+                            class="fa-solid fa-arrow-right"
+                            aria-hidden="true"
+                        ></i>
+                    </a>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Verificação de e-mail -->
+
+        <section
+            class="conta-card conta-verificacao"
+            id="contaVerificacao"
+            aria-labelledby="tituloVerificacao"
+            hidden
+        >
+
+            <header class="conta-card-header">
+
+                <span class="conta-icone">
+                    <i
+                        class="fa-solid fa-envelope-circle-check"
+                        aria-hidden="true"
+                    ></i>
+                </span>
+
+                <div>
+
+                    <h3 id="tituloVerificacao">
+                        Verifique seu e-mail
+                    </h3>
+
+                    <p>
+                        Solicite o código e use a tela de verificação
+                        existente para confirmar seu endereço.
+                    </p>
+
+                </div>
+
+            </header>
+
+            <form
+                method="POST"
+                action="/api/auth/reenviar_codigo"
+            >
+
+                <input
+                    type="hidden"
+                    name="email"
+                    id="contaEmailVerificacao"
+                >
+
+                <button
+                    type="submit"
+                    class="conta-btn conta-btn-sec"
+                >
+                    Enviar código de verificação
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/conta.js?v=1"></script>
+{% endblock %}

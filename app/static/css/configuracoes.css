@@ -1,481 +1,895 @@
-/* =========================================================
-   CONFIGURAÇÕES
-   ========================================================= */
+.main-content:has(#configuracoes) {
+    min-width: 0;
+}
+
+.main-content:has(#configuracoes) .content {
+    min-width: 0;
+    padding: 24px;
+}
 
 .configuracoes {
-    width: 100%;
-    min-width: 0;
+    --cfg-verde: #0b655b;
+    --cfg-borda: #e1e9e4;
+    --cfg-texto: #344e40;
+    --cfg-secundario: #708477;
+
+    container-name: configuracoes-layout;
+    container-type: inline-size;
 
     display: flex;
     flex-direction: column;
+    gap: 18px;
 
-    gap: 22px;
-}
-
-
-/* =========================================================
-   CARDS
-   ========================================================= */
-
-.config-card {
     width: 100%;
+    max-width: 1440px;
     min-width: 0;
+    margin: 0 auto;
 
-    background: #ffffff;
-
-    border: 1px solid #e5e9e7;
-    border-radius: 18px;
-
-    padding: 26px 28px;
-
-    box-shadow: 0 5px 20px rgba(15, 40, 35, 0.045);
-
-    transition:
-        box-shadow 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
-
-    animation: configCardEntrada 0.35s ease both;
+    color: var(--cfg-texto);
+    font-family: "Inter", sans-serif;
 }
 
-.config-card:hover {
-    border-color: #d8e3e0;
-
-    box-shadow: 0 8px 26px rgba(15, 40, 35, 0.07);
+.configuracoes,
+.configuracoes * {
+    box-sizing: border-box;
 }
 
+.configuracoes [hidden] {
+    display: none !important;
+}
 
-/* =========================================================
-   CABEÇALHO
-   ========================================================= */
-
-.config-header {
+.configuracoes #configConteudo,
+.configuracoes [data-secao] {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 20px;
 
-    gap: 14px;
-
-    margin-bottom: 24px;
+    min-width: 0;
 }
 
-.config-icon {
-    width: 42px;
-    height: 42px;
-
-    flex-shrink: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 12px;
-
-    background: #e8f5f1;
-    color: #0b5d52;
-
-    font-size: 17px;
-}
-
-.config-header h3 {
+.configuracoes h2,
+.configuracoes h3 {
     margin: 0;
 
-    color: #17201e;
-
+    color: #365442;
     font-family: "Poppins", sans-serif;
-    font-size: 17px;
     font-weight: 600;
+    line-height: 1.5;
 }
 
-.config-header p {
-    margin: 3px 0 0;
-
-    color: #7c8783;
-
-    font-size: 12px;
-    line-height: 1.4;
+.configuracoes h2 {
+    font-size: 18px;
 }
 
+.configuracoes h3 {
+    font-size: 15px;
+}
 
-/* =========================================================
-   FORMULÁRIO
-   ========================================================= */
+.configuracoes button,
+.configuracoes input,
+.configuracoes select {
+    font: inherit;
+}
 
-.form-grid {
-    width: 100%;
+.configuracoes button:focus-visible {
+    outline: 2px solid #65ab91;
+    outline-offset: 3px;
+}
 
-    display: grid;
-
-    grid-template-columns: 1fr 1fr;
-
+.configuracoes .config-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 18px;
+
+    padding: 22px;
+
+    border: 1px solid #dce9e1;
+    border-radius: 14px;
+    background: #f4faf6;
 }
 
-.form-group {
+.configuracoes .config-toolbar > div {
+    min-width: 0;
+}
+
+.configuracoes .config-toolbar p {
+    margin: 5px 0 0;
+
+    color: #758d7d;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.configuracoes .config-toolbar button {
+    flex-shrink: 0;
+}
+
+.configuracoes .config-resumo {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.configuracoes .config-resumo > div {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    gap: 13px;
 
-    gap: 7px;
-}
+    min-width: 0;
+    min-height: 110px;
+    padding: 20px;
 
-.form-group label {
-    color: #4c5754;
-
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.form-group input {
-    width: 100%;
-    height: 44px;
-
-    padding: 0 14px;
-
-    border: 1px solid #dce3e0;
-    border-radius: 10px;
-
+    border: 1px solid var(--cfg-borda);
+    border-radius: 13px;
     background: #ffffff;
-
-    color: #26312f;
-
-    font-family: "Inter", sans-serif;
-    font-size: 13px;
-
-    outline: none;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        background-color 0.2s ease;
 }
 
-.form-group input:hover {
-    border-color: #c8d5d1;
+.configuracoes .config-resumo span {
+    display: block;
+
+    color: #768d7d;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
-.form-group input:focus {
-    border-color: #0b5d52;
+.configuracoes .config-resumo strong {
+    display: block;
 
-    box-shadow:
-        0 0 0 3px rgba(11, 93, 82, 0.08);
+    color: #3e7155;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
 }
 
-.form-group input::placeholder {
-    color: #a4ada9;
-}
-
-
-/* =========================================================
-   BOTÃO SALVAR
-   ========================================================= */
-
-.config-actions {
+.configuracoes .config-nav {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
 
-    margin-top: 16px;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 5px;
+
+    border: 1px solid var(--cfg-borda);
+    border-radius: 12px;
+    background: #ffffff;
 }
 
-.primary-btn {
-    height: 40px;
-
+.configuracoes button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     gap: 8px;
 
-    padding: 0 17px;
+    min-height: 39px;
+    padding: 9px 14px;
 
-    border: none;
-    border-radius: 9px;
+    border: 1px solid transparent;
+    border-radius: 8px;
 
-    background: #0b5d52;
-    color: #ffffff;
-
-    font-family: "Inter", sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
     cursor: pointer;
-
-    box-shadow: 0 3px 8px rgba(11, 93, 82, 0.16);
 
     transition:
         background-color 0.2s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+        border-color 0.2s ease,
+        color 0.2s ease;
 }
 
-.primary-btn i {
+.configuracoes button > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 14px;
+    width: 14px;
+
     font-size: 12px;
+    line-height: 1;
 }
 
-.primary-btn:hover {
-    background: #084c43;
+.configuracoes .config-nav button {
+    min-height: 38px;
+    padding: 9px 16px;
 
-    transform: translateY(-1px);
+    border-color: transparent;
+    background: transparent;
 
-    box-shadow: 0 5px 12px rgba(11, 93, 82, 0.2);
+    color: #778d7d;
+    white-space: nowrap;
 }
 
-.primary-btn:active {
-    transform: translateY(0);
+.configuracoes .config-nav button:hover {
+    background: #f2f8f4;
+    color: #467557;
 }
 
+.configuracoes .config-nav button[aria-pressed="true"] {
+    border-color: var(--cfg-verde);
+    background: var(--cfg-verde);
+    color: #ffffff;
+}
 
-/* =========================================================
-   OPÇÕES DE PROCESSAMENTO
-   ========================================================= */
-
-.config-options {
+.configuracoes .config-card {
     width: 100%;
+    min-width: 0;
+    padding: 24px;
 
-    display: flex;
-    flex-direction: column;
+    border: 1px solid var(--cfg-borda);
+    border-radius: 14px;
+    background: #ffffff;
+
+    box-shadow: none;
 }
 
-.config-option {
-    min-height: 64px;
-
+.configuracoes .config-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 12px;
 
-    gap: 20px;
-
-    padding: 13px 0;
-
-    border-bottom: 1px solid #edf0ef;
+    margin-bottom: 22px;
 }
 
-.config-option:first-child {
-    padding-top: 0;
-}
-
-.config-option:last-child {
-    padding-bottom: 0;
-
-    border-bottom: none;
-}
-
-.config-option > div:first-child {
+.configuracoes .config-header > div:last-child {
     min-width: 0;
 }
 
-.config-option strong {
-    display: block;
-
-    margin-bottom: 3px;
-
-    color: #202a27;
-
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.config-option p {
-    margin: 0;
-
-    color: #7b8582;
-
-    font-size: 12px;
-    line-height: 1.4;
-}
-
-
-/* =========================================================
-   SWITCH
-   ========================================================= */
-
-.switch {
-    position: relative;
-
-    width: 42px;
-    height: 24px;
-
-    flex-shrink: 0;
-
-    display: inline-block;
-}
-
-.switch input {
-    position: absolute;
-
-    width: 0;
-    height: 0;
-
-    opacity: 0;
-}
-
-.slider {
-    position: absolute;
-
-    inset: 0;
-
-    border-radius: 30px;
-
-    background: #d7dfdc;
-
-    cursor: pointer;
-
-    transition: background-color 0.2s ease;
-}
-
-.slider::before {
-    content: "";
-
-    position: absolute;
-
-    width: 18px;
-    height: 18px;
-
-    left: 3px;
-    top: 3px;
-
-    border-radius: 50%;
-
-    background: #ffffff;
-
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-
-    transition: transform 0.2s ease;
-}
-
-.switch input:checked + .slider {
-    background: #0b5d52;
-}
-
-.switch input:checked + .slider::before {
-    transform: translateX(18px);
-}
-
-.switch input:focus-visible + .slider {
-    outline: 3px solid rgba(11, 93, 82, 0.15);
-}
-
-
-/* =========================================================
-   STATUS DO SISTEMA
-   ========================================================= */
-
-.system-status {
-    width: 100%;
-
-    display: flex;
-    flex-direction: column;
-}
-
-.status-item {
-    min-height: 48px;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 20px;
-
-    border-bottom: 1px solid #edf0ef;
-
-    color: #38423f;
-
-    font-size: 13px;
-}
-
-.status-item:last-child {
-    border-bottom: none;
-}
-
-.status {
+.configuracoes .config-icon {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
 
-    gap: 6px;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
 
+    border: 1px solid #e0ece4;
+    border-radius: 12px;
+    background: #eff7f2;
+
+    color: #6c9278;
+    font-size: 17px;
+}
+
+.configuracoes .config-header p {
+    margin: 4px 0 0;
+
+    color: #84978a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.configuracoes .config-busca {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    min-width: 0;
+    margin-bottom: 16px;
+}
+
+.configuracoes .config-busca input {
+    flex: 1;
+    min-width: 0;
+}
+
+.configuracoes .config-busca button {
+    flex-shrink: 0;
+    min-height: 42px;
+}
+
+.configuracoes .config-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.configuracoes .config-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.configuracoes label {
+    color: #657e6d;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.configuracoes input:not([type="checkbox"]),
+.configuracoes select {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    padding: 0 13px;
+
+    border: 1px solid #dce7df;
+    border-radius: 9px;
+    outline: 0;
+    background: #ffffff;
+    box-shadow: none;
+
+    color: #4d6b56;
+    font-size: 13px;
+}
+
+.configuracoes input::placeholder {
+    color: #98a89c;
+}
+
+.configuracoes input:not([type="checkbox"]):focus,
+.configuracoes select:focus {
+    border-color: #89b79c;
+    box-shadow: 0 0 0 3px rgb(11 101 91 / 6%);
+}
+
+.configuracoes select {
+    padding-right: 30px;
+    cursor: pointer;
+}
+
+.configuracoes .config-ajuda,
+.configuracoes small {
+    color: #879b8d;
     font-size: 11px;
+    line-height: 1.7;
+}
+
+.configuracoes .config-ajuda {
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.configuracoes .config-ajuda:empty,
+.configuracoes small:empty {
+    display: none;
+}
+
+.configuracoes .config-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 22px;
+}
+
+.configuracoes .cfg-primary {
+    border-color: var(--cfg-verde);
+    background: var(--cfg-verde);
+    color: #ffffff;
+}
+
+.configuracoes .cfg-primary:hover:not(:disabled) {
+    border-color: #08564d;
+    background: #08564d;
+}
+
+.configuracoes .cfg-secondary {
+    border-color: #d5e3da;
+    background: #ffffff;
+    color: #668b72;
+}
+
+.configuracoes .cfg-secondary:hover:not(:disabled) {
+    border-color: #abcdb8;
+    background: #f2f8f4;
+    color: #3e7150;
+}
+
+.configuracoes .cfg-danger {
+    border-color: #ecd0c9;
+    background: #fff3ef;
+    color: #a85c46;
+}
+
+.configuracoes .cfg-danger:hover:not(:disabled) {
+    border-color: #dcae9f;
+    background: #fbe6de;
+    color: #914c38;
+}
+
+.configuracoes button:disabled,
+.configuracoes input:disabled,
+.configuracoes select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.configuracoes .cfg-danger:disabled {
+    border-color: #e7eae7;
+    background: #f7f8f7;
+    color: #9aa69d;
+}
+
+.configuracoes .config-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow-x: auto;
+
+    border: 1px solid #e5ece7;
+    border-radius: 10px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #d5e3d9 #f7faf8;
+}
+
+.configuracoes table {
+    width: 100%;
+    min-width: 800px;
+
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.configuracoes th {
+    height: 45px;
+    padding: 12px 15px;
+
+    border-bottom: 1px solid #e6eee8;
+    background: #f7faf8;
+
+    color: #799181;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.configuracoes td {
+    height: 69px;
+    padding: 14px 15px;
+
+    border-bottom: 1px solid #edf2ee;
+
+    color: #738a7b;
+    font-size: 12px;
+    line-height: 1.6;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.configuracoes th:nth-child(1),
+.configuracoes td:nth-child(1) {
+    width: 29%;
+}
+
+.configuracoes th:nth-child(2),
+.configuracoes td:nth-child(2) {
+    width: 17%;
+}
+
+.configuracoes th:nth-child(3),
+.configuracoes td:nth-child(3) {
+    width: 13%;
+}
+
+.configuracoes th:nth-child(4),
+.configuracoes td:nth-child(4) {
+    width: 21%;
+}
+
+.configuracoes th:nth-child(5),
+.configuracoes td:nth-child(5) {
+    width: 20%;
+}
+
+.configuracoes [data-secao="relatorios"] th:nth-child(1),
+.configuracoes [data-secao="relatorios"] td:nth-child(1) {
+    width: 35%;
+}
+
+.configuracoes [data-secao="relatorios"] th:nth-child(2),
+.configuracoes [data-secao="relatorios"] td:nth-child(2) {
+    width: 8%;
+}
+
+.configuracoes [data-secao="relatorios"] th:nth-child(3),
+.configuracoes [data-secao="relatorios"] td:nth-child(3) {
+    width: 20%;
+}
+
+.configuracoes [data-secao="relatorios"] th:nth-child(4),
+.configuracoes [data-secao="relatorios"] td:nth-child(4) {
+    width: 20%;
+}
+
+.configuracoes [data-secao="relatorios"] th:nth-child(5),
+.configuracoes [data-secao="relatorios"] td:nth-child(5) {
+    width: 17%;
+}
+
+.configuracoes td strong {
+    color: #506e59;
+    font-size: 12px;
     font-weight: 600;
 }
 
-.status i {
-    font-size: 7px;
+.configuracoes td small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #99a89d;
+    font-size: 10px;
+    overflow-wrap: anywhere;
 }
 
-.status.online {
-    color: #16805e;
+.configuracoes tbody tr:last-child td {
+    border-bottom: 0;
 }
 
-.status.online i {
-    color: #22a06b;
+.configuracoes tbody tr:hover {
+    background: #fafcfb;
 }
 
-
-/* =========================================================
-   ANIMAÇÃO
-   ========================================================= */
-
-@keyframes configCardEntrada {
-
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
+.configuracoes .config-row-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
 }
 
+.configuracoes td button {
+    min-height: 31px;
+    padding: 6px 9px;
 
-/* =========================================================
-   RESPONSIVIDADE
-   ========================================================= */
-
-@media (max-width: 900px) {
-
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
+    font-size: 10px;
+    white-space: nowrap;
 }
 
+.configuracoes .config-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-@media (max-width: 700px) {
+    max-width: 100%;
+    min-height: 25px;
+    padding: 4px 8px;
 
-    .config-card {
-        padding: 22px 20px;
+    border: 1px solid #e1e9e4;
+    border-radius: 6px;
+    background: #f3f7f4;
 
-        border-radius: 15px;
+    color: #799182;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    white-space: normal;
+}
+
+.configuracoes .config-badge[data-tipo="ativo"] {
+    border-color: #dcece1;
+    background: #edf7f0;
+    color: #5e8768;
+}
+
+.configuracoes .config-badge[data-tipo="inativo"] {
+    border-color: #eedbd4;
+    background: #fdf1ed;
+    color: #aa7865;
+}
+
+.configuracoes .config-badge[data-tipo="processando"] {
+    border-color: #eee3c9;
+    background: #fff9eb;
+    color: #a18a50;
+}
+
+.configuracoes .config-paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 18px;
+
+    color: #8a9e90;
+    font-size: 11px;
+}
+
+.configuracoes .config-paginacao button {
+    min-height: 34px;
+    padding: 7px 11px;
+
+    font-size: 11px;
+}
+
+.configuracoes .config-feedback {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+
+    width: 100%;
+    margin: 0;
+    padding: 13px 15px;
+
+    border: 1px solid #dceade;
+    border-radius: 10px;
+    background: #f1f8f3;
+
+    color: #64806b;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: left;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.configuracoes .config-feedback::before {
+    content: "\f05a";
+
+    padding-top: 2px;
+
+    color: #729b7f;
+    font-family: "Font Awesome 6 Free";
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.5;
+}
+
+.configuracoes .config-feedback[data-tipo="sucesso"]::before {
+    content: "\f058";
+}
+
+.configuracoes .config-feedback[data-tipo="erro"] {
+    border-color: #efd9cf;
+    background: #fff5ef;
+    color: #a7765e;
+}
+
+.configuracoes .config-feedback[data-tipo="erro"]::before {
+    content: "\f06a";
+    color: #b98b73;
+}
+
+.configuracoes .config-feedback:empty {
+    display: none;
+}
+
+.configuracoes .config-empty {
+    width: auto;
+    height: auto;
+    padding: 36px 18px;
+
+    color: #8da093;
+    text-align: center;
+    white-space: normal;
+}
+
+.configuracoes td[colspan] {
+    width: auto;
+    height: auto;
+    padding: 32px 18px;
+
+    text-align: center;
+}
+
+.configuracoes dialog {
+    width: min(520px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    padding: 26px;
+
+    overflow-y: auto;
+
+    border: 1px solid #dce7df;
+    border-radius: 16px;
+    background: #ffffff;
+
+    color: #58735f;
+
+    box-shadow: 0 20px 70px rgb(24 50 34 / 16%);
+}
+
+.configuracoes dialog::backdrop {
+    background: rgb(20 39 28 / 42%);
+    backdrop-filter: blur(3px);
+}
+
+.configuracoes dialog form {
+    min-width: 0;
+}
+
+.configuracoes dialog h3 {
+    margin: 0 0 12px;
+
+    color: #41664b;
+    font-size: 17px;
+}
+
+.configuracoes dialog p {
+    margin: 0 0 18px;
+
+    color: #7d9283;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.configuracoes dialog .config-feedback {
+    margin-top: 16px;
+}
+
+.configuracoes dialog .config-ajuda {
+    margin-top: 10px;
+}
+
+.configuracoes dialog ul {
+    margin: 0 0 18px;
+    padding-left: 20px;
+}
+
+.configuracoes dialog li {
+    margin-bottom: 6px;
+
+    color: #84978a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.configuracoes .config-delete-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+    margin-bottom: 16px;
+
+    border: 1px solid #efdcd4;
+    border-radius: 13px;
+    background: #fff3ed;
+
+    color: #b1826d;
+    font-size: 18px;
+}
+
+.configuracoes .config-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 18px;
+
+    color: #6e8976;
+    cursor: pointer;
+}
+
+.configuracoes .config-checkbox input {
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+
+    accent-color: var(--cfg-verde);
+}
+
+.configuracoes .cfg-sr {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+
+    border: 0;
+}
+
+@container configuracoes-layout (max-width: 950px) {
+    .configuracoes .config-resumo {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container configuracoes-layout (max-width: 650px) {
+    .configuracoes .config-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+
+        padding: 18px;
     }
 
-    .config-header {
-        margin-bottom: 20px;
-    }
-
-    .config-option {
-        gap: 14px;
-    }
-
-    .config-option p {
-        max-width: 90%;
-    }
-
-    .config-actions {
-        margin-top: 14px;
-    }
-
-    .primary-btn {
+    .configuracoes .config-toolbar button {
         width: 100%;
     }
 
+    .configuracoes .config-card {
+        padding: 18px;
+    }
+
+    .configuracoes .config-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .configuracoes .config-busca {
+        flex-wrap: wrap;
+    }
+
+    .configuracoes .config-busca input {
+        flex-basis: 100%;
+    }
+
+    .configuracoes .config-busca button {
+        flex: 1;
+    }
+
+    .configuracoes .config-nav {
+        align-self: stretch;
+    }
+
+    .configuracoes .config-nav button {
+        flex: 1;
+        padding: 9px 10px;
+    }
+
+    .configuracoes .config-paginacao {
+        justify-content: center;
+    }
+
+    .configuracoes .config-paginacao span {
+        order: -1;
+        width: 100%;
+
+        text-align: center;
+    }
+
+    .configuracoes .config-actions button {
+        flex: 1;
+    }
 }
 
+@container configuracoes-layout (max-width: 380px) {
+    .configuracoes .config-resumo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .configuracoes .config-nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 650px) {
+    .main-content:has(#configuracoes) .content {
+        padding: 16px;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
-
-    .config-card {
-        animation: none;
+    .configuracoes button {
         transition: none;
     }
 
+    .configuracoes dialog::backdrop {
+        backdrop-filter: none;
+    }
 }

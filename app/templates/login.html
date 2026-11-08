@@ -42,9 +42,15 @@
           <p>Entre na sua conta para acessar o painel ESG.</p>
         </div>
 
-        <!-- Erro -->
+        {% if sucesso %}
+        <div class="auth-message success" id="authMessage">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>{{ sucesso }}</span>
+        </div>
+        {% endif %} 
+        
         {% if erro %}
-        <div class="auth-message error">
+        <div class="auth-message error" id="authMessage">
           <i class="fa-solid fa-circle-exclamation"></i>
           <span>{{ erro }}</span>
         </div>

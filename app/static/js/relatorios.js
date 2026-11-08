@@ -1,581 +1,816 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const API = {
-        relatorios: "/api/dashboard/relatorios",
-        empresas: "/api/dashboard/empresas"
-    };
+(() => {
+    "use strict";
 
+    function inicializarRelatorios() {
+        const raiz = document.getElementById("paginaRelatorios");
 
-    let todosRelatorios = [];
-    let todasEmpresas = [];
+        if (!raiz || raiz.dataset.inicializado === "true") {
+            return;
+        }
 
-    carregarDados();
+        raiz.dataset.inicializado = "true";
 
+        const API = {
+            relatorios: "/api/dashboard/relatorios",
+            empresas: "/api/dashboard/empresas",
+            upload: "/api/dashboard/relatorios/upload"
+        };
 
-    async function carregarDados() {
+        const $ = id => raiz.querySelector(`#${id}`);
 
-        try {
+        const pesquisa = $("pesquisaRelatorio");
+        const filtroAno = $("filtroAno");
+        const filtroStatus = $("filtroStatus");
+        const btnNovoRelatorio = $("btnNovoRelatorio");
+        const arquivoRelatorio = $("arquivoRelatorio");
+        const mensagemUpload = $("mensagemUpload");
+        const tbody = $("listaRelatorios");
+        const tabela = $("tabelaRelatorios");
 
-            const [
-                relatoriosResponse,
-                empresasResponse
-            ] = await Promise.all([
+        let todosRelatorios = [];
+        let todasEmpresas = [];
+        let carregando = false;
+        let dadosCarregados = false;
+        let enviando = false;
 
-                fetch(API.relatorios),
+        function elemento(tag, classe, texto) {
+            const el = document.createElement(tag);
 
-                fetch(API.empresas)
+            if (classe) {
+                el.className = classe;
+            }
 
-            ]);
+            if (texto !== undefined && texto !== null) {
+                el.textContent = String(texto);
+            }
 
+            return el;
+        }
 
-            if (!relatoriosResponse.ok) {
+        function icone(classe) {
+            const el = elemento("i", classe);
 
+            el.setAttribute("aria-hidden", "true");
+
+            return el;
+        }
+
+        function extrairErro(resultado, padrao) {
+            const detalhe = resultado?.detail;
+
+            if (typeof detalhe === "string") {
+                return detalhe;
+            }
+
+            if (Array.isArray(detalhe)) {
+                return detalhe
+                    .map(item => item.msg || "Dados inválidos.")
+                    .join("\n");
+            }
+
+            return padrao;
+        }
+
+        async function lerResposta(resposta, mensagem) {
+            if (resposta.status === 401 || resposta.redirected) {
                 throw new Error(
-                    "Erro ao carregar relatórios."
+                    "Sua sessão expirou. Entre novamente no sistema."
+                );
+            }
+
+            const json = (
+                resposta.headers.get("content-type") || ""
+            ).includes("application/json");
+
+            const resultado = json
+                ? await resposta.json()
+                : null;
+
+            if (!resposta.ok) {
+                throw new Error(
+                    extrairErro(
+                        resultado,
+                        resposta.status === 403
+                            ? "Sua conta não tem permissão para esta ação."
+                            : mensagem
+                    )
+                );
+            }
+
+            if (!json) {
+                throw new Error(
+                    "O servidor retornou uma resposta inesperada."
+                );
+            }
+
+            return resultado;
+        }
+
+        async function carregarDados() {
+            if (carregando) {
+                return;
+            }
+
+            carregando = true;
+            dadosCarregados = false;
+
+            tabela.setAttribute("aria-busy", "true");
+
+            mostrarEstado(
+                "carregando",
+                "Carregando relatórios",
+                "Consultando os documentos cadastrados."
+            );
+
+            $("contadorRelatorios").textContent =
+                "Carregando relatórios…";
+
+            try {
+                const resultados = await Promise.allSettled([
+                    fetch(API.relatorios, {
+                        credentials: "same-origin",
+                        cache: "no-store"
+                    }).then(resposta => lerResposta(
+                        resposta,
+                        "Não foi possível carregar os relatórios."
+                    )),
+
+                    fetch(API.empresas, {
+                        credentials: "same-origin",
+                        cache: "no-store"
+                    }).then(resposta => lerResposta(
+                        resposta,
+                        "Não foi possível consultar as empresas."
+                    ))
+                ]);
+
+                if (resultados[0].status === "rejected") {
+                    throw resultados[0].reason;
+                }
+
+                if (!Array.isArray(resultados[0].value)) {
+                    throw new Error(
+                        "A lista de relatórios retornou em formato inválido."
+                    );
+                }
+
+                todosRelatorios = resultados[0].value;
+
+                if (
+                    resultados[1].status === "fulfilled" &&
+                    Array.isArray(resultados[1].value)
+                ) {
+                    todasEmpresas = resultados[1].value;
+                }
+
+                dadosCarregados = true;
+
+                preencherFiltroAnos();
+                aplicarFiltros();
+
+            } catch (erro) {
+                mostrarEstado(
+                    "erro",
+                    "Não foi possível carregar os relatórios",
+                    erro instanceof TypeError
+                        ? "Não foi possível conectar ao servidor."
+                        : erro.message,
+                    true
                 );
 
+                $("contadorRelatorios").textContent =
+                    "Consulta indisponível";
+
+            } finally {
+                carregando = false;
+
+                tabela.setAttribute(
+                    "aria-busy",
+                    "false"
+                );
             }
-
-            todosRelatorios = await relatoriosResponse.json();
-
-
-            if (empresasResponse.ok) {
-
-                todasEmpresas = await empresasResponse.json();
-
-            }
-
-
-            prepararFiltros();
-
-            renderizarRelatorios(todosRelatorios);
-
-
-        } catch (erro) {
-
-            console.error(
-                "Erro ao carregar relatórios:",
-                erro
-            );
-
-
-            mostrarErro();
-
         }
 
-    }
+        function preencherFiltroAnos() {
+            const selecionado = filtroAno.value;
 
-    function prepararFiltros() {
+            const anos = [
+                ...new Set(
+                    todosRelatorios
+                        .map(item => item.ano_referencia)
+                        .filter(ano => (
+                            ano !== null &&
+                            ano !== undefined &&
+                            ano !== ""
+                        ))
+                        .map(String)
+                )
+            ].sort((a, b) => Number(b) - Number(a));
 
-        preencherFiltroAnos();
+            filtroAno.replaceChildren();
 
-    }
+            const todos = elemento(
+                "option",
+                "",
+                "Todos os anos"
+            );
 
+            todos.value = "";
+            filtroAno.appendChild(todos);
 
-    function preencherFiltroAnos() {
+            anos.forEach(ano => {
+                const option = elemento("option", "", ano);
 
-        const filtroAno = document.getElementById("filtroAno");
+                option.value = ano;
 
-        if (!filtroAno) return;
-
-
-        const anos = [
-            ...new Set(
-                todosRelatorios
-                    .map(relatorio =>
-                        relatorio.ano_referencia
-                    )
-                    .filter(Boolean)
-            )
-        ]
-            .sort((a, b) => b - a);
-
-
-        filtroAno.innerHTML = `
-            <option value="">
-                Todos os anos
-            </option>
-        `;
-
-
-        anos.forEach(ano => {
-
-            filtroAno.innerHTML += `
-                <option value="${ano}">
-                    ${ano}
-                </option>
-            `;
-
-        });
-
-    }
-
-    const pesquisa = document.getElementById("pesquisaRelatorio");
-
-    const filtroAno = document.getElementById("filtroAno");
-
-    const filtroStatus = document.getElementById("filtroStatus");
-
-
-    if (pesquisa) {
-
-        pesquisa.addEventListener(
-            "input",
-            aplicarFiltros
-        );
-
-    }
-
-
-    if (filtroAno) {
-
-        filtroAno.addEventListener(
-            "change",
-            aplicarFiltros
-        );
-
-    }
-
-
-    if (filtroStatus) {
-
-        filtroStatus.addEventListener(
-            "change",
-            aplicarFiltros
-        );
-
-    }
-
-
-    function aplicarFiltros() {
-
-        const texto = pesquisa?.value.toLowerCase().trim() || "";
-
-        const ano = filtroAno?.value || "";
-        const status = filtroStatus?.value || "";
-
-
-        const resultado =
-            todosRelatorios.filter(relatorio => {
-
-                const empresa = encontrarEmpresa(relatorio.id_empresa);
-
-                const correspondePesquisa =
-
-                    !texto ||
-
-                    empresa
-                        .toLowerCase()
-                        .includes(texto) ||
-
-                    String(
-                        relatorio.nome_arquivo || ""
-                    )
-                        .toLowerCase()
-                        .includes(texto);
-
-
-                if (!correspondePesquisa) {
-                    return false;
-                }
-
-                if (
-
-                    ano &&
-
-                    String(
-                        relatorio.ano_referencia
-                    ) !== String(ano)
-
-                ) {
-
-                    return false;
-
-                }
-
-                if (
-
-                    status &&
-
-                    normalizarStatus(
-                        relatorio.status_processamento
-                    ) !== status
-
-                ) {
-
-                    return false;
-
-                }
-
-
-                return true;
-
+                filtroAno.appendChild(option);
             });
 
-
-        renderizarRelatorios(resultado);
-
-    }
-
-    function renderizarRelatorios(relatorios) {
-
-        const tbody = document.getElementById("listaRelatorios");
-
-        if (!tbody) {
-
-            console.warn(
-                "Elemento #listaRelatorios não encontrado."
-            );
-
-            return;
-
+            if (anos.includes(selecionado)) {
+                filtroAno.value = selecionado;
+            }
         }
 
-
-        tbody.innerHTML = "";
-
-
-        if (relatorios.length === 0) {
-
-            tbody.innerHTML = `
-
-                <tr>
-
-                    <td
-                        colspan="6"
-                        style="text-align: center; padding: 30px;"
-                    >
-
-                        Nenhum relatório encontrado.
-
-                    </td>
-
-                </tr>
-
-            `;
-
-            return;
-
+        function normalizarTexto(valor) {
+            return String(valor ?? "")
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
         }
 
-
-        relatorios.forEach(relatorio => {
-
-            const tr = document.createElement("tr");
-            const empresa = encontrarEmpresa(relatorio.id_empresa);
-            const status = criarStatus(relatorio.status_processamento);
-            const dataUpload = formatarData(relatorio.data_upload);
-
-            tr.innerHTML = `
-
-                <td>
-
-                    <div class="empresa-cell">
-
-                        <strong>
-                            ${escaparHTML(empresa)}
-                        </strong>
-
-                    </div>
-
-                </td>
-
-
-                <td>
-
-                    ${relatorio.ano_referencia ?? "-"}
-
-                </td>
-
-
-                <td>
-
-                    <div class="arquivo-cell">
-
-                        <i class="fa-solid fa-file-pdf"></i>
-
-                        <span>
-                            ${escaparHTML(
-                relatorio.nome_arquivo || "-"
-            )}
-                        </span>
-
-                    </div>
-
-                </td>
-
-
-                <td>
-
-                    ${dataUpload}
-
-                </td>
-
-
-                <td>
-
-                    ${status}
-
-                </td>
-
-
-                <td>
-
-                    <div class="acoes">
-
-                        <button
-                            class="action-btn"
-                            title="Visualizar"
-                            data-id="${relatorio.id}"
-                            onclick="visualizarRelatorio(${relatorio.id})"
-                        >
-
-                            <i class="fa-solid fa-eye"></i>
-
-                        </button>
-
-
-                        <button
-                            class="action-btn"
-                            title="Baixar PDF"
-                            data-id="${relatorio.id}"
-                            onclick="baixarRelatorio(${relatorio.id})"
-                        >
-
-                            <i class="fa-solid fa-download"></i>
-
-                        </button>
-
-
-                        <button
-                            class="action-btn"
-                            title="Mais opções"
-                            data-id="${relatorio.id}"
-                            onclick="opcoesRelatorio(${relatorio.id})"
-                        >
-
-                            <i class="fa-solid fa-ellipsis-vertical"></i>
-
-                        </button>
-
-                    </div>
-
-                </td>
-
-            `;
-
-
-            tbody.appendChild(tr);
-
-        });
-
-    }
-
-    function criarStatus(status) {
-
-        const valor =
-            normalizarStatus(status);
-
-
-        let texto = "Pendente";
-
-        let classe = "pendente";
-
-        let icone =
-            "fa-clock";
-
-
-        switch (valor) {
-
-            case "processando":
-
-                texto = "Processando";
-
-                classe = "processando";
-
-                icone = "fa-spinner";
-
-                break;
-
-
-            case "concluido":
-
-                texto = "Processado";
-
-                classe = "concluido";
-
-                icone = "fa-circle-check";
-
-                break;
-
-
-            case "erro":
-
-                texto = "Erro";
-
-                classe = "erro";
-
-                icone = "fa-circle-exclamation";
-
-                break;
-
-
-            case "pendente":
-
-                texto = "Pendente";
-
-                classe = "pendente";
-
-                icone = "fa-clock";
-
-                break;
-
-        }
-
-
-        return `
-
-            <span class="status-badge ${classe}">
-
-                <i class="fa-solid ${icone}"></i>
-
-                ${texto}
-
-            </span>
-
-        `;
-
-    }
-
-    function normalizarStatus(status) {
-
-        if (!status) {
+        function normalizarStatus(status) {
+            const valor = normalizarTexto(status)
+                .replace(/[\s-]+/g, "_");
+
+            if (
+                [
+                    "processado",
+                    "transformado",
+                    "sucesso",
+                    "concluido",
+                    "completed",
+                    "done"
+                ].includes(valor)
+            ) {
+                return "concluido";
+            }
+
+            if (
+                [
+                    "processando",
+                    "em_processamento",
+                    "iniciado",
+                    "processing",
+                    "running"
+                ].includes(valor)
+            ) {
+                return "processando";
+            }
+
+            if (
+                [
+                    "erro",
+                    "falha",
+                    "falhou",
+                    "error",
+                    "failed"
+                ].includes(valor)
+            ) {
+                return "erro";
+            }
 
             return "pendente";
-
         }
 
+        function encontrarEmpresa(relatorio) {
+            if (
+                typeof relatorio.empresa === "string" &&
+                relatorio.empresa.trim()
+            ) {
+                return relatorio.empresa;
+            }
 
-        return String(status)
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "");
+            if (relatorio.empresa?.razao_social) {
+                return relatorio.empresa.razao_social;
+            }
 
-    }
-
-    function encontrarEmpresa(idEmpresa) {
-
-        const empresa =
-            todasEmpresas.find(
-                item =>
-                    Number(item.id) ===
-                    Number(idEmpresa)
+            const empresa = todasEmpresas.find(
+                item => String(item.id) === String(relatorio.id_empresa)
             );
 
-        if (empresa) {
+            if (empresa) {
+                return empresa.razao_social ||
+                    empresa.nome ||
+                    "Não informada";
+            }
 
-            return empresa.razao_social;
-
+            return relatorio.id_empresa
+                ? `Empresa #${relatorio.id_empresa}`
+                : "Não informada";
         }
 
+        function aplicarFiltros() {
+            if (!dadosCarregados) {
+                return;
+            }
 
-        return `Empresa #${idEmpresa}`;
+            const texto = normalizarTexto(pesquisa.value);
+            const ano = filtroAno.value;
+            const status = filtroStatus.value;
 
-    }
+            const resultado = todosRelatorios.filter(relatorio => {
+                const empresa = normalizarTexto(
+                    encontrarEmpresa(relatorio)
+                );
 
-    function formatarData(data) {
+                const arquivo = normalizarTexto(
+                    relatorio.nome_arquivo
+                );
 
-        if (!data) {
+                return (
+                    (
+                        !texto ||
+                        empresa.includes(texto) ||
+                        arquivo.includes(texto)
+                    ) &&
+                    (
+                        !ano ||
+                        String(relatorio.ano_referencia) === ano
+                    ) &&
+                    (
+                        !status ||
+                        normalizarStatus(relatorio.status_processamento) ===
+                        normalizarStatus(status)
+                    )
+                );
+            });
 
-            return "-";
+            renderizarRelatorios(resultado);
 
+            const quantidade = resultado.length;
+            const total = todosRelatorios.length;
+
+            $("contadorRelatorios").textContent =
+                quantidade === total
+                    ? `${total} ${total === 1 ? "relatório cadastrado" : "relatórios cadastrados"}`
+                    : `${quantidade} de ${total} relatórios`;
         }
 
-        const dataObj = new Date(data);
+        function criarStatus(status) {
+            const valor = normalizarStatus(status);
 
-        if (Number.isNaN(dataObj.getTime())) {
+            const opcoes = {
+                pendente: [
+                    "Pendente",
+                    "fa-regular fa-clock"
+                ],
 
-            return "-";
+                processando: [
+                    "Processando",
+                    "fa-solid fa-spinner relatorios-girando"
+                ],
 
+                concluido: [
+                    "Processado",
+                    "fa-solid fa-check"
+                ],
+
+                erro: [
+                    "Erro",
+                    "fa-solid fa-exclamation"
+                ]
+            };
+
+            const badge = elemento(
+                "span",
+                "relatorio-status"
+            );
+
+            badge.dataset.status = valor;
+
+            badge.append(
+                icone(opcoes[valor][1]),
+                elemento("span", "", opcoes[valor][0])
+            );
+
+            return badge;
         }
 
+        function criarAcao(relatorio, baixar) {
+            const link = elemento(
+                "a",
+                "relatorio-botao-acao"
+            );
 
-        return dataObj.toLocaleDateString(
-            "pt-BR",
-            {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric"
+            const id = encodeURIComponent(
+                String(relatorio.id)
+            );
+
+            const descricao = baixar
+                ? "Baixar PDF"
+                : "Visualizar PDF";
+
+            link.href = `${API.relatorios}/${id}/${
+                baixar ? "download" : "pdf"
+            }`;
+
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.title = descricao;
+
+            link.setAttribute(
+                "aria-label",
+                `${descricao}: ${relatorio.nome_arquivo || "relatório"}`
+            );
+
+            if (baixar) {
+                link.setAttribute(
+                    "download",
+                    relatorio.nome_arquivo || "relatorio.pdf"
+                );
+            }
+
+            link.appendChild(
+                icone(
+                    baixar
+                        ? "fa-solid fa-arrow-down"
+                        : "fa-regular fa-eye"
+                )
+            );
+
+            return link;
+        }
+
+        function formatarData(valor) {
+            if (!valor) {
+                return "—";
+            }
+
+            const data = new Date(valor);
+
+            if (Number.isNaN(data.getTime())) {
+                return "—";
+            }
+
+            return data.toLocaleDateString("pt-BR");
+        }
+
+        function renderizarRelatorios(relatorios) {
+            tbody.replaceChildren();
+
+            if (!relatorios.length) {
+                const filtrando = (
+                    pesquisa.value.trim() ||
+                    filtroAno.value ||
+                    filtroStatus.value
+                );
+
+                mostrarEstado(
+                    "vazio",
+                    filtrando
+                        ? "Nenhum resultado encontrado"
+                        : "Nenhum relatório cadastrado",
+                    filtrando
+                        ? "Tente outro nome, ano ou status."
+                        : "Os documentos enviados aparecerão nesta lista."
+                );
+
+                return;
+            }
+
+            const fragmento = document.createDocumentFragment();
+
+            relatorios.forEach(relatorio => {
+                const linha = elemento("tr");
+
+                const empresa = encontrarEmpresa(relatorio);
+
+                const empresaCell = elemento("td");
+
+                const empresaNome = elemento(
+                    "strong",
+                    "relatorio-empresa",
+                    empresa
+                );
+
+                empresaNome.title = empresa;
+
+                empresaCell.appendChild(empresaNome);
+
+                const anoCell = elemento(
+                    "td",
+                    "",
+                    relatorio.ano_referencia ?? "—"
+                );
+
+                const arquivoCell = elemento("td");
+
+                const arquivoContainer = elemento(
+                    "div",
+                    "relatorio-arquivo"
+                );
+
+                const arquivoIcone = elemento(
+                    "span",
+                    "relatorio-arquivo-icone"
+                );
+
+                arquivoIcone.appendChild(
+                    icone("fa-regular fa-file-pdf")
+                );
+
+                const arquivoNome = elemento(
+                    "span",
+                    "relatorio-arquivo-nome",
+                    relatorio.nome_arquivo || "Arquivo não informado"
+                );
+
+                arquivoNome.title =
+                    relatorio.nome_arquivo || "Arquivo não informado";
+
+                arquivoContainer.append(
+                    arquivoIcone,
+                    arquivoNome
+                );
+
+                arquivoCell.appendChild(arquivoContainer);
+
+                const dataCell = elemento(
+                    "td",
+                    "",
+                    formatarData(relatorio.data_upload)
+                );
+
+                const statusCell = elemento("td");
+
+                statusCell.appendChild(
+                    criarStatus(relatorio.status_processamento)
+                );
+
+                const acoesCell = elemento("td");
+
+                const acoes = elemento(
+                    "div",
+                    "relatorio-acoes"
+                );
+
+                acoes.append(
+                    criarAcao(relatorio, false),
+                    criarAcao(relatorio, true)
+                );
+
+                acoesCell.appendChild(acoes);
+
+                linha.append(
+                    empresaCell,
+                    anoCell,
+                    arquivoCell,
+                    dataCell,
+                    statusCell,
+                    acoesCell
+                );
+
+                fragmento.appendChild(linha);
+            });
+
+            tbody.appendChild(fragmento);
+        }
+
+        function mostrarEstado(
+            tipo,
+            titulo,
+            descricao,
+            tentarNovamente = false
+        ) {
+            tbody.replaceChildren();
+
+            const linha = elemento("tr");
+
+            const celula = elemento(
+                "td",
+                "relatorio-estado-cell"
+            );
+
+            celula.colSpan = 6;
+
+            const estado = elemento(
+                "div",
+                "relatorio-estado"
+            );
+
+            estado.dataset.tipo = tipo;
+            estado.setAttribute("role", "status");
+
+            const icones = {
+                carregando: "fa-solid fa-spinner relatorios-girando",
+                erro: "fa-solid fa-exclamation",
+                vazio: "fa-regular fa-folder-open"
+            };
+
+            const caixaIcone = elemento(
+                "span",
+                "relatorio-estado-icone"
+            );
+
+            caixaIcone.appendChild(
+                icone(icones[tipo])
+            );
+
+            estado.append(
+                caixaIcone,
+                elemento("h4", "", titulo),
+                elemento("p", "", descricao)
+            );
+
+            if (tentarNovamente) {
+                const botao = elemento(
+                    "button",
+                    "relatorios-tentar-novamente",
+                    "Tentar novamente"
+                );
+
+                botao.type = "button";
+
+                botao.addEventListener(
+                    "click",
+                    carregarDados
+                );
+
+                estado.appendChild(botao);
+            }
+
+            celula.appendChild(estado);
+            linha.appendChild(celula);
+            tbody.appendChild(linha);
+        }
+
+        function mostrarMensagem(
+            titulo,
+            texto,
+            tipo
+        ) {
+            const icones = {
+                info: "fa-solid fa-spinner relatorios-girando",
+                sucesso: "fa-solid fa-check",
+                erro: "fa-solid fa-exclamation"
+            };
+
+            mensagemUpload.hidden = false;
+            mensagemUpload.dataset.tipo = tipo;
+
+            $("iconeMensagemUpload").className =
+                icones[tipo];
+
+            $("tituloMensagemUpload").textContent = titulo;
+            $("textoMensagemUpload").textContent = texto;
+
+            $("fecharMensagemUpload").hidden =
+                tipo === "info";
+        }
+
+        async function enviarRelatorio() {
+            const arquivo = arquivoRelatorio.files?.[0];
+
+            if (!arquivo || enviando) {
+                return;
+            }
+
+            const pdfValido = (
+                arquivo.type === "application/pdf" ||
+                arquivo.name.toLowerCase().endsWith(".pdf")
+            );
+
+            if (!pdfValido) {
+                mostrarMensagem(
+                    "Formato inválido",
+                    "Selecione um documento PDF.",
+                    "erro"
+                );
+
+                arquivoRelatorio.value = "";
+                return;
+            }
+
+            if (!arquivo.size) {
+                mostrarMensagem(
+                    "Arquivo vazio",
+                    "O documento selecionado não possui conteúdo.",
+                    "erro"
+                );
+
+                arquivoRelatorio.value = "";
+                return;
+            }
+
+            if (arquivo.size > 25 * 1024 * 1024) {
+                mostrarMensagem(
+                    "Arquivo acima do limite",
+                    "Selecione um PDF com até 25 MB.",
+                    "erro"
+                );
+
+                arquivoRelatorio.value = "";
+                return;
+            }
+
+            const dados = new FormData();
+
+            dados.append("arquivo", arquivo);
+
+            enviando = true;
+            btnNovoRelatorio.disabled = true;
+
+            $("textoBotaoUpload").textContent =
+                "Processando…";
+
+            mostrarMensagem(
+                "Processando relatório",
+                `Estamos analisando "${arquivo.name}". Aguarde a conclusão.`,
+                "info"
+            );
+
+            try {
+                const resposta = await fetch(API.upload, {
+                    method: "POST",
+                    body: dados,
+                    credentials: "same-origin"
+                });
+
+                const resultado = await lerResposta(
+                    resposta,
+                    "Não foi possível processar o relatório."
+                );
+
+                const empresa = typeof resultado.empresa === "string"
+                    ? resultado.empresa
+                    : resultado.empresa?.razao_social ||
+                      resultado.empresa?.nome ||
+                      "Não informada";
+
+                mostrarMensagem(
+                    "Relatório processado com sucesso",
+                    `Empresa: ${empresa}.\nEmissões registradas: ${resultado.emissoes ?? 0}.`,
+                    "sucesso"
+                );
+
+                await carregarDados();
+
+            } catch (erro) {
+                mostrarMensagem(
+                    "Não foi possível concluir o envio",
+                    erro instanceof TypeError
+                        ? "A conexão foi interrompida. Atualize a lista antes de reenviar para conferir se o documento foi registrado."
+                        : erro.message,
+                    "erro"
+                );
+
+            } finally {
+                enviando = false;
+                btnNovoRelatorio.disabled = false;
+                arquivoRelatorio.value = "";
+
+                $("textoBotaoUpload").textContent =
+                    "Novo relatório";
+            }
+        }
+
+        pesquisa.addEventListener("input", aplicarFiltros);
+        filtroAno.addEventListener("change", aplicarFiltros);
+        filtroStatus.addEventListener("change", aplicarFiltros);
+
+        btnNovoRelatorio.addEventListener("click", () => {
+            if (!enviando) {
+                arquivoRelatorio.click();
+            }
+        });
+
+        arquivoRelatorio.addEventListener(
+            "change",
+            enviarRelatorio
+        );
+
+        $("fecharMensagemUpload").addEventListener(
+            "click",
+            () => {
+                mensagemUpload.hidden = true;
             }
         );
 
+        carregarDados();
     }
 
-    window.visualizarRelatorio =
-        function (id) {
-
-            console.log(
-                "Visualizar relatório:",
-                id
-            );
-        };
-
-
-    window.baixarRelatorio =
-        function (id) {
-
-            console.log(
-                "Baixar relatório:",
-                id
-            );
-        };
-
-
-    window.opcoesRelatorio =
-        function (id) {
-
-            console.log("Opções do relatório:", id);
-
-        };
-
-    function escaparHTML(valor) {
-
-        return String(valor ?? "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            inicializarRelatorios
+        );
+    } else {
+        inicializarRelatorios();
     }
 
-    function mostrarErro() {
-
-        const tbody = document.getElementById("listaRelatorios");
-
-        if (!tbody) return;
-
-
-        tbody.innerHTML = `
-
-            <tr>
-
-                <td
-                    colspan="6"
-                    style="text-align: center; padding: 30px;"
-                >
-
-                    <i
-                        class="fa-solid fa-triangle-exclamation"
-                    ></i>
-
-                    Não foi possível carregar os relatórios.
-
-                </td>
-
-            </tr>
-
-        `;
-
-    }
-
-});
+    window.addEventListener(
+        "pageshow",
+        inicializarRelatorios
+    );
+})();

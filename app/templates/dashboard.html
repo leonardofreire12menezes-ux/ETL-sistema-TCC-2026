@@ -12,180 +12,460 @@ Dashboard ESG
 Visão geral das emissões de carbono.
 {% endblock %}
 
+{% block head %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='css/dashboard.css') }}?v=5"
+>
+{% endblock %}
+
 {% block content %}
 
-<div class="dashboard">
+<div
+    class="dashboard"
+    id="dashboard"
+    aria-busy="true"
+>
 
-    <!-- Banner -->
+    <section
+        class="banner"
+        id="dashboardBanner"
+        data-estado="carregando"
+    >
 
-    <section class="banner">
-
-        <div class="banner-icon">
-
-            <i class="fa-solid fa-circle-info"></i>
-
+        <div
+            class="banner-icon"
+            aria-hidden="true"
+        >
+            <i class="fa-solid fa-chart-line"></i>
         </div>
 
-        <div>
+        <div
+            class="banner-texto"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        >
 
-            <h3>Pipeline ESG</h3>
+            <h3 id="dashboardStatusTitulo">
+                Carregando dashboard
+            </h3>
 
-            <p>
-                Última atualização realizada com sucesso.
+            <p id="dashboardStatusMensagem">
+                Consultando os dados cadastrados.
             </p>
 
         </div>
 
-    </section>
-
-    <!-- Cards -->
-
-    <section class="cards">
-
-        <div class="card">
-
-            <div class="card-top">
-
-                <h4>Emissões Totais</h4>
-
-                <i class="fa-solid fa-earth-americas"></i>
-
-            </div>
-
-            <h2 id="totalCarbono">
-                --
-            </h2>
-
-            <span>tCO₂e</span>
-
-        </div>
-
-        <div class="card">
-
-            <div class="card-top">
-
-                <h4>Escopo 1</h4>
-
-                <i class="fa-solid fa-industry"></i>
-
-            </div>
-
-            <h2 id="escopo1">
-                --
-            </h2>
-
-            <span>tCO₂e</span>
-
-        </div>
-
-        <div class="card">
-
-            <div class="card-top">
-
-                <h4>Escopo 2</h4>
-
-                <i class="fa-solid fa-bolt"></i>
-
-            </div>
-
-            <h2 id="escopo2">
-                --
-            </h2>
-
-            <span>tCO₂e</span>
-
-        </div>
-
-        <div class="card">
-
-            <div class="card-top">
-
-                <h4>Escopo 3</h4>
-
-                <i class="fa-solid fa-truck"></i>
-
-            </div>
-
-            <h2 id="escopo3">
-                --
-            </h2>
-
-            <span>tCO₂e</span>
-
-        </div>
+        <button
+            type="button"
+            id="atualizarDashboard"
+            disabled
+        >
+            Atualizar dados
+        </button>
 
     </section>
 
-    <!-- Gráficos -->
+    <div class="dashboard-contexto">
 
-    <section class="charts">
+        <p class="dashboard-nota">
+            Emissões acumuladas em toneladas de CO₂ equivalente.
+        </p>
 
-        <div class="chart-large">
+        <div class="dashboard-contadores">
 
-            <h3>Evolução das Emissões</h3>
+            <span>
+                <i
+                    class="fa-regular fa-building"
+                    aria-hidden="true"
+                ></i>
 
-            <canvas id="graficoLinha"></canvas>
+                <strong id="totalEmpresas">—</strong>
+
+                empresas
+            </span>
+
+            <span>
+                <i
+                    class="fa-regular fa-file-lines"
+                    aria-hidden="true"
+                ></i>
+
+                <strong id="totalRelatorios">—</strong>
+
+                relatórios
+            </span>
 
         </div>
 
-        <div class="chart-small">
+    </div>
 
-            <h3>Distribuição por Escopo</h3>
+    <section
+        class="cards"
+        id="resumoDashboard"
+        aria-label="Resumo das emissões"
+        aria-busy="true"
+    >
 
-            <canvas id="graficoPizza"></canvas>
+        <article class="card card-total">
 
-        </div>
+            <div class="card-top">
+
+                <h4>
+                    Emissões totais
+                </h4>
+
+                <span
+                    class="dashboard-card-icone"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-earth-americas"></i>
+                </span>
+
+            </div>
+
+            <h2 id="totalCarbono">—</h2>
+
+            <span class="dashboard-card-unidade">
+                tCO₂e
+            </span>
+
+            <p class="dashboard-card-descricao">
+                Total registrado no sistema
+            </p>
+
+        </article>
+
+        <article class="card">
+
+            <div class="card-top">
+
+                <h4>
+                    Escopo 1
+                </h4>
+
+                <span
+                    class="dashboard-card-icone"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-industry"></i>
+                </span>
+
+            </div>
+
+            <h2 id="escopo1">—</h2>
+
+            <span class="dashboard-card-unidade">
+                tCO₂e
+            </span>
+
+            <p class="dashboard-card-descricao">
+                Emissões diretas
+            </p>
+
+        </article>
+
+        <article class="card">
+
+            <div class="card-top">
+
+                <h4>
+                    Escopo 2
+                </h4>
+
+                <span
+                    class="dashboard-card-icone"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-bolt"></i>
+                </span>
+
+            </div>
+
+            <h2 id="escopo2">—</h2>
+
+            <span class="dashboard-card-unidade">
+                tCO₂e
+            </span>
+
+            <p class="dashboard-card-descricao">
+                Energia adquirida
+            </p>
+
+        </article>
+
+        <article class="card">
+
+            <div class="card-top">
+
+                <h4>
+                    Escopo 3
+                </h4>
+
+                <span
+                    class="dashboard-card-icone"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-truck"></i>
+                </span>
+
+            </div>
+
+            <h2 id="escopo3">—</h2>
+
+            <span class="dashboard-card-unidade">
+                tCO₂e
+            </span>
+
+            <p class="dashboard-card-descricao">
+                Outras emissões indiretas
+            </p>
+
+        </article>
 
     </section>
 
-    <!-- Linha inferior -->
+    <p
+        id="resumoMensagem"
+        class="estado-bloco"
+        role="status"
+        hidden
+    ></p>
+
+    <section
+        class="charts"
+        aria-label="Gráficos de emissões"
+    >
+
+        <article
+            class="chart-large"
+            id="blocoAnual"
+            aria-busy="true"
+        >
+
+            <header class="dashboard-bloco-cabecalho">
+
+                <div>
+
+                    <h3>
+                        Evolução das emissões
+                    </h3>
+
+                    <p>
+                        Total registrado por ano de referência.
+                    </p>
+
+                </div>
+
+                <span
+                    class="dashboard-bloco-icone"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-chart-line"></i>
+                </span>
+
+            </header>
+
+            <p
+                class="estado-bloco"
+                id="anualMensagem"
+                role="status"
+            >
+                Carregando evolução anual…
+            </p>
+
+            <div class="chart-container">
+
+                <canvas
+                    id="graficoLinha"
+                    role="img"
+                    aria-label="Emissões por ano em tCO₂e"
+                    hidden
+                ></canvas>
+
+            </div>
+
+        </article>
+
+        <article
+            class="chart-small"
+            id="blocoEscopos"
+            aria-busy="true"
+        >
+
+            <header class="dashboard-bloco-cabecalho">
+
+                <div>
+
+                    <h3>
+                        Distribuição por escopo
+                    </h3>
+
+                    <p>
+                        Participação de cada escopo nas emissões.
+                    </p>
+
+                </div>
+
+                <span
+                    class="dashboard-bloco-icone"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-chart-pie"></i>
+                </span>
+
+            </header>
+
+            <p
+                class="estado-bloco"
+                id="escoposMensagem"
+                role="status"
+            >
+                Carregando distribuição…
+            </p>
+
+            <div class="chart-container">
+
+                <canvas
+                    id="graficoPizza"
+                    role="img"
+                    aria-label="Distribuição das emissões por escopo"
+                    hidden
+                ></canvas>
+
+            </div>
+
+        </article>
+
+    </section>
 
     <section class="bottom-grid">
 
-        <div class="empresas">
+        <article
+            class="empresas"
+            id="blocoEmpresas"
+            aria-busy="true"
+        >
 
-            <h3>Empresas</h3>
+            <header class="dashboard-bloco-cabecalho">
 
-            <div id="listaEmpresas">
+                <div>
+
+                    <h3>
+                        Empresas
+                    </h3>
+
+                    <p>
+                        Emissões acumuladas por empresa.
+                    </p>
+
+                </div>
+
+                <a
+                    class="dashboard-ver-todos"
+                    href="/empresas"
+                >
+                    Ver todas
+
+                    <i
+                        class="fa-solid fa-arrow-right"
+                        aria-hidden="true"
+                    ></i>
+                </a>
+
+            </header>
+
+            <p
+                id="empresasMensagem"
+                class="estado-bloco"
+                role="status"
+            >
+                Carregando empresas…
+            </p>
+
+            <div id="listaEmpresas"></div>
+
+        </article>
+
+        <article
+            class="ultimos"
+            id="blocoRelatorios"
+            aria-busy="true"
+        >
+
+            <header class="dashboard-bloco-cabecalho">
+
+                <div>
+
+                    <h3>
+                        Últimos relatórios
+                    </h3>
+
+                    <p>
+                        Documentos enviados recentemente.
+                    </p>
+
+                </div>
+
+                <a
+                    class="dashboard-ver-todos"
+                    href="/relatorios"
+                >
+                    Ver todos
+
+                    <i
+                        class="fa-solid fa-arrow-right"
+                        aria-hidden="true"
+                    ></i>
+                </a>
+
+            </header>
+
+            <p
+                id="relatoriosMensagem"
+                class="estado-bloco"
+                role="status"
+            >
+                Carregando relatórios…
+            </p>
+
+            <div class="tabela-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Empresa</th>
+                            <th scope="col">Ano</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ultimosRelatorios"></tbody>
+
+                </table>
 
             </div>
 
-        </div>
-
-        <div class="ultimos">
-
-            <h3>Últimos Relatórios</h3>
-
-            <table>
-
-                <thead>
-
-                    <tr>
-
-                        <th>Empresa</th>
-
-                        <th>Ano</th>
-
-                        <th>Status</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody id="ultimosRelatorios">
-
-                </tbody>
-
-            </table>
-
-        </div>
+        </article>
 
     </section>
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
 
-<script src="/static/js/dashboard.js"></script>
+{% block scripts %}
+
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"
+    defer
+></script>
+
+<script
+    src="{{ url_for('static', path='js/dashboard.js') }}?v=5"
+    defer
+></script>
 
 {% endblock %}
