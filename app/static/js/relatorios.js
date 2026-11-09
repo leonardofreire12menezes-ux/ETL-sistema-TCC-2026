@@ -20,7 +20,6 @@
 
         const pesquisa = $("pesquisaRelatorio");
         const filtroAno = $("filtroAno");
-        const filtroStatus = $("filtroStatus");
         const btnNovoRelatorio = $("btnNovoRelatorio");
         const arquivoRelatorio = $("arquivoRelatorio");
         const mensagemUpload = $("mensagemUpload");
@@ -49,9 +48,7 @@
 
         function icone(classe) {
             const el = elemento("i", classe);
-
             el.setAttribute("aria-hidden", "true");
-
             return el;
         }
 
@@ -113,7 +110,6 @@
 
             carregando = true;
             dadosCarregados = false;
-
             tabela.setAttribute("aria-busy", "true");
 
             mostrarEstado(
@@ -164,10 +160,8 @@
                 }
 
                 dadosCarregados = true;
-
                 preencherFiltroAnos();
                 aplicarFiltros();
-
             } catch (erro) {
                 mostrarEstado(
                     "erro",
@@ -180,14 +174,9 @@
 
                 $("contadorRelatorios").textContent =
                     "Consulta indisponível";
-
             } finally {
                 carregando = false;
-
-                tabela.setAttribute(
-                    "aria-busy",
-                    "false"
-                );
+                tabela.setAttribute("aria-busy", "false");
             }
         }
 
@@ -220,9 +209,7 @@
 
             anos.forEach(ano => {
                 const option = elemento("option", "", ano);
-
                 option.value = ano;
-
                 filtroAno.appendChild(option);
             });
 
@@ -317,7 +304,6 @@
 
             const texto = normalizarTexto(pesquisa.value);
             const ano = filtroAno.value;
-            const status = filtroStatus.value;
 
             const resultado = todosRelatorios.filter(relatorio => {
                 const empresa = normalizarTexto(
@@ -337,11 +323,6 @@
                     (
                         !ano ||
                         String(relatorio.ano_referencia) === ano
-                    ) &&
-                    (
-                        !status ||
-                        normalizarStatus(relatorio.status_processamento) ===
-                        normalizarStatus(status)
                     )
                 );
             });
@@ -365,17 +346,14 @@
                     "Pendente",
                     "fa-regular fa-clock"
                 ],
-
                 processando: [
                     "Processando",
                     "fa-solid fa-spinner relatorios-girando"
                 ],
-
                 concluido: [
                     "Processado",
                     "fa-solid fa-check"
                 ],
-
                 erro: [
                     "Erro",
                     "fa-solid fa-exclamation"
@@ -462,8 +440,7 @@
             if (!relatorios.length) {
                 const filtrando = (
                     pesquisa.value.trim() ||
-                    filtroAno.value ||
-                    filtroStatus.value
+                    filtroAno.value
                 );
 
                 mostrarEstado(
@@ -472,7 +449,7 @@
                         ? "Nenhum resultado encontrado"
                         : "Nenhum relatório cadastrado",
                     filtrando
-                        ? "Tente outro nome, ano ou status."
+                        ? "Tente outro nome ou ano."
                         : "Os documentos enviados aparecerão nesta lista."
                 );
 
@@ -483,9 +460,7 @@
 
             relatorios.forEach(relatorio => {
                 const linha = elemento("tr");
-
                 const empresa = encontrarEmpresa(relatorio);
-
                 const empresaCell = elemento("td");
 
                 const empresaNome = elemento(
@@ -495,7 +470,6 @@
                 );
 
                 empresaNome.title = empresa;
-
                 empresaCell.appendChild(empresaNome);
 
                 const anoCell = elemento(
@@ -715,7 +689,6 @@
             }
 
             const dados = new FormData();
-
             dados.append("arquivo", arquivo);
 
             enviando = true;
@@ -755,7 +728,6 @@
                 );
 
                 await carregarDados();
-
             } catch (erro) {
                 mostrarMensagem(
                     "Não foi possível concluir o envio",
@@ -764,7 +736,6 @@
                         : erro.message,
                     "erro"
                 );
-
             } finally {
                 enviando = false;
                 btnNovoRelatorio.disabled = false;
@@ -777,7 +748,6 @@
 
         pesquisa.addEventListener("input", aplicarFiltros);
         filtroAno.addEventListener("change", aplicarFiltros);
-        filtroStatus.addEventListener("change", aplicarFiltros);
 
         btnNovoRelatorio.addEventListener("click", () => {
             if (!enviando) {

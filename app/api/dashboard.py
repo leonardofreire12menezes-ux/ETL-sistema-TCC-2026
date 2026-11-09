@@ -1,4 +1,3 @@
-import os
 import re
 import unicodedata
 import uuid
@@ -7,8 +6,16 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
-
-from fastapi import APIRouter, Depends, HTTPException, Request, Form, UploadFile, File, BackgroundTasks
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Request,
+    Form,
+    UploadFile,
+    File,
+    BackgroundTasks,
+)
 from fastapi.responses import RedirectResponse
 
 from sqlalchemy.orm import Session, joinedload
@@ -27,29 +34,39 @@ from app.services.notificacoes import (
     enviar_notificacao,
 )
 
+
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 auth_router = APIRouter(tags=["Autenticação"])
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-MODO_TESTE_UPLOAD = os.getenv("MODO_TESTE_UPLOAD", "false").lower() == "true"
 MAX_TAMANHO_PDF = 100 * 1024 * 1024
 
 
 def get_db():
     db = SessionLocal()
+
     try:
         yield db
     finally:
         db.close()
 
 
-def get_usuario_atual(request: Request, db: Session = Depends(get_db)):
+def get_usuario_atual(
+    request: Request,
+    db: Session = Depends(get_db),
+):
     usuario_id = request.session.get("usuario_id")
 
     if not usuario_id:
         return None
 
-    usuario = db.query(Usuario).filter(Usuario.id == usuario_id).first()
+    usuario = (
+        db.query(Usuario)
+        .filter(Usuario.id == usuario_id)
+        .first()
+    )
 
     if not usuario or not usuario.ativo:
         request.session.clear()
@@ -58,31 +75,33 @@ def get_usuario_atual(request: Request, db: Session = Depends(get_db)):
     return usuario
 
 
-def usuario_obrigatorio(usuario: Usuario = Depends(get_usuario_atual)):
+def usuario_obrigatorio(
+    usuario: Usuario = Depends(get_usuario_atual),
+):
     if not usuario:
-        raise HTTPException(status_code=401, detail="Usuário não autenticado")
-    return usuario
-
-
-def administrador_obrigatorio(usuario: Usuario = Depends(usuario_obrigatorio)):
-    if usuario.perfil != "Administrador":
         raise HTTPException(
-            status_code=403,
-            detail="Acesso permitido apenas para administradores",
+            status_code=401,
+            detail="Usuário não autenticado",
         )
+
     return usuario
 
 
-def permissao_upload(usuario: Usuario = Depends(usuario_obrigatorio)):
-    if MODO_TESTE_UPLOAD:
-        return usuario
-
+def administrador_obrigatorio(
+    usuario: Usuario = Depends(usuario_obrigatorio),
+):
     if usuario.perfil != "Administrador":
         raise HTTPException(
             status_code=403,
             detail="Acesso permitido apenas para administradores",
         )
 
+    return usuario
+
+
+def permissao_upload(
+    usuario: Usuario = Depends(usuario_obrigatorio),
+):
     return usuario
 
 
@@ -94,21 +113,38 @@ def login(
     db: Session = Depends(get_db),
 ):
     email = email.strip().lower()
-    usuario = db.query(Usuario).filter(Usuario.email == email).first()
+
+    usuario = (
+        db.query(Usuario)
+        .filter(Usuario.email == email)
+        .first()
+    )
 
     if not usuario:
-        return RedirectResponse("/login?erro=credenciais", status_code=303)
+        return RedirectResponse(
+            "/login?erro=credenciais",
+            status_code=303,
+        )
 
     if not usuario.ativo:
-        return RedirectResponse("/login?erro=conta_inativa", status_code=303)
+        return RedirectResponse(
+            "/login?erro=conta_inativa",
+            status_code=303,
+        )
 
     try:
-        senha_valida = pwd_context.verify(senha, usuario.senha_hash)
+        senha_valida = pwd_context.verify(
+            senha,
+            usuario.senha_hash,
+        )
     except Exception:
         senha_valida = False
 
     if not senha_valida:
-        return RedirectResponse("/login?erro=credenciais", status_code=303)
+        return RedirectResponse(
+            "/login?erro=credenciais",
+            status_code=303,
+        )
 
     request.session.clear()
     request.session["usuario_id"] = usuario.id
@@ -116,6 +152,7 @@ def login(
     request.session["usuario_perfil"] = usuario.perfil
 
     usuario.ultimo_acesso = datetime.now(timezone.utc)
+
     db.commit()
 
     return RedirectResponse("/", status_code=303)
@@ -135,24 +172,46 @@ def registrar(
     email = email.strip().lower()
 
     if not nome:
-        return RedirectResponse("/registrar?erro=nome", status_code=303)
+        return RedirectResponse(
+            "/registrar?erro=nome",
+            status_code=303,
+        )
 
     if not email:
-        return RedirectResponse("/registrar?erro=email", status_code=303)
+        return RedirectResponse(
+            "/registrar?erro=email",
+            status_code=303,
+        )
 
     if len(senha) < 8:
-        return RedirectResponse("/registrar?erro=senha", status_code=303)
+        return RedirectResponse(
+            "/registrar?erro=senha",
+            status_code=303,
+        )
 
     if senha != confirmar_senha:
-        return RedirectResponse("/registrar?erro=senhas", status_code=303)
+        return RedirectResponse(
+            "/registrar?erro=senhas",
+            status_code=303,
+        )
 
     if not termos:
-        return RedirectResponse("/registrar?erro=termos", status_code=303)
+        return RedirectResponse(
+            "/registrar?erro=termos",
+            status_code=303,
+        )
 
-    usuario_existente = db.query(Usuario).filter(Usuario.email == email).first()
+    usuario_existente = (
+        db.query(Usuario)
+        .filter(Usuario.email == email)
+        .first()
+    )
 
     if usuario_existente:
-        return RedirectResponse("/registrar?erro=email_existente", status_code=303)
+        return RedirectResponse(
+            "/registrar?erro=email_existente",
+            status_code=303,
+        )
 
     agora = datetime.now(timezone.utc)
 
@@ -181,6 +240,7 @@ def registrar(
 @auth_router.get("/logout")
 def logout(request: Request):
     request.session.clear()
+
     return RedirectResponse("/login", status_code=303)
 
 
@@ -190,25 +250,43 @@ def resumo_dashboard(
     usuario: Usuario = Depends(usuario_obrigatorio),
 ):
     total_emissoes = db.query(
-        func.coalesce(func.sum(Emissao.valor_normalizado), 0)
+        func.coalesce(
+            func.sum(Emissao.valor_normalizado),
+            0,
+        )
     ).scalar()
 
     escopo1 = (
-        db.query(func.coalesce(func.sum(Emissao.valor_normalizado), 0))
+        db.query(
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            )
+        )
         .join(Escopo)
         .filter(Escopo.nome == "Escopo 1")
         .scalar()
     )
 
     escopo2 = (
-        db.query(func.coalesce(func.sum(Emissao.valor_normalizado), 0))
+        db.query(
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            )
+        )
         .join(Escopo)
         .filter(Escopo.nome == "Escopo 2")
         .scalar()
     )
 
     escopo3 = (
-        db.query(func.coalesce(func.sum(Emissao.valor_normalizado), 0))
+        db.query(
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            )
+        )
         .join(Escopo)
         .filter(Escopo.nome == "Escopo 3")
         .scalar()
@@ -232,7 +310,10 @@ def grafico_anual(
     dados = (
         db.query(
             Emissao.ano_referencia,
-            func.coalesce(func.sum(Emissao.valor_normalizado), 0).label("total"),
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            ).label("total"),
         )
         .group_by(Emissao.ano_referencia)
         .order_by(Emissao.ano_referencia)
@@ -240,8 +321,14 @@ def grafico_anual(
     )
 
     return {
-        "labels": [registro.ano_referencia for registro in dados],
-        "valores": [float(registro.total or 0) for registro in dados],
+        "labels": [
+            registro.ano_referencia
+            for registro in dados
+        ],
+        "valores": [
+            float(registro.total or 0)
+            for registro in dados
+        ],
     }
 
 
@@ -253,7 +340,10 @@ def distribuicao_escopos(
     dados = (
         db.query(
             Escopo.nome,
-            func.coalesce(func.sum(Emissao.valor_normalizado), 0).label("total"),
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            ).label("total"),
         )
         .join(Emissao, Emissao.id_escopo == Escopo.id)
         .group_by(Escopo.nome)
@@ -262,8 +352,14 @@ def distribuicao_escopos(
     )
 
     return {
-        "labels": [registro.nome for registro in dados],
-        "valores": [float(registro.total or 0) for registro in dados],
+        "labels": [
+            registro.nome
+            for registro in dados
+        ],
+        "valores": [
+            float(registro.total or 0)
+            for registro in dados
+        ],
     }
 
 
@@ -283,10 +379,15 @@ def listar_empresas(
 
     for empresa in empresas:
         relatorios = (
-            db.query(Relatorio).filter(Relatorio.id_empresa == empresa.id).all()
+            db.query(Relatorio)
+            .filter(Relatorio.id_empresa == empresa.id)
+            .all()
         )
 
-        relatorio_ids = [relatorio.id for relatorio in relatorios]
+        relatorio_ids = [
+            relatorio.id
+            for relatorio in relatorios
+        ]
 
         if not relatorio_ids:
             resultado.append(
@@ -295,7 +396,11 @@ def listar_empresas(
                     "nome": empresa.razao_social,
                     "razao_social": empresa.razao_social,
                     "cnpj": empresa.cnpj,
-                    "setor": empresa.setor.nome if empresa.setor else "Não informado",
+                    "setor": (
+                        empresa.setor.nome
+                        if empresa.setor
+                        else "Não informado"
+                    ),
                     "relatorios": 0,
                     "emissoes_totais": 0,
                     "escopo_1": 0,
@@ -308,7 +413,9 @@ def listar_empresas(
         emissoes = (
             db.query(Emissao)
             .options(joinedload(Emissao.escopo))
-            .filter(Emissao.id_relatorio.in_(relatorio_ids))
+            .filter(
+                Emissao.id_relatorio.in_(relatorio_ids)
+            )
             .all()
         )
 
@@ -335,7 +442,11 @@ def listar_empresas(
                 "nome": empresa.razao_social,
                 "razao_social": empresa.razao_social,
                 "cnpj": empresa.cnpj,
-                "setor": empresa.setor.nome if empresa.setor else "Não informado",
+                "setor": (
+                    empresa.setor.nome
+                    if empresa.setor
+                    else "Não informado"
+                ),
                 "relatorios": len(relatorios),
                 "emissoes_totais": total,
                 "escopo_1": escopo_1,
@@ -364,13 +475,17 @@ def listar_relatorios(
             "id": relatorio.id,
             "id_empresa": relatorio.id_empresa,
             "empresa": (
-                relatorio.empresa.razao_social if relatorio.empresa else "Não informado"
+                relatorio.empresa.razao_social
+                if relatorio.empresa
+                else "Não informado"
             ),
             "nome_arquivo": relatorio.nome_arquivo,
             "tipo_relatorio": relatorio.tipo_relatorio,
             "ano_referencia": relatorio.ano_referencia,
             "data_upload": (
-                relatorio.data_upload.isoformat() if relatorio.data_upload else None
+                relatorio.data_upload.isoformat()
+                if relatorio.data_upload
+                else None
             ),
             "status_processamento": relatorio.status_processamento,
             "hash_arquivo": relatorio.hash_md5,
@@ -383,16 +498,23 @@ def normalizar_nome_empresa(nome: str) -> str:
     nome = unicodedata.normalize("NFKD", nome)
     nome = nome.encode("ascii", "ignore").decode("ascii")
     nome = nome.upper()
+
     nome = re.sub(
         r"\b(?:S\.?\s*/?\s*A\.?|LTDA\.?|LIMITADA|EIRELI|S\.?A\.?S\.?)\b",
         " ",
         nome,
     )
+
     return re.sub(r"[^A-Z0-9]", "", nome)
 
 
-def buscar_ou_criar_empresa(db: Session, nome_empresa: str):
-    nome_normalizado = normalizar_nome_empresa(nome_empresa)
+def buscar_ou_criar_empresa(
+    db: Session,
+    nome_empresa: str,
+):
+    nome_normalizado = normalizar_nome_empresa(
+        nome_empresa
+    )
 
     if not nome_normalizado or len(nome_normalizado) < 3:
         raise HTTPException(
@@ -403,11 +525,19 @@ def buscar_ou_criar_empresa(db: Session, nome_empresa: str):
     empresas = db.query(Empresa).all()
 
     for empresa in empresas:
-        if normalizar_nome_empresa(empresa.razao_social) == nome_normalizado:
+        if (
+            normalizar_nome_empresa(empresa.razao_social)
+            == nome_normalizado
+        ):
             return empresa, False
 
     agora = datetime.now(timezone.utc)
-    setor = db.query(Setor).filter(Setor.nome == "Não informado").first()
+
+    setor = (
+        db.query(Setor)
+        .filter(Setor.nome == "Não informado")
+        .first()
+    )
 
     if setor is None:
         setor = Setor(
@@ -417,6 +547,7 @@ def buscar_ou_criar_empresa(db: Session, nome_empresa: str):
             data_criacao=agora,
             data_modificacao=agora,
         )
+
         db.add(setor)
         db.flush()
 
@@ -463,9 +594,7 @@ async def upload_relatorio(
             detail="Somente arquivos PDF são permitidos.",
         )
 
-    conteudo = await arquivo.read(
-        tamanho_maximo + 1
-    )
+    conteudo = await arquivo.read(tamanho_maximo + 1)
 
     if not conteudo:
         raise HTTPException(
@@ -519,9 +648,7 @@ async def upload_relatorio(
 
         duplicado = (
             db.query(Relatorio)
-            .filter(
-                Relatorio.hash_md5 == hash_md5
-            )
+            .filter(Relatorio.hash_md5 == hash_md5)
             .first()
         )
 
@@ -615,9 +742,7 @@ async def upload_relatorio(
 
         relatorio = (
             db.query(Relatorio)
-            .filter(
-                Relatorio.hash_md5 == hash_md5
-            )
+            .filter(Relatorio.hash_md5 == hash_md5)
             .first()
         )
 
@@ -706,32 +831,55 @@ def listar_emissoes(
         db.query(Emissao)
         .options(
             joinedload(Emissao.escopo),
-            joinedload(Emissao.relatorio).joinedload(Relatorio.empresa),
+            joinedload(Emissao.relatorio).joinedload(
+                Relatorio.empresa
+            ),
         )
-        .order_by(Emissao.ano_referencia.desc(), Emissao.id.desc())
+        .order_by(
+            Emissao.ano_referencia.desc(),
+            Emissao.id.desc(),
+        )
         .all()
     )
 
     resultado = []
 
     for emissao in emissoes:
-        empresa = emissao.relatorio.empresa if emissao.relatorio else None
+        empresa = (
+            emissao.relatorio.empresa
+            if emissao.relatorio
+            else None
+        )
 
         resultado.append(
             {
                 "id": emissao.id,
                 "id_relatorio": emissao.id_relatorio,
                 "id_empresa": (
-                    emissao.relatorio.id_empresa if emissao.relatorio else None
+                    emissao.relatorio.id_empresa
+                    if emissao.relatorio
+                    else None
                 ),
-                "empresa": empresa.razao_social if empresa else "Não informado",
+                "empresa": (
+                    empresa.razao_social
+                    if empresa
+                    else "Não informado"
+                ),
                 "id_escopo": emissao.id_escopo,
-                "escopo": emissao.escopo.nome if emissao.escopo else "Não informado",
+                "escopo": (
+                    emissao.escopo.nome
+                    if emissao.escopo
+                    else "Não informado"
+                ),
                 "ano_referencia": emissao.ano_referencia,
                 "categoria": emissao.categoria,
-                "valor_original": float(emissao.valor_original or 0),
+                "valor_original": float(
+                    emissao.valor_original or 0
+                ),
                 "unidade_original": emissao.unidade_original,
-                "valor_normalizado": float(emissao.valor_normalizado or 0),
+                "valor_normalizado": float(
+                    emissao.valor_normalizado or 0
+                ),
                 "unidade_normalizada": emissao.unidade_normalizada,
                 "status_validacao": emissao.status_validacao,
             }
@@ -753,7 +901,12 @@ def listar_anos(
         .all()
     )
 
-    return {"anos": [registro.ano_referencia for registro in dados]}
+    return {
+        "anos": [
+            registro.ano_referencia
+            for registro in dados
+        ]
+    }
 
 
 @router.get("/analytics/empresas")
@@ -765,12 +918,26 @@ def analytics_empresas(
         db.query(
             Empresa.id,
             Empresa.razao_social,
-            func.coalesce(func.sum(Emissao.valor_normalizado), 0).label("total"),
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            ).label("total"),
         )
-        .join(Relatorio, Relatorio.id_empresa == Empresa.id)
-        .join(Emissao, Emissao.id_relatorio == Relatorio.id)
-        .group_by(Empresa.id, Empresa.razao_social)
-        .order_by(func.sum(Emissao.valor_normalizado).desc())
+        .join(
+            Relatorio,
+            Relatorio.id_empresa == Empresa.id,
+        )
+        .join(
+            Emissao,
+            Emissao.id_relatorio == Relatorio.id,
+        )
+        .group_by(
+            Empresa.id,
+            Empresa.razao_social,
+        )
+        .order_by(
+            func.sum(Emissao.valor_normalizado).desc()
+        )
         .all()
     )
 
@@ -794,12 +961,28 @@ def analytics_evolucao_empresas(
             Empresa.id,
             Empresa.razao_social,
             Emissao.ano_referencia,
-            func.coalesce(func.sum(Emissao.valor_normalizado), 0).label("total"),
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            ).label("total"),
         )
-        .join(Relatorio, Relatorio.id_empresa == Empresa.id)
-        .join(Emissao, Emissao.id_relatorio == Relatorio.id)
-        .group_by(Empresa.id, Empresa.razao_social, Emissao.ano_referencia)
-        .order_by(Empresa.razao_social, Emissao.ano_referencia)
+        .join(
+            Relatorio,
+            Relatorio.id_empresa == Empresa.id,
+        )
+        .join(
+            Emissao,
+            Emissao.id_relatorio == Relatorio.id,
+        )
+        .group_by(
+            Empresa.id,
+            Empresa.razao_social,
+            Emissao.ano_referencia,
+        )
+        .order_by(
+            Empresa.razao_social,
+            Emissao.ano_referencia,
+        )
         .all()
     )
 
@@ -824,11 +1007,24 @@ def analytics_escopos(
             Escopo.id,
             Escopo.nome,
             Emissao.ano_referencia,
-            func.coalesce(func.sum(Emissao.valor_normalizado), 0).label("total"),
+            func.coalesce(
+                func.sum(Emissao.valor_normalizado),
+                0,
+            ).label("total"),
         )
-        .join(Emissao, Emissao.id_escopo == Escopo.id)
-        .group_by(Escopo.id, Escopo.nome, Emissao.ano_referencia)
-        .order_by(Emissao.ano_referencia, Escopo.nome)
+        .join(
+            Emissao,
+            Emissao.id_escopo == Escopo.id,
+        )
+        .group_by(
+            Escopo.id,
+            Escopo.nome,
+            Emissao.ano_referencia,
+        )
+        .order_by(
+            Emissao.ano_referencia,
+            Escopo.nome,
+        )
         .all()
     )
 

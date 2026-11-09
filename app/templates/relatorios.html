@@ -11,7 +11,7 @@ Gerencie os relatórios ESG processados pelo sistema.
 {% block head %}
 <link
     rel="stylesheet"
-    href="{{ url_for('static', path='css/relatorios.css') }}?v=5"
+    href="{{ url_for('static', path='css/relatorios.css') }}?v=6"
 >
 {% endblock %}
 
@@ -23,9 +23,7 @@ Gerencie os relatórios ESG processados pelo sistema.
         class="relatorios-toolbar"
         aria-label="Filtros dos relatórios"
     >
-
         <div class="relatorios-busca">
-
             <i
                 class="fa-solid fa-magnifying-glass"
                 aria-hidden="true"
@@ -38,11 +36,9 @@ Gerencie os relatórios ESG processados pelo sistema.
                 aria-label="Pesquisar empresa ou relatório"
                 autocomplete="off"
             >
-
         </div>
 
         <div class="relatorios-filtro">
-
             <i
                 class="fa-regular fa-calendar"
                 aria-hidden="true"
@@ -54,40 +50,15 @@ Gerencie os relatórios ESG processados pelo sistema.
             >
                 <option value="">Todos os anos</option>
             </select>
-
         </div>
-
-        <div class="relatorios-filtro">
-
-            <i
-                class="fa-solid fa-sliders"
-                aria-hidden="true"
-            ></i>
-
-            <select
-                id="filtroStatus"
-                aria-label="Filtrar por status"
-            >
-                <option value="">Todos os status</option>
-                <option value="processado">Processado</option>
-                <option value="processando">Processando</option>
-                <option value="pendente">Pendente</option>
-                <option value="erro">Erro</option>
-            </select>
-
-        </div>
-
     </section>
 
     <section
         class="relatorios-card"
         aria-labelledby="tituloRelatorios"
     >
-
         <header class="relatorios-cabecalho">
-
             <div class="relatorios-apresentacao">
-
                 <span class="relatorios-cabecalho-icone">
                     <i
                         class="fa-regular fa-folder-open"
@@ -104,7 +75,6 @@ Gerencie os relatórios ESG processados pelo sistema.
                         Documentos enviados para análise de emissões.
                     </p>
                 </div>
-
             </div>
 
             <button
@@ -121,7 +91,6 @@ Gerencie os relatórios ESG processados pelo sistema.
                     Novo relatório
                 </span>
             </button>
-
         </header>
 
         <input
@@ -139,7 +108,6 @@ Gerencie os relatórios ESG processados pelo sistema.
             aria-atomic="true"
             hidden
         >
-
             <span
                 class="relatorios-mensagem-icone"
                 aria-hidden="true"
@@ -163,18 +131,15 @@ Gerencie os relatórios ESG processados pelo sistema.
                     aria-hidden="true"
                 ></i>
             </button>
-
         </div>
 
         <div class="relatorios-tabela-container">
-
             <table
                 class="relatorios-tabela"
                 id="tabelaRelatorios"
                 aria-label="Relatórios ESG cadastrados"
                 aria-busy="true"
             >
-
                 <thead>
                     <tr>
                         <th scope="col">Empresa</th>
@@ -187,13 +152,10 @@ Gerencie os relatórios ESG processados pelo sistema.
                 </thead>
 
                 <tbody id="listaRelatorios"></tbody>
-
             </table>
-
         </div>
 
         <footer class="relatorios-rodape">
-
             <span
                 id="contadorRelatorios"
                 role="status"
@@ -210,9 +172,7 @@ Gerencie os relatórios ESG processados pelo sistema.
 
                 Arquivos PDF
             </span>
-
         </footer>
-
     </section>
 
 </div>
@@ -220,5 +180,5 @@ Gerencie os relatórios ESG processados pelo sistema.
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', path='js/relatorios.js') }}?v=5"></script>
+<script src="{{ url_for('static', path='js/relatorios.js') }}?v=6"></script>
 {% endblock %}
