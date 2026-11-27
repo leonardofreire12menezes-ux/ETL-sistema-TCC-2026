@@ -13,6 +13,7 @@
         const API = {
             relatorios: "/api/dashboard/relatorios",
             empresas: "/api/dashboard/empresas",
+            permissaoUpload: "/api/dashboard/relatorios/permissao-upload",
             upload: "/api/dashboard/relatorios/upload"
         };
 
@@ -20,6 +21,8 @@
 
         const pesquisa = $("pesquisaRelatorio");
         const filtroAno = $("filtroAno");
+        const filtroStatus = $("filtroStatus");
+        const controlesUpload = $("controlesUpload");
         const btnNovoRelatorio = $("btnNovoRelatorio");
         const arquivoRelatorio = $("arquivoRelatorio");
         const mensagemUpload = $("mensagemUpload");
@@ -65,6 +68,10 @@
                     .join("\n");
             }
 
+            if (detalhe && typeof detalhe.mensagem === "string") {
+                return detalhe.mensagem;
+            }
+
             return padrao;
         }
 
@@ -79,9 +86,7 @@
                 resposta.headers.get("content-type") || ""
             ).includes("application/json");
 
-            const resultado = json
-                ? await resposta.json()
-                : null;
+            const resultado = json ? await resposta.json() : null;
 
             if (!resposta.ok) {
                 throw new Error(
@@ -118,8 +123,7 @@
                 "Consultando os documentos cadastrados."
             );
 
-            $("contadorRelatorios").textContent =
-                "Carregando relatórios…";
+            $("contadorRelatorios").textContent = "Carregando relatórios…";
 
             try {
                 const resultados = await Promise.allSettled([
@@ -172,8 +176,7 @@
                     true
                 );
 
-                $("contadorRelatorios").textContent =
-                    "Consulta indisponível";
+                $("contadorRelatorios").textContent = "Consulta indisponível";
             } finally {
                 carregando = false;
                 tabela.setAttribute("aria-busy", "false");
@@ -198,12 +201,7 @@
 
             filtroAno.replaceChildren();
 
-            const todos = elemento(
-                "option",
-                "",
-                "Todos os anos"
-            );
-
+            const todos = elemento("option", "", "Todos os anos");
             todos.value = "";
             filtroAno.appendChild(todos);
 
@@ -227,43 +225,36 @@
         }
 
         function normalizarStatus(status) {
-            const valor = normalizarTexto(status)
-                .replace(/[\s-]+/g, "_");
+            const valor = normalizarTexto(status).replace(/[\s-]+/g, "_");
 
-            if (
-                [
-                    "processado",
-                    "transformado",
-                    "sucesso",
-                    "concluido",
-                    "completed",
-                    "done"
-                ].includes(valor)
-            ) {
+            if ([
+                "processado",
+                "transformado",
+                "sucesso",
+                "concluido",
+                "completed",
+                "done"
+            ].includes(valor)) {
                 return "concluido";
             }
 
-            if (
-                [
-                    "processando",
-                    "em_processamento",
-                    "iniciado",
-                    "processing",
-                    "running"
-                ].includes(valor)
-            ) {
+            if ([
+                "processando",
+                "em_processamento",
+                "iniciado",
+                "processing",
+                "running"
+            ].includes(valor)) {
                 return "processando";
             }
 
-            if (
-                [
-                    "erro",
-                    "falha",
-                    "falhou",
-                    "error",
-                    "failed"
-                ].includes(valor)
-            ) {
+            if ([
+                "erro",
+                "falha",
+                "falhou",
+                "error",
+                "failed"
+            ].includes(valor)) {
                 return "erro";
             }
 
@@ -287,9 +278,7 @@
             );
 
             if (empresa) {
-                return empresa.razao_social ||
-                    empresa.nome ||
-                    "Não informada";
+                return empresa.razao_social || empresa.nome || "Não informada";
             }
 
             return relatorio.id_empresa
@@ -304,25 +293,19 @@
 
             const texto = normalizarTexto(pesquisa.value);
             const ano = filtroAno.value;
+            const status = filtroStatus.value;
 
             const resultado = todosRelatorios.filter(relatorio => {
-                const empresa = normalizarTexto(
-                    encontrarEmpresa(relatorio)
-                );
-
-                const arquivo = normalizarTexto(
-                    relatorio.nome_arquivo
-                );
+                const empresa = normalizarTexto(encontrarEmpresa(relatorio));
+                const arquivo = normalizarTexto(relatorio.nome_arquivo);
 
                 return (
+                    (!texto || empresa.includes(texto) || arquivo.includes(texto)) &&
+                    (!ano || String(relatorio.ano_referencia) === ano) &&
                     (
-                        !texto ||
-                        empresa.includes(texto) ||
-                        arquivo.includes(texto)
-                    ) &&
-                    (
-                        !ano ||
-                        String(relatorio.ano_referencia) === ano
+                        !status ||
+                        normalizarStatus(relatorio.status_processamento) ===
+                        normalizarStatus(status)
                     )
                 );
             });
@@ -342,31 +325,17 @@
             const valor = normalizarStatus(status);
 
             const opcoes = {
-                pendente: [
-                    "Pendente",
-                    "fa-regular fa-clock"
-                ],
+                pendente: ["Pendente", "fa-regular fa-clock"],
                 processando: [
                     "Processando",
                     "fa-solid fa-spinner relatorios-girando"
                 ],
-                concluido: [
-                    "Processado",
-                    "fa-solid fa-check"
-                ],
-                erro: [
-                    "Erro",
-                    "fa-solid fa-exclamation"
-                ]
+                concluido: ["Processado", "fa-solid fa-check"],
+                erro: ["Erro", "fa-solid fa-exclamation"]
             };
 
-            const badge = elemento(
-                "span",
-                "relatorio-status"
-            );
-
+            const badge = elemento("span", "relatorio-status");
             badge.dataset.status = valor;
-
             badge.append(
                 icone(opcoes[valor][1]),
                 elemento("span", "", opcoes[valor][0])
@@ -376,23 +345,11 @@
         }
 
         function criarAcao(relatorio, baixar) {
-            const link = elemento(
-                "a",
-                "relatorio-botao-acao"
-            );
+            const link = elemento("a", "relatorio-botao-acao");
+            const id = encodeURIComponent(String(relatorio.id));
+            const descricao = baixar ? "Baixar PDF" : "Visualizar PDF";
 
-            const id = encodeURIComponent(
-                String(relatorio.id)
-            );
-
-            const descricao = baixar
-                ? "Baixar PDF"
-                : "Visualizar PDF";
-
-            link.href = `${API.relatorios}/${id}/${
-                baixar ? "download" : "pdf"
-            }`;
-
+            link.href = `${API.relatorios}/${id}/${baixar ? "download" : "pdf"}`;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.title = descricao;
@@ -410,11 +367,7 @@
             }
 
             link.appendChild(
-                icone(
-                    baixar
-                        ? "fa-solid fa-arrow-down"
-                        : "fa-regular fa-eye"
-                )
+                icone(baixar ? "fa-solid fa-arrow-down" : "fa-regular fa-eye")
             );
 
             return link;
@@ -440,7 +393,8 @@
             if (!relatorios.length) {
                 const filtrando = (
                     pesquisa.value.trim() ||
-                    filtroAno.value
+                    filtroAno.value ||
+                    filtroStatus.value
                 );
 
                 mostrarEstado(
@@ -449,7 +403,7 @@
                         ? "Nenhum resultado encontrado"
                         : "Nenhum relatório cadastrado",
                     filtrando
-                        ? "Tente outro nome ou ano."
+                        ? "Tente outro nome, ano ou status."
                         : "Os documentos enviados aparecerão nesta lista."
                 );
 
@@ -461,79 +415,36 @@
             relatorios.forEach(relatorio => {
                 const linha = elemento("tr");
                 const empresa = encontrarEmpresa(relatorio);
+
                 const empresaCell = elemento("td");
-
-                const empresaNome = elemento(
-                    "strong",
-                    "relatorio-empresa",
-                    empresa
-                );
-
+                const empresaNome = elemento("strong", "relatorio-empresa", empresa);
                 empresaNome.title = empresa;
                 empresaCell.appendChild(empresaNome);
 
-                const anoCell = elemento(
-                    "td",
-                    "",
-                    relatorio.ano_referencia ?? "—"
-                );
-
+                const anoCell = elemento("td", "", relatorio.ano_referencia ?? "—");
                 const arquivoCell = elemento("td");
+                const arquivoContainer = elemento("div", "relatorio-arquivo");
+                const arquivoIcone = elemento("span", "relatorio-arquivo-icone");
 
-                const arquivoContainer = elemento(
-                    "div",
-                    "relatorio-arquivo"
-                );
+                arquivoIcone.appendChild(icone("fa-regular fa-file-pdf"));
 
-                const arquivoIcone = elemento(
-                    "span",
-                    "relatorio-arquivo-icone"
-                );
+                const nomeArquivo = relatorio.nome_arquivo || "Arquivo não informado";
+                const arquivoNome = elemento("span", "relatorio-arquivo-nome", nomeArquivo);
+                arquivoNome.title = nomeArquivo;
 
-                arquivoIcone.appendChild(
-                    icone("fa-regular fa-file-pdf")
-                );
-
-                const arquivoNome = elemento(
-                    "span",
-                    "relatorio-arquivo-nome",
-                    relatorio.nome_arquivo || "Arquivo não informado"
-                );
-
-                arquivoNome.title =
-                    relatorio.nome_arquivo || "Arquivo não informado";
-
-                arquivoContainer.append(
-                    arquivoIcone,
-                    arquivoNome
-                );
-
+                arquivoContainer.append(arquivoIcone, arquivoNome);
                 arquivoCell.appendChild(arquivoContainer);
 
-                const dataCell = elemento(
-                    "td",
-                    "",
-                    formatarData(relatorio.data_upload)
-                );
-
+                const dataCell = elemento("td", "", formatarData(relatorio.data_upload));
                 const statusCell = elemento("td");
-
-                statusCell.appendChild(
-                    criarStatus(relatorio.status_processamento)
-                );
+                statusCell.appendChild(criarStatus(relatorio.status_processamento));
 
                 const acoesCell = elemento("td");
-
-                const acoes = elemento(
-                    "div",
-                    "relatorio-acoes"
-                );
-
+                const acoes = elemento("div", "relatorio-acoes");
                 acoes.append(
                     criarAcao(relatorio, false),
                     criarAcao(relatorio, true)
                 );
-
                 acoesCell.appendChild(acoes);
 
                 linha.append(
@@ -551,28 +462,14 @@
             tbody.appendChild(fragmento);
         }
 
-        function mostrarEstado(
-            tipo,
-            titulo,
-            descricao,
-            tentarNovamente = false
-        ) {
+        function mostrarEstado(tipo, titulo, descricao, tentarNovamente = false) {
             tbody.replaceChildren();
 
             const linha = elemento("tr");
-
-            const celula = elemento(
-                "td",
-                "relatorio-estado-cell"
-            );
-
+            const celula = elemento("td", "relatorio-estado-cell");
             celula.colSpan = 6;
 
-            const estado = elemento(
-                "div",
-                "relatorio-estado"
-            );
-
+            const estado = elemento("div", "relatorio-estado");
             estado.dataset.tipo = tipo;
             estado.setAttribute("role", "status");
 
@@ -582,14 +479,8 @@
                 vazio: "fa-regular fa-folder-open"
             };
 
-            const caixaIcone = elemento(
-                "span",
-                "relatorio-estado-icone"
-            );
-
-            caixaIcone.appendChild(
-                icone(icones[tipo])
-            );
+            const caixaIcone = elemento("span", "relatorio-estado-icone");
+            caixaIcone.appendChild(icone(icones[tipo]));
 
             estado.append(
                 caixaIcone,
@@ -603,14 +494,8 @@
                     "relatorios-tentar-novamente",
                     "Tentar novamente"
                 );
-
                 botao.type = "button";
-
-                botao.addEventListener(
-                    "click",
-                    carregarDados
-                );
-
+                botao.addEventListener("click", carregarDados);
                 estado.appendChild(botao);
             }
 
@@ -619,11 +504,7 @@
             tbody.appendChild(linha);
         }
 
-        function mostrarMensagem(
-            titulo,
-            texto,
-            tipo
-        ) {
+        function mostrarMensagem(titulo, texto, tipo) {
             const icones = {
                 info: "fa-solid fa-spinner relatorios-girando",
                 sucesso: "fa-solid fa-check",
@@ -633,14 +514,10 @@
             mensagemUpload.hidden = false;
             mensagemUpload.dataset.tipo = tipo;
 
-            $("iconeMensagemUpload").className =
-                icones[tipo];
-
+            $("iconeMensagemUpload").className = icones[tipo];
             $("tituloMensagemUpload").textContent = titulo;
             $("textoMensagemUpload").textContent = texto;
-
-            $("fecharMensagemUpload").hidden =
-                tipo === "info";
+            $("fecharMensagemUpload").hidden = tipo === "info";
         }
 
         async function enviarRelatorio() {
@@ -661,7 +538,6 @@
                     "Selecione um documento PDF.",
                     "erro"
                 );
-
                 arquivoRelatorio.value = "";
                 return;
             }
@@ -672,30 +548,40 @@
                     "O documento selecionado não possui conteúdo.",
                     "erro"
                 );
-
                 arquivoRelatorio.value = "";
                 return;
             }
 
-            if (arquivo.size > 25 * 1024 * 1024) {
+            if (arquivo.size > 100 * 1024 * 1024) {
                 mostrarMensagem(
                     "Arquivo acima do limite",
-                    "Selecione um PDF com até 25 MB.",
+                    "Selecione um PDF com até 100 MB.",
                     "erro"
                 );
-
                 arquivoRelatorio.value = "";
                 return;
             }
 
-            const dados = new FormData();
-            dados.append("arquivo", arquivo);
+            const montarDados = nomeEmpresa => {
+                const dados = new FormData();
+                dados.append("arquivo", arquivo);
+
+                if (nomeEmpresa) {
+                    dados.append("nome_empresa", nomeEmpresa);
+                }
+
+                return dados;
+            };
+
+            const enviar = nomeEmpresa => fetch(API.upload, {
+                method: "POST",
+                body: montarDados(nomeEmpresa),
+                credentials: "same-origin"
+            });
 
             enviando = true;
             btnNovoRelatorio.disabled = true;
-
-            $("textoBotaoUpload").textContent =
-                "Processando…";
+            $("textoBotaoUpload").textContent = "Processando…";
 
             mostrarMensagem(
                 "Processando relatório",
@@ -704,11 +590,19 @@
             );
 
             try {
-                const resposta = await fetch(API.upload, {
-                    method: "POST",
-                    body: dados,
-                    credentials: "same-origin"
-                });
+                let resposta = await enviar();
+
+                if (resposta.status === 422) {
+                    const corpo = await resposta.clone().json().catch(() => null);
+
+                    if (corpo?.detail?.codigo === "empresa_nao_identificada") {
+                        const informada = window.prompt(corpo.detail.mensagem, "");
+
+                        if (informada && informada.trim()) {
+                            resposta = await enviar(informada.trim());
+                        }
+                    }
+                }
 
                 const resultado = await lerResposta(
                     resposta,
@@ -721,9 +615,24 @@
                       resultado.empresa?.nome ||
                       "Não informada";
 
+                const mensagem = [
+                    `Empresa: ${empresa}.`,
+                    `Emissões registradas: ${resultado.emissoes ?? 0}.`
+                ];
+
+                if (resultado.pendentes_revisao) {
+                    mensagem.push(
+                        `Indicadores para revisão: ${resultado.pendentes_revisao}.`
+                    );
+                }
+
+                if (resultado.alertas?.length) {
+                    mensagem.push(`Alertas de aumento: ${resultado.alertas.length}.`);
+                }
+
                 mostrarMensagem(
                     "Relatório processado com sucesso",
-                    `Empresa: ${empresa}.\nEmissões registradas: ${resultado.emissoes ?? 0}.`,
+                    mensagem.join("\n"),
                     "sucesso"
                 );
 
@@ -740,47 +649,62 @@
                 enviando = false;
                 btnNovoRelatorio.disabled = false;
                 arquivoRelatorio.value = "";
-
-                $("textoBotaoUpload").textContent =
-                    "Novo relatório";
+                $("textoBotaoUpload").textContent = "Novo relatório";
             }
         }
 
         pesquisa.addEventListener("input", aplicarFiltros);
         filtroAno.addEventListener("change", aplicarFiltros);
+        filtroStatus.addEventListener("change", aplicarFiltros);
 
-        btnNovoRelatorio.addEventListener("click", () => {
-            if (!enviando) {
-                arquivoRelatorio.click();
+        async function configurarUpload() {
+            if (!controlesUpload || !btnNovoRelatorio || !arquivoRelatorio || !mensagemUpload) {
+                return;
             }
-        });
 
-        arquivoRelatorio.addEventListener(
-            "change",
-            enviarRelatorio
-        );
+            try {
+                const resposta = await fetch(API.permissaoUpload, {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
 
-        $("fecharMensagemUpload").addEventListener(
-            "click",
-            () => {
+                if (!resposta.ok) {
+                    return;
+                }
+
+                const permissao = await resposta.json();
+
+                if (permissao?.pode_enviar_relatorio !== true) {
+                    return;
+                }
+            } catch {
+                return;
+            }
+
+            btnNovoRelatorio.addEventListener("click", () => {
+                if (!enviando) {
+                    arquivoRelatorio.click();
+                }
+            });
+
+            arquivoRelatorio.addEventListener("change", enviarRelatorio);
+
+            $("fecharMensagemUpload").addEventListener("click", () => {
                 mensagemUpload.hidden = true;
-            }
-        );
+            });
 
+            controlesUpload.hidden = false;
+        }
+
+        configurarUpload();
         carregarDados();
     }
 
     if (document.readyState === "loading") {
-        document.addEventListener(
-            "DOMContentLoaded",
-            inicializarRelatorios
-        );
+        document.addEventListener("DOMContentLoaded", inicializarRelatorios);
     } else {
         inicializarRelatorios();
     }
 
-    window.addEventListener(
-        "pageshow",
-        inicializarRelatorios
-    );
+    window.addEventListener("pageshow", inicializarRelatorios);
 })();

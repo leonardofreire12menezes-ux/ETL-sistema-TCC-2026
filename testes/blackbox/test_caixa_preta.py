@@ -34,7 +34,9 @@ def test_caixa_preta_sucesso(db):
     print("-" * 80)
 
     pdf = Path("testes/unit/pdf_teste.pdf")
-    id_empresa = "1"
+    from testes.apoio import id_empresa_teste
+
+    id_empresa = str(id_empresa_teste())
 
     assert pdf.exists()
 
@@ -157,7 +159,9 @@ def test_caixa_preta_arquivo_inexistente():
         "testes/unit/pdf_que_nao_existe.pdf"
     )
 
-    id_empresa = "1"
+    from testes.apoio import id_empresa_teste
+
+    id_empresa = str(id_empresa_teste())
 
     print(f"Arquivo informado: {arquivo_inexistente}")
     print(f"ID da empresa: {id_empresa}")

@@ -2,7 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from app.etl.extract import extrair_pdf
+from app.db.database import SessionLocal
+from app.db.models import Relatorio
+from app.etl.extract import calcular_md5, extrair_pdf
+from app.etl.pipeline import rodar_pipeline_esg
+from testes.apoio import id_empresa_teste
 
 
 PDF_CORROMPIDO = Path("testes/unit/pdf_corrompido.pdf")
@@ -21,38 +25,35 @@ def test_integracao_pdf_corrompido():
     )
 
     print(f"Arquivo encontrado: {PDF_CORROMPIDO}")
-    print("Arquivo de teste: OK")
 
     print("\n[2] EXTRAÇÃO")
     print("-" * 80)
 
-    try:
-        documento = extrair_pdf(PDF_CORROMPIDO)
+    # A extração precisa falhar de forma controlada (exceção), e não devolver
+    # um documento vazio que siga adiante no fluxo.
+    with pytest.raises(Exception) as erro:
+        extrair_pdf(PDF_CORROMPIDO)
 
-        print("Resultado da extração recebido.")
+    print(f"Erro controlado: {type(erro.value).__name__}: {erro.value}")
 
-        # Um PDF corrompido não deve gerar um documento válido
-        assert documento is None or len(documento.get("paginas", [])) == 0
-
-        print("Documento inválido rejeitado: OK")
-
-    except Exception as erro:
-        print("Erro durante a extração detectado: OK")
-        print(f"Tipo do erro: {type(erro).__name__}")
-        print(f"Mensagem: {erro}")
-
-    print("\n[3] VALIDAÇÃO DO FLUXO")
+    print("\n[3] PIPELINE COMPLETO")
     print("-" * 80)
 
-    print("A transformação e a carga não foram executadas.")
-    print("Fluxo interrompido corretamente: OK")
+    with pytest.raises(Exception):
+        rodar_pipeline_esg(id_empresa=id_empresa_teste(), caminho_pdf=str(PDF_CORROMPIDO))
 
-    print("\n" + "=" * 80)
-    print("RESULTADO FINAL")
-    print("=" * 80)
-    print("ARQUIVO CORROMPIDO → DETECÇÃO: OK")
-    print("EXTRAÇÃO → FALHA CONTROLADA: OK")
-    print("TRANSFORMAÇÃO → NÃO EXECUTADA: OK")
-    print("LOAD → NÃO EXECUTADO: OK")
-    print("CENÁRIO NEGATIVO DE INTEGRAÇÃO APROVADO")
-    print("=" * 80)
+    print("\n[4] BANCO DE DADOS")
+    print("-" * 80)
+
+    # Nenhum relatório pode ter sido gravado para o arquivo corrompido.
+    with SessionLocal() as session:
+        gravado = (
+            session.query(Relatorio)
+            .filter(Relatorio.hash_md5 == calcular_md5(PDF_CORROMPIDO))
+            .first()
+        )
+
+    assert gravado is None
+
+    print("Nenhum relatório gravado: OK")
+    print("\nCENÁRIO NEGATIVO DE INTEGRAÇÃO APROVADO")

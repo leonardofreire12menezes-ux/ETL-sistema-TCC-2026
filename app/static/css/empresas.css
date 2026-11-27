@@ -560,3 +560,4 @@
         animation: none;
     }
 }
+.empresa-setor-select { font: inherit; font-size: 12px; padding: 5px 6px; border: 1px solid #dfe7e4; border-radius: 8px; background: #fff; width: 100%; max-width: 150px; }

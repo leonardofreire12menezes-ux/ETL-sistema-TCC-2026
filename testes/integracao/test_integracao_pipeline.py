@@ -7,7 +7,7 @@ from app.db.database import SessionLocal
 from app.db.models import Relatorio, Escopo, Emissao, Linhagem
 
 PDF_TESTE = Path("testes/unit/pdf_teste.pdf")
-ID_EMPRESA = 1
+from testes.apoio import id_empresa_teste
 
 def test_integracao_pipeline_etl():
 
@@ -76,17 +76,17 @@ def test_integracao_pipeline_etl():
 
     resultado = executar_carga(
         emissoes,
-        id_empresa=ID_EMPRESA
+        id_empresa=id_empresa_teste()
     )
 
     assert resultado is not None
     assert resultado["status"] == "sucesso"
     assert resultado["relatorios"] >= 1
-    assert resultado["emissoes"] >= 3
+    assert resultado["emissoes_inseridas"] + resultado["emissoes_existentes"] >= 3
 
     print("Executar carga: OK")
     print(f"Relatórios processados: {resultado['relatorios']}")
-    print(f"Emissões processadas: {resultado['emissoes']}")
+    print(f"Emissões processadas: {resultado['emissoes_inseridas'] + resultado['emissoes_existentes']}")
 
     # 4. VALIDAÇÃO DA INTEGRAÇÃO COM O BANCO
     print("\n[4] VALIDAÇÃO DO POSTGRESQL")

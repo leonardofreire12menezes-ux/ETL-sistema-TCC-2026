@@ -11,24 +11,15 @@ Gerencie os relatórios ESG processados pelo sistema.
 {% block head %}
 <link
     rel="stylesheet"
-    href="{{ url_for('static', path='css/relatorios.css') }}?v=6"
+    href="{{ url_for('static', path='css/relatorios.css') }}?v=5"
 >
 {% endblock %}
 
 {% block content %}
-
 <div class="relatorios" id="paginaRelatorios">
-
-    <section
-        class="relatorios-toolbar"
-        aria-label="Filtros dos relatórios"
-    >
+    <section class="relatorios-toolbar" aria-label="Filtros dos relatórios">
         <div class="relatorios-busca">
-            <i
-                class="fa-solid fa-magnifying-glass"
-                aria-hidden="true"
-            ></i>
-
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input
                 type="search"
                 id="pesquisaRelatorio"
@@ -39,66 +30,50 @@ Gerencie os relatórios ESG processados pelo sistema.
         </div>
 
         <div class="relatorios-filtro">
-            <i
-                class="fa-regular fa-calendar"
-                aria-hidden="true"
-            ></i>
-
-            <select
-                id="filtroAno"
-                aria-label="Filtrar por ano"
-            >
+            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+            <select id="filtroAno" aria-label="Filtrar por ano">
                 <option value="">Todos os anos</option>
+            </select>
+        </div>
+
+        <div class="relatorios-filtro">
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <select id="filtroStatus" aria-label="Filtrar por status">
+                <option value="">Todos os status</option>
+                <option value="processado">Processado</option>
+                <option value="processando">Processando</option>
+                <option value="pendente">Pendente</option>
+                <option value="erro">Erro</option>
             </select>
         </div>
     </section>
 
-    <section
-        class="relatorios-card"
-        aria-labelledby="tituloRelatorios"
-    >
+    <section class="relatorios-card" aria-labelledby="tituloRelatorios">
         <header class="relatorios-cabecalho">
             <div class="relatorios-apresentacao">
                 <span class="relatorios-cabecalho-icone">
-                    <i
-                        class="fa-regular fa-folder-open"
-                        aria-hidden="true"
-                    ></i>
+                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                 </span>
-
                 <div>
-                    <h3 id="tituloRelatorios">
-                        Relatórios processados
-                    </h3>
-
-                    <p>
-                        Documentos enviados para análise de emissões.
-                    </p>
+                    <h3 id="tituloRelatorios">Relatórios processados</h3>
+                    <p>Documentos enviados para análise de emissões.</p>
                 </div>
             </div>
 
-            <button
-                type="button"
-                class="relatorios-upload"
-                id="btnNovoRelatorio"
-            >
-                <i
-                    class="fa-solid fa-arrow-up-from-bracket"
-                    aria-hidden="true"
-                ></i>
+            <div id="controlesUpload" hidden>
+                <button type="button" class="relatorios-upload" id="btnNovoRelatorio">
+                    <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i>
+                    <span id="textoBotaoUpload">Novo relatório</span>
+                </button>
 
-                <span id="textoBotaoUpload">
-                    Novo relatório
-                </span>
-            </button>
+                <input
+                    type="file"
+                    id="arquivoRelatorio"
+                    accept=".pdf,application/pdf"
+                    hidden
+                >
+            </div>
         </header>
-
-        <input
-            type="file"
-            id="arquivoRelatorio"
-            accept=".pdf,application/pdf"
-            hidden
-        >
 
         <div
             id="mensagemUpload"
@@ -108,10 +83,7 @@ Gerencie os relatórios ESG processados pelo sistema.
             aria-atomic="true"
             hidden
         >
-            <span
-                class="relatorios-mensagem-icone"
-                aria-hidden="true"
-            >
+            <span class="relatorios-mensagem-icone" aria-hidden="true">
                 <i id="iconeMensagemUpload"></i>
             </span>
 
@@ -126,10 +98,7 @@ Gerencie os relatórios ESG processados pelo sistema.
                 id="fecharMensagemUpload"
                 aria-label="Fechar mensagem"
             >
-                <i
-                    class="fa-solid fa-xmark"
-                    aria-hidden="true"
-                ></i>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
 
@@ -150,35 +119,24 @@ Gerencie os relatórios ESG processados pelo sistema.
                         <th scope="col">Ações</th>
                     </tr>
                 </thead>
-
                 <tbody id="listaRelatorios"></tbody>
             </table>
         </div>
 
         <footer class="relatorios-rodape">
-            <span
-                id="contadorRelatorios"
-                role="status"
-                aria-live="polite"
-            >
+            <span id="contadorRelatorios" role="status" aria-live="polite">
                 Carregando relatórios…
             </span>
 
             <span class="relatorios-formatos">
-                <i
-                    class="fa-regular fa-file-pdf"
-                    aria-hidden="true"
-                ></i>
-
+                <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
                 Arquivos PDF
             </span>
         </footer>
     </section>
-
 </div>
-
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', path='js/relatorios.js') }}?v=6"></script>
+<script src="{{ url_for('static', path='js/relatorios.js') }}?v=8"></script>
 {% endblock %}

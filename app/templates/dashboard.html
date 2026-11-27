@@ -452,6 +452,62 @@ Visão geral das emissões de carbono.
 
     </section>
 
+    <section class="alertas-grid">
+
+        <article
+            class="ultimos"
+            id="blocoAlertas"
+            aria-busy="true"
+        >
+
+            <header class="dashboard-bloco-cabecalho">
+
+                <div>
+
+                    <h3>
+                        Alertas de aumento
+                    </h3>
+
+                    <p>
+                        Escopos cujas emissões subiram acima do limiar em relação ao ano anterior.
+                    </p>
+
+                </div>
+
+            </header>
+
+            <p
+                id="alertasMensagem"
+                class="estado-bloco"
+                role="status"
+            >
+                Carregando alertas…
+            </p>
+
+            <div class="tabela-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Empresa</th>
+                            <th scope="col">Escopo</th>
+                            <th scope="col">Ano</th>
+                            <th scope="col">Variação</th>
+                            <th scope="col">Severidade</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaAlertas"></tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+    </section>
+
 </div>
 
 {% endblock %}
@@ -464,7 +520,7 @@ Visão geral das emissões de carbono.
 ></script>
 
 <script
-    src="{{ url_for('static', path='js/dashboard.js') }}?v=5"
+    src="{{ url_for('static', path='js/dashboard.js') }}?v=6"
     defer
 ></script>
 

@@ -126,7 +126,9 @@ def test_etl_completo():
 
         print("\n[5] Procurando uma empresa existente no banco...")
 
-        empresa = db.query(Empresa).first()
+        from testes.apoio import id_empresa_teste
+
+        empresa = db.get(Empresa, id_empresa_teste())
 
         assert empresa is not None
 
@@ -156,12 +158,14 @@ def test_etl_completo():
 
         print("\nResultado do LOAD:")
         print(f"Relatórios: {resultado_load['relatorios']}")
-        print(f"Emissões: {resultado_load['emissoes']}")
+        print(f"Emissões inseridas: {resultado_load['emissoes_inseridas']}")
+        print(f"Emissões já existentes: {resultado_load['emissoes_existentes']}")
         print(f"Status: {resultado_load['status']}")
 
         assert resultado_load["status"] == "sucesso"
         assert resultado_load["relatorios"] == 1
-        assert resultado_load["emissoes"] == 3
+        # O load é idempotente: na 1ª execução insere 3; nas seguintes reconhece as 3.
+        assert resultado_load["emissoes_inseridas"] + resultado_load["emissoes_existentes"] == 3
 
         print("\nVerificações do LOAD:")
         print("Status de sucesso: OK")
@@ -272,8 +276,8 @@ def test_etl_completo_arquivo_inexistente():
             "para um arquivo inexistente."
         )
 
-    except pymupdf.FileNotFoundError:
-        print("pymupdf.FileNotFoundError capturado corretamente: OK")
+    except FileNotFoundError:
+        print("FileNotFoundError capturado corretamente: OK")
 
     # 3. TRANSFORM E LOAD NÃO DEVEM SER EXECUTADOS
     print("\n" + "-" * 80)

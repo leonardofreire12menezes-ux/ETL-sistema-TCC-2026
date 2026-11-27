@@ -1,3 +1,5 @@
+import os
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
@@ -12,7 +14,8 @@ DATABASE_URL = (
     f"{DB_CONFIG['dbname']}"
 )
 
-engine = create_engine(DATABASE_URL, echo=True)
+# SQL_ECHO=true imprime todo o SQL (útil só para depuração; expõe e-mails e hashes no terminal).
+engine = create_engine(DATABASE_URL, echo=os.getenv("SQL_ECHO", "false").lower() == "true")
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

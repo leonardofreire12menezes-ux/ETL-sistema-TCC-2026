@@ -634,6 +634,47 @@
         );
     }
 
+    // Alertas de aumento (RF08 / UC06)
+
+    async function carregarAlertas() {
+        const alertas = lista(
+            await consultar("/alertas")
+        );
+
+        const corpo = el("listaAlertas");
+        const fragmento = document.createDocumentFragment();
+
+        for (const alerta of alertas.slice(0, 10)) {
+            const linha = document.createElement("tr");
+            linha.title = alerta.descricao || "";
+
+            const variacao = numero(alerta.percentual_variacao);
+
+            for (const texto of [
+                alerta.empresa || "Não informada",
+                alerta.escopo || "—",
+                alerta.ano ?? "—",
+                variacao === null ? "—" : `+${variacao.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`,
+                alerta.severidade === "alta" ? "Alta" : "Média"
+            ]) {
+                const celula = document.createElement("td");
+                celula.textContent = String(texto);
+                linha.append(celula);
+            }
+
+            fragmento.append(linha);
+        }
+
+        corpo.replaceChildren(fragmento);
+
+        mensagem(
+            "alertasMensagem",
+            alertas.length
+                ? ""
+                : "Nenhum aumento acima do limiar foi detectado."
+        );
+    }
+
     // Carregamento independente dos blocos
 
     async function carregarDashboard() {
@@ -683,6 +724,7 @@
 
         el("listaEmpresas").replaceChildren();
         el("ultimosRelatorios").replaceChildren();
+        el("listaAlertas").replaceChildren();
 
         const tarefas = [
             [
@@ -714,6 +756,12 @@
                 "blocoRelatorios",
                 "relatoriosMensagem",
                 carregarRelatorios
+            ],
+            [
+                "Alertas",
+                "blocoAlertas",
+                "alertasMensagem",
+                carregarAlertas
             ]
         ];
 

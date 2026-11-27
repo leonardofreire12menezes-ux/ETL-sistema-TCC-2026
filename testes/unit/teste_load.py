@@ -21,7 +21,9 @@ from app.etl.load import (
 # ---------------------------------------------------------------------
 
 def empresa_teste(session):
-    empresa = session.query(Empresa).first()
+    from testes.apoio import id_empresa_teste
+
+    empresa = session.get(Empresa, id_empresa_teste())
 
     assert empresa is not None, (
         "É necessário existir ao menos uma empresa no banco."
@@ -250,7 +252,8 @@ def test_executar_carga():
 
     assert resultado["status"] == "sucesso"
     assert resultado["relatorios"] == 1
-    assert resultado["emissoes_inseridas"] == 1
+    # Idempotente: insere na 1ª execução e reconhece o registro nas seguintes.
+    assert resultado["emissoes_inseridas"] + resultado["emissoes_existentes"] == 1
 
     print("OK: carga executada com sucesso.")
 

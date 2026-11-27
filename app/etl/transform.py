@@ -29,19 +29,29 @@ PADRAO_NUMERO = re.compile(r"(?<![\w.,+\-−])(?P<numero>" + NUMERO + r")(?![\w.
 PADRAO_ESCOPO = re.compile(r"\b(?:escopos?|scopes?)\s*0?([123])(?!\d)", re.I)
 PADRAO_MENCAO_ESCOPO = re.compile(r"\b(?:escopos?|scopes?)\s*0?([123])(?!\d)((?:\s*(?:,|e|and|&|/|\+)\s*(?:(?:escopos?|scopes?)\s*)?0?[123](?!\d))*)", re.I)
 PADRAO_ANO = re.compile(r"(?<![\d.,])(?:19|20)\d{2}(?!\d|[.,]\d)")
-EXCLUIDO = re.compile(r"\b(?:evitad\w*|avoided|compens\w*|neutraliz\w*|offsets?|removidas?|remocoes|sequestro|carbon removal|retirements)\b")
-META = re.compile(r"\b(?:metas?|targets?|goals?|objetivos?|compromisso|reduzir|reduzir[áa]|ate 20\d\d)\b")
+# Compensações, remoções, créditos e CO2 biogênico não são emissões dos Escopos 1-3
+# (o GHG Protocol reporta o CO2 biogênico separadamente).
+EXCLUIDO = re.compile(r"\b(?:evitad\w*|avoided|compens\w*|neutraliz\w*|offsets?|removidas?|remocoes|sequestro|carbon removal|retirements|creditos? de carbono|carbon credits?|biogen\w*)\b")
+META = re.compile(r"\b(?:metas?|targets?|goals?|objetivos?|compromisso|reduzir|reduzir[áa]|ate 20\d\d|emitir ate|emitir no maximo|limite de emissoes)\b")
 BASELINE = re.compile(r"\bbaseline\b|\blinha de base\b|\bano[ -]base\b")
-INTENSIDADE = re.compile(r"^\s*(?:/|por\s+(?:mwh|kwh|tonelada|unidade|receita|hectare))", re.I)
+# Qualquer "tCO2e/..." ou "tCO2e por <grandeza>" é intensidade (por MWh, por dólar faturado,
+# por colaborador...). "por controle operacional/participação" descreve abordagem, não divisor.
+INTENSIDADE = re.compile(r"^\s*(?:/|por\s+(?!controle|participa)\w)", re.I)
 
 
 def normalizar_texto(texto: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", texto or "") if not unicodedata.combining(c)).lower()
 
 
+_SOBRESCRITOS=str.maketrans("", "", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
 def limpar_texto(texto: str) -> str:
-    # NFKC preserva os números, inclusive subscritos CO₂ -> CO2.
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", texto or "").replace("\u00ad", "")).strip()
+    # Sobrescritos (⁴) são chamadas de nota de rodapé: removidos antes do NFKC, que os
+    # transformaria em dígitos colados ao valor ou à unidade ("tCO2e⁴" -> "tCO2e4").
+    # Subscritos são preservados pelo NFKC: CO₂ -> CO2.
+    texto=(texto or "").translate(_SOBRESCRITOS)
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", texto).replace("\u00ad", "")).strip()
 
 
 def normalizar_numero(numero: str, formato: str | None = None):
@@ -157,7 +167,8 @@ def encontrar_empresa(texto: str, nome_arquivo=""):
     if m and normalizar_texto(m.group(1)) in normalizar_texto(texto):
         return m.group(1)
     # Nome em uma apresentação explícita: 'A Braskem está ...'.
-    candidatos = re.findall(r"\b[Aa]\s+([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ&-]+(?:\s+[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ&-]+){0,3})\s+(?:j[aá]\s+)?(?:est[aá]|busca|apresenta|atua|possui|possua|apoia|[ée])\b", texto[:60000])
+    candidatos = re.findall(r"\b[Aa]\s+([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ&-]+(?:\s+[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ&-]+){0,3})\s+(?:j[aá]\s+)?(?:est[aá]|busca|apresenta|atua|possui|possua|apoia|é)(?!\w)", texto[:60000])
+    # "e" (conjunção) não é verbo: "Soluções para a Vida e referência" não apresenta a empresa "Vida".
     invalidos = {"companhia", "empresa", "organizacao", "administracao", "tabela", "figura", "sgs"}
     candidatos = [c for c in candidatos if normalizar_texto(c) not in invalidos]
     return Counter(candidatos).most_common(1)[0][0] if candidatos else "Não identificada"
@@ -229,6 +240,15 @@ def _dominio_institucional(uri):
     return host,marca,caminho
 
 
+_ACENTOS={"a":"aáàâãä","e":"eéèêë","i":"iíìîï","o":"oóòôõö","u":"uúùûü","c":"cç","n":"nñ"}
+
+
+def _padrao_sem_acento(palavra):
+    """Regex que casa a palavra com ou sem acentos: 'solvi' casa 'Solví'."""
+    return "".join(f"[{_ACENTOS[c]}{_ACENTOS[c].upper()}]" if c in _ACENTOS else re.escape(c)
+                   for c in palavra.lower())
+
+
 def identificar_empresa(documento):
     """Cruza ficha institucional, marca editorial, margens, OCR, links e metadados.
 
@@ -241,7 +261,10 @@ def identificar_empresa(documento):
     ficha=_empresa_identificada(texto)
     candidatos={}
     def adicionar(nome,tipo,pagina=None,origem="nativo",confianca=None,**extra):
-        nome=limpar_texto(nome).strip(" ,.;")
+        nome=limpar_texto(nome).strip(" ,;")
+        # Ponto final só sai quando não faz parte da sigla societária (S.A., Ltda., Inc.).
+        if nome.endswith(".") and not re.search(r"\b(?:S\.\s*A|Ltda|Inc|Corp|Co|Cia)\.$",nome,re.I):
+            nome=nome.rstrip(".")
         key=_chave_empresa(nome)
         if not key or key in {"nao identificada","nao identificado"}:return
         item=candidatos.setdefault(key,{"nome":nome,"tipos":set(),"paginas":set(),"evidencias":[]})
@@ -281,7 +304,7 @@ def identificar_empresa(documento):
             host,marca,caminho=d
             achados=list(re.finditer(r"(?<!\w)"+re.escape(marca)+r"(?!\w)",normalizar_texto(texto),re.I))
             if not achados:continue
-            grafias=re.findall(r"(?<!\w)"+re.escape(marca)+r"(?!\w)",texto,re.I)
+            grafias=re.findall(r"(?<!\w)"+_padrao_sem_acento(marca)+r"(?!\w)",texto,re.I)
             nome=Counter(grafias).most_common(1)[0][0] if grafias else marca
             adicionar(nome,"dominio",p.get("pagina"),"link",dominio=host)
             if re.search(r"relator|sustent|annual|report|(?:^|/)esg(?:/|$)",caminho):
@@ -299,6 +322,10 @@ def identificar_empresa(documento):
         score=sum(pesos.get(t,0) for t in tipos)+min(20,max(0,len(item["paginas"])-1)*5)
         if repeticoes:
             score+=14;tipos.add("corpo")
+        # Marca confirmada pelo domínio do próprio relatório e repetida ao longo do texto
+        # (ex.: "Solví" 32 vezes + solvi.com): evidência forte de identidade.
+        if "dominio" in tipos and repeticoes>=8:
+            score+=min(30,repeticoes)
             item["evidencias"].append({"origem":"corpo","ocorrencias":repeticoes,"texto":item["nome"]})
         if any(e.get("metodo")=="nativo" and e["origem"] not in {"legado","corpo"} for e in item["evidencias"]):score+=4
         if any((e.get("confianca_ocr") or 0)>=85 for e in item["evidencias"]):score+=8
@@ -406,10 +433,46 @@ def _metodo(texto):
     return None
 
 
+# Palavras que, sozinhas após "Escopo N", descrevem abordagem/unidade, não uma categoria.
+_SO_METODO=set("abordagem abordagens baseada baseadas baseado base na no em pela pelo de da do metodo metodologia "
+               "localizacao mercado location market based controle operacional participacao societaria escolha compra "
+               "tco2e tco2 co2e t e total lb mb lb1 mb1 em toneladas toneladas".split())
+
+
+def _resto_escopo(rotulo):
+    """Texto que segue o 'Escopo N' no rótulo: 'Escopo 3 – Emissões financiadas', 'Escopo 3: (01) Compra…'."""
+    # Só há categoria com separador explícito logo após o escopo (":", "-", "–", "—" ou "(").
+    # "Escopo 3 no Brasil", "(Escopo 2) com base na…" e "Escopo 2 totalizaram" são total.
+    m=re.search(r"(?:escopos?|scopes?)\s*0?[123](?!\d)\s*(?:[:\-–—]\s*|(?=\())(.*)$",rotulo,re.I)
+    if not m:return ""
+    resto=limpar_texto(m.group(1)).strip(" |:;,.-–—")
+    p=re.match(r"\(([^)]*)\)?\s*(.*)$",resto)
+    if p:
+        dentro,fora=limpar_texto(p.group(1)),limpar_texto(p.group(2))
+        if re.fullmatch(r"0?\d{1,2}",dentro):
+            return f"categoria {int(dentro)}"+(f" – {fora}" if fora else "")
+        return dentro
+    return resto
+
+
+# Recorte geográfico de um total: "…Escopo 1 no Brasil", "…Escopo 3 na América Latina".
+_RECORTE=re.compile(r"\b(?:no|na|nos|nas)\s+(?!(?:Escopo|Scope|GHG|GEE)\b)((?:[A-ZÁ-Ú][A-Za-zÀ-ÿ]+)(?:\s+(?:[A-ZÁ-Ú][A-Za-zÀ-ÿ]+|do|da|de))*)")
+
+
 def _categoria(rotulo, metodo):
-    m=re.search(r"(?:escopos?|scopes?)\s*0?[123]\s*\(([^)]+)\)",rotulo,re.I)
-    categoria=limpar_texto(m.group(1)) if m else "total"
-    if not m:
+    resto=_resto_escopo(rotulo)
+    palavras=re.findall(r"[a-z0-9]+",normalizar_texto(resto))
+    recorte=_RECORTE.search(rotulo or "")
+    # Rótulos longos são prosa (narrativas), não nome de categoria.
+    if resto and len(resto)<=90 and len(palavras)<=12 and not all(p in _SO_METODO for p in palavras):
+        categoria=resto
+    elif recorte and len(rotulo)<=140:
+        # Parcela geográfica de um total, não um segundo total do mesmo ano.
+        lugar=re.sub(r"(?:\s+(?:Por|Pela|Pelo|Baseadas?|Baseados?|Abordagem|Total|Emiss\w+))+$","",recorte.group(1))
+        categoria=f"recorte: {lugar}"
+    else:
+        categoria="total"
+    if categoria=="total":
         n=normalizar_texto(rotulo)
         for termo,nome in ((r"fugitiv","emissões fugitivas"),(r"combustao estacionaria","combustão estacionária"),
                            (r"combustao movel","combustão móvel"),(r"biogenic","emissões biogênicas"),
@@ -563,8 +626,142 @@ def _linhas_ancoradas(linhas):
             cy=(ancora["y0"]+ancora["y1"])/2
             h=max(1,ancora["y1"]-ancora["y0"])
             ws=[w for w in palavras if abs((w["y0"]+w["y1"])/2-cy)<=h*0.55]
+            ws=_painel_da_ancora(ws,ancora,h)
             if ws:resultado.append(_montar_linha(ws))
+    resultado.extend(_linhas_herdadas(linhas))
     return resultado
+
+
+# Linha de valores cujo rótulo é só a abordagem: "Por localização 14.468 20.700 15.215".
+_ROTULO_ABORDAGEM=re.compile(r"^\s*[-–•]?\s*(?:(?:por|pela|abordagem|m[eé]todo|baseadas?|baseados?|com base)\s+)*"
+                             r"(?:(?:na|no|em|de)\s+)?(?:localiza[cç][aã]o|mercado|escolha de compra|"
+                             r"location[ -]based|market[ -]based)\b",re.I)
+
+
+def _linhas_herdadas(linhas):
+    """Linhas de valores que herdam o escopo do cabeçalho logo acima.
+
+    Ex.: 'Total de emissões absolutas de Escopo 2 (tCO2e)' sem números e, abaixo,
+    'Por localização 14.468 20.700 15.215'. A linha devolvida junta o rótulo do
+    cabeçalho (que traz escopo, unidade e recorte, como 'no Brasil') aos valores,
+    na mesma altura da linha de valores.
+    """
+    resultado=[]
+    for linha in linhas:
+        ws=sorted(linha.get("palavras",[]),key=lambda w:w["x0"])
+        if not ws or PADRAO_ESCOPO.search(linha["texto"]):continue
+        h=max(1,median(w["y1"]-w["y0"] for w in ws))
+        for painel in _paineis(ws,h):
+            texto=" ".join(limpar_texto(w["texto"]) for w in painel)
+            if not _ROTULO_ABORDAGEM.match(texto) or not PADRAO_NUMERO.search(texto):continue
+            x0=painel[0]["x0"];x1=painel[-1]["x1"]
+            cabecalho=None
+            for outra in sorted(linhas,key=lambda l:l["y0"],reverse=True):
+                gap=linha["y0"]-outra["y1"]
+                if gap<-1:continue
+                if gap>h*4:break
+                cab=[w for w in outra.get("palavras",[]) if w["x1"]>=x0-h and w["x0"]<=x1]
+                texto_cab=" ".join(limpar_texto(w["texto"]) for w in cab)
+                if len(_escopos(texto_cab))==1 and PADRAO_ESCOPO.search(texto_cab):
+                    # Só cabeçalho de rótulo (sem valores) define o escopo das linhas abaixo.
+                    if not re.search(r"\d{2,}[.,]\d",texto_cab):cabecalho=cab
+                    break
+            if not cabecalho:continue
+            y0,y1=painel[0]["y0"],painel[0]["y1"]
+            largura=sum(w["x1"]-w["x0"]+2 for w in cabecalho)
+            # Coordenadas só servem para ordenar a linha: o cabeçalho vai inteiro antes
+            # do rótulo da abordagem, mesmo que isso dê x negativo.
+            x=x0-largura-h*0.5
+            copiados=[]
+            for w in sorted(cabecalho,key=lambda w:w["x0"]):
+                tam=w["x1"]-w["x0"]
+                copiados.append({**w,"x0":x,"x1":x+tam,"y0":y0,"y1":y1})
+                x+=tam+2
+            resultado.append(_montar_linha(copiados+painel))
+    return resultado
+
+
+def _rotulo_quebrado(linhas, linha, x_min):
+    """Início de rótulo quebrado na linha de cima: '… Emissões biogênicas de CO2 no' / 'Escopo 3 …'.
+
+    Só conta quando a linha de cima termina em preposição/artigo, sinal de que a frase continua.
+    """
+    h=max(1,linha["y1"]-linha["y0"])
+    for outra in linhas:
+        gap=linha["y0"]-outra["y1"]
+        # Linha imediatamente acima (as caixas podem se sobrepor em tabelas compactas).
+        if outra is linha or outra["y0"]>=linha["y0"] or gap>h*1.5:continue
+        ws=sorted((w for w in outra.get("palavras",[]) if w["x0"]>=x_min-h),key=lambda w:w["x0"])
+        if ws and re.fullmatch(r"(?:no|na|nos|nas|de|do|da|dos|das|em|e|ao|à|of|in|the)",normalizar_texto(ws[-1]["texto"])):
+            return " ".join(w["texto"] for w in ws[-8:])
+    return ""
+
+
+def _titulo_tabela(linhas, linha, x_min):
+    """Título/cabeçalho da tabela à qual a linha pertence.
+
+    Sobe até o cabeçalho de anos mais próximo (linha com ano isolado ou poucas palavras)
+    no mesmo painel e devolve esse cabeçalho mais as linhas logo acima dele.
+    """
+    h=max(1,linha["y1"]-linha["y0"])
+    acima=sorted((l for l in linhas if l["y1"]<=linha["y0"]+1 and linha["y0"]-l["y0"]<=h*40),
+                 key=lambda l:l["y0"],reverse=True)
+    for i,l in enumerate(acima):
+        ws=[w for w in l.get("palavras",[]) if w["x1"]>=x_min-h]
+        anos=[w for w in ws if re.fullmatch(r"(?:19|20)\d{2}",limpar_texto(w["texto"]))]
+        if not anos or (len(anos)<2 and len(ws)>12):continue
+        partes=[" ".join(w["texto"] for w in ws)]
+        for anterior in acima[i+1:]:
+            if l["y0"]-anterior["y1"]>h*2.5:break
+            palavras_titulo=[w["texto"] for w in anterior.get("palavras",[]) if w["x1"]>=x_min-h]
+            # Título de tabela é curto; parágrafo de texto corrido não entra.
+            if len(palavras_titulo)>12:break
+            partes.append(" ".join(palavras_titulo))
+            l=anterior
+        return " ".join(reversed(partes))
+    return ""
+
+
+_CELULA_NUMERICA=re.compile(r"^(?:"+NUMERO+r"|[-–—]|n/?d|n\.?a\.?)$",re.I)
+
+
+def _paineis(ws, h):
+    """Divide as palavras de uma linha em painéis lado a lado (ver _painel_da_ancora)."""
+    ws=sorted(ws,key=lambda w:w["x0"])
+    cortes=[0]
+    for i in range(1,len(ws)):
+        anterior,atual=ws[i-1],ws[i]
+        if (atual["x0"]-anterior["x1"]>h*2.5 and _CELULA_NUMERICA.match(limpar_texto(anterior["texto"]))
+                and re.match(r"[A-Za-zÀ-ÿ(]",limpar_texto(atual["texto"]))
+                and not _CELULA_NUMERICA.match(limpar_texto(atual["texto"]))):
+            cortes.append(i)
+    cortes.append(len(ws))
+    return [ws[a:b] for a,b in zip(cortes,cortes[1:]) if ws[a:b]]
+
+
+def _painel_da_ancora(ws, ancora, h):
+    """Corta a linha em painéis lado a lado e devolve só o painel do rótulo do escopo.
+
+    Relatórios em duas colunas trazem, na mesma altura, 'Escopo 1 7.857 29.198 …' e
+    'Outras emissões indiretas - Escopo 3 2.081.948 …'. Um novo painel começa quando,
+    depois de uma célula numérica, há um espaço largo e a próxima palavra é texto.
+    """
+    ws=sorted(ws,key=lambda w:w["x0"])
+    cortes=[0]
+    for i in range(1,len(ws)):
+        anterior,atual=ws[i-1],ws[i]
+        lacuna=atual["x0"]-anterior["x1"]
+        if (lacuna>h*2.5 and _CELULA_NUMERICA.match(limpar_texto(anterior["texto"]))
+                and re.match(r"[A-Za-zÀ-ÿ(]",limpar_texto(atual["texto"]))
+                and not _CELULA_NUMERICA.match(limpar_texto(atual["texto"]))):
+            cortes.append(i)
+    cortes.append(len(ws))
+    cx=(ancora["x0"]+ancora["x1"])/2
+    for a,b in zip(cortes,cortes[1:]):
+        trecho=ws[a:b]
+        if trecho and trecho[0]["x0"]-1<=cx<=trecho[-1]["x1"]+1:
+            return trecho
+    return ws
 
 
 def _coluna_gas(linhas,linha,caixa):
@@ -610,9 +807,17 @@ def _tabelas_por_linha(ctx,pagina,linhas):
         local=_montar_linha(ws);sm=PADRAO_ESCOPO.search(local["texto"])
         if not sm:continue
         fim_rotulo=PADRAO_MENCAO_ESCOPO.search(local["texto"]).end() if combinado else sm.end()
-        numeros=[m for m in PADRAO_NUMERO.finditer(local["texto"],fim_rotulo)
-                 if not re.fullmatch(r"(?:19|20)\d{2}",m.group())
-                 or PADRAO_UNIDADE.match(local["texto"][m.end():].lstrip())]
+        texto_local=local["texto"]
+        numeros=[m for m in PADRAO_NUMERO.finditer(texto_local,fim_rotulo)
+                 if (not re.fullmatch(r"(?:19|20)\d{2}",m.group())
+                     or PADRAO_UNIDADE.match(texto_local[m.end():].lstrip()))
+                 # '(01)' e 'Categoria 4' numeram a categoria do rótulo; não são valores.
+                 and not (texto_local[m.start()-1:m.start()]=="(" and texto_local[m.end():m.end()+1]==")")
+                 and not re.search(r"(?:categoria|category|cat\.)\s*$",texto_local[:m.start()],re.I)]
+        titulo_tabela=normalizar_texto(_titulo_tabela(linhas,linha,limite)+" "+_rotulo_quebrado(linhas,linha,limite))
+        # Tabela inteira de CO2 biogênico, remoções ou intensidade: as linhas dizem só "Escopo 1".
+        if EXCLUIDO.search(titulo_tabela) or re.search(r"\bintensidade\b|\bintensity\b",titulo_tabela):
+            continue
         # Sem palavras posicionadas não há associação confiável de colunas.
         for m in numeros:
             depois=local["texto"][m.end():]
@@ -1028,6 +1233,24 @@ def _deduplicar(itens):
     for item in resultado:
         if item["status_revisao"]=="ok":
             grupos[(item["nome_empresa"],item["escopo"],item["ano_referencia"],item["categoria"],item["tipo_indicador"])].append(item)
+    remover=set()
+    for chave,grupo in grupos.items():
+        # Mesmo valor publicado em duas páginas com arredondamento diferente
+        # (71.326,760 × 71.326,761 ou 608,7 mil × 608.745): mantém o mais preciso.
+        grupo.sort(key=lambda i:(i.get("precisao_tCO2e") or float("inf")))
+        for i,base in enumerate(grupo):
+            if id(base) in remover:continue
+            for outro in grupo[i+1:]:
+                if id(outro) in remover:continue
+                a,b=Decimal(str(base["valor_normalizado"])),Decimal(str(outro["valor_normalizado"]))
+                passo=Decimal(str(max(base.get("precisao_tCO2e") or 0,outro.get("precisao_tCO2e") or 0)))
+                if abs(a-b)<=max(abs(a)*Decimal("0.0001"),passo/2):
+                    base.setdefault("representacoes_equivalentes",[]).append({
+                        "pagina":outro["pagina"],"numero_original_texto":outro.get("numero_original_texto"),
+                        "unidade_original":outro["unidade_original"],"valor_normalizado":outro["valor_normalizado"]})
+                    remover.add(id(outro))
+    resultado=[i for i in resultado if id(i) not in remover]
+    grupos={k:[i for i in g if id(i) not in remover] for k,g in grupos.items()}
     for grupo in grupos.values():
         if len(grupo)>1:
             for item in grupo:

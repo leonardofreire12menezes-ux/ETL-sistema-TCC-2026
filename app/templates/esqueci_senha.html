@@ -1,16 +1,12 @@
 <!doctype html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Recuperar senha - EmissãoCO2</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', path='css/auth.css') }}"
-    >
+    <link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}">
 
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
@@ -24,129 +20,174 @@
 </head>
 
 <body>
+    {% set resultado = request.query_params.get('recuperacao') %}
+    {% set mensagens = {
+        'solicitado': 'Se o e-mail estiver cadastrado e confirmado, você receberá um código de recuperação.',
+        'codigo_invalido': 'O código está incorreto ou expirou. Confira os dados ou solicite outro código.',
+        'senha_invalida': 'As senhas devem coincidir e ter pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo. O limite é de 72 bytes.',
+        'limite': 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
+    } %}
+    {% set informar_codigo = resultado in mensagens %}
 
-<div class="auth-page">
-
-    <div class="auth-card auth-card-small">
-
-        <!-- Logo -->
-        <div class="auth-brand">
-            <span>CENTRAL ESG</span>
-            <h1>Emissão<span>CO2</span></h1>
-        </div>
-
-
-        <!-- Cabeçalho -->
-        <div class="auth-header">
-
-            <div class="auth-icon">
-                <i class="fa-solid fa-key"></i>
+    <div class="auth-page">
+        <div class="auth-card auth-card-small">
+            <div class="auth-brand">
+                <span>CENTRAL ESG</span>
+                <h1>Emissão<span>CO2</span></h1>
             </div>
 
-            <h2>Recuperar senha</h2>
-
-            <p>
-                Informe o e-mail da sua conta e enviaremos
-                as instruções para redefinir sua senha.
-            </p>
-
-        </div>
-
-
-        <!-- Erro -->
-        {% if erro %}
-        <div class="auth-message error">
-
-            <i class="fa-solid fa-circle-exclamation"></i>
-
-            <span>
-                {{ erro }}
-            </span>
-
-        </div>
-        {% endif %}
-
-
-        <!-- Sucesso -->
-        {% if mensagem %}
-        <div class="auth-message success">
-
-            <i class="fa-solid fa-circle-check"></i>
-
-            <span>
-                {{ mensagem }}
-            </span>
-
-        </div>
-        {% endif %}
-
-
-        <!-- Formulário -->
-        <form
-            class="auth-form"
-            method="POST"
-            action="/api/esqueci-senha"
-        >
-
-            <div class="form-group">
-
-                <label for="email">
-                    E-mail
-                </label>
-
-                <div class="input-wrapper">
-
-                    <i class="fa-solid fa-envelope"></i>
-
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="seu@email.com"
-                        autocomplete="email"
-                        required
-                    >
-
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i>
                 </div>
 
+                <h2>{{ 'Redefinir senha' if informar_codigo else 'Recuperar senha' }}</h2>
+
+                {% if not informar_codigo %}
+                <p>Informe seu e-mail para receber um código de recuperação.</p>
+                {% endif %}
             </div>
 
-
-            <!-- Botão -->
-            <button
-                type="submit"
-                class="auth-submit"
+            {% if informar_codigo %}
+            <div
+                class="auth-message {{ 'success' if resultado == 'solicitado' else 'error' }}"
+                role="status"
             >
+                {{ mensagens[resultado] }}
+            </div>
 
-                <i class="fa-solid fa-paper-plane"></i>
+            <form
+                class="auth-form"
+                method="post"
+                action="{{ url_for('redefinir_senha') }}"
+            >
+                <div class="form-group">
+                    <label for="emailRecuperacao">E-mail</label>
 
-                Enviar instruções
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
 
-            </button>
+                        <input
+                            type="email"
+                            id="emailRecuperacao"
+                            name="email"
+                            placeholder="seu@email.com"
+                            autocomplete="email"
+                            maxlength="254"
+                            required
+                        >
+                    </div>
+                </div>
 
-        </form>
+                <div class="form-group">
+                    <label for="codigoRecuperacao">Código recebido</label>
 
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-key" aria-hidden="true"></i>
 
-        <!-- Rodapé -->
-        <div class="auth-footer">
+                        <input
+                            type="text"
+                            id="codigoRecuperacao"
+                            name="codigo"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            pattern="[0-9]{6}"
+                            maxlength="6"
+                            placeholder="Código de 6 dígitos"
+                            required
+                        >
+                    </div>
+                </div>
 
-            <p>
+                <div class="form-group">
+                    <label for="novaSenha">Nova senha</label>
 
-                <a href="/login">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Voltar para o login
-                </a>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
 
-            </p>
+                        <input
+                            type="password"
+                            id="novaSenha"
+                            name="senha"
+                            autocomplete="new-password"
+                            minlength="8"
+                            aria-describedby="requisitosSenha"
+                            required
+                        >
+                    </div>
 
+                    <small id="requisitosSenha">
+                        Use pelo menos 8 caracteres, com maiúscula, minúscula, número e símbolo.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmarNovaSenha">Confirme a nova senha</label>
+
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+
+                        <input
+                            type="password"
+                            id="confirmarNovaSenha"
+                            name="confirmar_senha"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Redefinir senha
+                </button>
+            </form>
+            {% else %}
+            <form
+                class="auth-form"
+                method="post"
+                action="{{ url_for('solicitar_recuperacao_senha') }}"
+            >
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="seu@email.com"
+                            autocomplete="email"
+                            maxlength="254"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                    Enviar código
+                </button>
+            </form>
+            {% endif %}
+
+            <div class="auth-footer">
+                {% if informar_codigo %}
+                <p><a href="/esqueci_senha">Solicitar outro código</a></p>
+                {% endif %}
+
+                <p>
+                    <a href="/login">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        Voltar para o login
+                    </a>
+                </p>
+            </div>
         </div>
-
     </div>
 
-</div>
-
-
-<script src="{{ url_for('static', path='js/auth.js') }}"></script>
-
+    <script src="{{ url_for('static', path='js/auth.js') }}"></script>
 </body>
 </html>

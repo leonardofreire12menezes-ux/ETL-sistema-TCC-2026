@@ -9,8 +9,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.api import auth, conta, dashboard, pdfs
+from app.api import auth, conta, dashboard, pdfs, publico
 from app.api import configuracoes as configuracoes_api
+from app.services.alertas import limiar_percentual
 
 BASE_DIR = Path(__file__).resolve().parent
 os.environ.setdefault("CONTA_RECUPERAR_SENHA_URL", "/esqueci_senha")
@@ -19,10 +20,22 @@ os.environ.setdefault("CONTA_RECUPERAR_SENHA_URL", "/esqueci_senha")
 async def lifespan(app: FastAPI):
     print("SERVIDOR INICIADO COM SUCESSO!")
     print("Front-end: http://localhost:8000/")
-    print("Swagger: http://localhost:8000/docs")
+    print("Consulta pública: http://localhost:8000/consulta")
+    if EXPOR_DOCS:
+        print("Swagger: http://localhost:8000/docs")
     yield
 
-app = FastAPI(title="API ESG", description="API Modularizada para o sistema de relatórios ESG", lifespan=lifespan)
+# A documentação automática (/docs) expõe o mapa das rotas; fica desligada fora do desenvolvimento.
+EXPOR_DOCS = os.getenv("EXPOR_DOCS", "false").lower() == "true"
+
+app = FastAPI(
+    title="API ESG",
+    description="API Modularizada para o sistema de relatórios ESG",
+    lifespan=lifespan,
+    docs_url="/docs" if EXPOR_DOCS else None,
+    redoc_url="/redoc" if EXPOR_DOCS else None,
+    openapi_url="/openapi.json" if EXPOR_DOCS else None,
+)
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.getenv("SESSION_SECRET_KEY") or secrets.token_urlsafe(48),
@@ -30,7 +43,7 @@ app.add_middleware(
 )
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
-for router in (pdfs.router, auth.router, dashboard.router, configuracoes_api.router, conta.router):
+for router in (pdfs.router, auth.router, dashboard.router, configuracoes_api.router, conta.router, publico.router):
     app.include_router(router, prefix="/api")
 
 
@@ -62,27 +75,48 @@ def painel_home(request: Request, usuario=Depends(usuario_da_pagina)):
 
 @app.get("/dashboard")
 def pagina_dashboard(request: Request, usuario=Depends(usuario_da_pagina)):
+    if usuario is None:
+        return RedirectResponse("/login", status_code=303)
     return renderizar(request, "dashboard.html", usuario)
 
 
 @app.get("/empresas")
 def pagina_empresas(request: Request, usuario=Depends(usuario_da_pagina)):
+    if usuario is None:
+        return RedirectResponse("/login", status_code=303)
     return renderizar(request, "empresas.html", usuario)
 
 
 @app.get("/relatorios")
 def pagina_relatorios(request: Request, usuario=Depends(usuario_da_pagina)):
+    if usuario is None:
+        return RedirectResponse("/login", status_code=303)
     return renderizar(request, "relatorios.html", usuario)
 
 
 @app.get("/emissoes")
 def pagina_emissoes(request: Request, usuario=Depends(usuario_da_pagina)):
+    if usuario is None:
+        return RedirectResponse("/login", status_code=303)
     return renderizar(request, "emissoes.html", usuario)
 
 
 @app.get("/analytics")
 def pagina_analytics(request: Request, usuario=Depends(usuario_da_pagina)):
+    if usuario is None:
+        return RedirectResponse("/login", status_code=303)
     return renderizar(request, "analytics.html", usuario)
+
+
+@app.get("/consulta")
+def pagina_consulta(request: Request, usuario=Depends(usuario_da_pagina)):
+    """Consulta pública: qualquer pessoa vê as emissões publicadas, sem login."""
+    return renderizar(request, "consulta.html", usuario, id_empresa="", limiar=limiar_percentual())
+
+
+@app.get("/consulta/empresa/{id_empresa}")
+def pagina_consulta_empresa(id_empresa: int, request: Request, usuario=Depends(usuario_da_pagina)):
+    return renderizar(request, "consulta.html", usuario, id_empresa=id_empresa, limiar=limiar_percentual())
 
 
 @app.get("/configuracoes")

@@ -199,7 +199,8 @@ def montar_resumo(db, relatorio):
             Relatorio.id_empresa == relatorio.id_empresa,
             Relatorio.id != relatorio.id,
             Relatorio.status_processamento.in_(
-                ["concluido", "processado", "sucesso"]
+                # "transformado" é o status gravado pelo pipeline de linha de comando.
+                ["concluido", "processado", "sucesso", "transformado"]
             ),
             Emissao.ano_referencia == ano - 1,
         )

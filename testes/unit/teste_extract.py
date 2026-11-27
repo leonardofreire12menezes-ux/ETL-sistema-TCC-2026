@@ -328,7 +328,9 @@ def test_documento_existe():
         # 4. Localizar uma empresa existente
         print("[4] Procurando uma empresa para associar ao relatório...")
 
-        empresa = db.query(Empresa).first()
+        from testes.apoio import id_empresa_teste
+
+        empresa = db.get(Empresa, id_empresa_teste())
 
         assert empresa is not None
 
@@ -442,8 +444,9 @@ def test_executar_extracao():
         extract, "calcular_md5", return_value="md5_teste"
     ), patch.object(extract, "documento_existe", return_value=False), patch.object(
         extract, "extrair_pdf", return_value=dados_pdf
-    ), patch.object(
-        extract, "SessionLocal", return_value=SessaoTeste()
+    ), patch(
+        # executar_extracao importa SessionLocal dentro da função.
+        "app.db.database.SessionLocal", return_value=SessaoTeste()
     ):
 
         resultado = extract.executar_extracao()
@@ -529,13 +532,14 @@ def test_calcular_md5_arquivo_inexistente():
 # Segundo teste
 
 
-def test_extrair_texto_e_tabelas_pdf_pdf_corrompido():
+def test_extrair_texto_e_tabelas_pdf_pdf_corrompido(tmp_path):
     print("\n" + "=" * 70)
     print("TESTE NEGATIVO - EXTRAÇÃO DE PDF CORROMPIDO")
     print("=" * 70)
 
-    caminho = Path("testes/unit/pdf_corrompido.pdf")
-    caminho.parent.mkdir(parents=True, exist_ok=True)
+    # Pasta temporária: não sobrescreve nem apaga testes/unit/pdf_corrompido.pdf,
+    # usado pelo teste de integração.
+    caminho = tmp_path / "pdf_corrompido.pdf"
 
     print("[1] Criando PDF para o teste...")
     documento = pymupdf.open()
@@ -577,7 +581,10 @@ def test_extrair_texto_e_tabelas_pdf_pdf_corrompido():
         print("Falha ou ausência de conteúdo identificada: OK")
         print("TESTE NEGATIVO APROVADO")
 
-    except (RuntimeError, ValueError, Exception) as erro:
+    except AssertionError:
+        raise
+
+    except Exception as erro:
         print("\n[4] O sistema rejeitou o PDF corrompido.")
         print(f"Tipo: {type(erro).__name__}")
         print(f"Mensagem: {erro}")

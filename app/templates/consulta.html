@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta pública de emissões | EmissãoCO2</title>
+    <meta name="description" content="Consulte, sem cadastro, as emissões de gases de efeito estufa divulgadas pelas empresas, com a página do relatório de onde cada número saiu.">
+
+    <link rel="stylesheet" href="{{ url_for('static', path='css/consulta.css') }}?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <header class="topo">
+        <div class="largura topo-linha">
+            <a href="/" class="marca">
+                <span>CENTRAL ESG</span>
+                <strong>Emissão<em>CO2</em></strong>
+            </a>
+
+            <nav aria-label="Navegação">
+                <a href="/consulta" class="ativo">Consulta pública</a>
+
+                {% if usuario %}
+                <a href="/dashboard" class="botao-secundario">Área de gestão</a>
+                {% else %}
+                <a href="/login" class="botao-secundario">Área de gestão</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main id="consulta" class="largura" data-empresa="{{ id_empresa if id_empresa else '' }}">
+        <section id="visaoLista" {% if id_empresa %}hidden{% endif %}>
+            <div class="abertura">
+                <h1>Quanto as empresas emitem?</h1>
+                <p>
+                    Aqui estão as emissões de gases de efeito estufa que as próprias empresas
+                    divulgam nos seus relatórios de sustentabilidade, organizadas por ano.
+                    Cada número tem um link para a página do relatório de onde saiu, para
+                    você conferir.
+                </p>
+            </div>
+
+            <details class="guia">
+                <summary>
+                    <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+                    Como ler estes números
+                </summary>
+
+                <dl>
+                    <div>
+                        <dt>tCO₂e</dt>
+                        <dd>Toneladas de gás carbônico equivalente: a soma de todos os gases do efeito estufa, convertidos para o efeito do CO₂.</dd>
+                    </div>
+
+                    <div>
+                        <dt>Escopo 1</dt>
+                        <dd>O que a empresa emite diretamente: combustível das suas fábricas, caldeiras e veículos.</dd>
+                    </div>
+
+                    <div>
+                        <dt>Escopo 2</dt>
+                        <dd>A energia elétrica e o calor que a empresa compra. Usamos o cálculo pela rede elétrica do local (localização).</dd>
+                    </div>
+
+                    <div>
+                        <dt>Escopo 3</dt>
+                        <dd>A cadeia inteira: fornecedores, transporte, uso e descarte dos produtos. Costuma ser o maior, e o mais difícil de medir.</dd>
+                    </div>
+
+                    <div>
+                        <dt>Seta para cima</dt>
+                        <dd>A emissão subiu em relação ao ano anterior. Acima de {{ limiar | int }}% o sistema registra um alerta.</dd>
+                    </div>
+                </dl>
+
+                <p class="nota">
+                    Empresas maiores emitem mais. Para comparar, prefira empresas do mesmo
+                    setor e observe a tendência de cada uma ao longo dos anos.
+                </p>
+            </details>
+
+            <div class="filtros" role="search">
+                <label class="campo-busca">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <span class="sr">Buscar empresa</span>
+                    <input
+                        type="search"
+                        id="busca"
+                        placeholder="Buscar empresa ou setor"
+                        autocomplete="off"
+                    >
+                </label>
+
+                <label class="campo-setor">
+                    <span class="sr">Filtrar por setor</span>
+                    <select id="filtroSetor">
+                        <option value="">Todos os setores</option>
+                    </select>
+                </label>
+
+                <div class="downloads">
+                    <span>Dados abertos:</span>
+                    <a href="/api/publico/dados?formato=csv" download>CSV</a>
+                    <a href="/api/publico/dados?formato=json" download>JSON</a>
+                </div>
+            </div>
+
+            <p id="estadoLista" class="estado" role="status" aria-live="polite">
+                Carregando empresas…
+            </p>
+
+            <ul id="listaEmpresas" class="cartoes"></ul>
+        </section>
+
+        <section id="visaoEmpresa" {% if not id_empresa %}hidden{% endif %}>
+            <a href="/consulta" class="voltar">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                Todas as empresas
+            </a>
+
+            <p id="estadoEmpresa" class="estado" role="status" aria-live="polite">
+                Carregando…
+            </p>
+
+            <div id="conteudoEmpresa" hidden>
+                <div class="cabecalho-empresa">
+                    <div>
+                        <h1 id="nomeEmpresa"></h1>
+                        <p id="setorEmpresa" class="setor"></p>
+                    </div>
+                </div>
+
+                <p class="aviso" id="avisoEmpresa"></p>
+
+                <div id="destaques" class="destaques"></div>
+
+                <section class="bloco" aria-labelledby="tituloEvolucao">
+                    <div class="bloco-titulo">
+                        <h2 id="tituloEvolucao">Evolução ano a ano</h2>
+
+                        <div
+                            class="seletor-escopo"
+                            role="group"
+                            aria-label="Escopo exibido no gráfico"
+                            id="seletorEscopo"
+                        ></div>
+                    </div>
+
+                    <p
+                        id="estadoGrafico"
+                        class="estado"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    ></p>
+
+                    <div class="grafico" id="containerGrafico">
+                        <canvas
+                            id="graficoEvolucao"
+                            aria-label="Gráfico da evolução das emissões"
+                            role="img"
+                        ></canvas>
+                    </div>
+
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <caption class="sr">
+                                Emissões por ano e escopo, com a fonte de cada valor
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Ano</th>
+                                    <th scope="col">Escopo</th>
+                                    <th scope="col">tCO₂e</th>
+                                    <th scope="col">Variação</th>
+                                    <th scope="col">Fonte</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaSerie"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="bloco" aria-labelledby="tituloAlertas" id="blocoAlertas">
+                    <h2 id="tituloAlertas">Alertas de aumento</h2>
+                    <ul id="listaAlertas" class="alertas"></ul>
+                </section>
+
+                <section class="bloco" aria-labelledby="tituloSetor">
+                    <h2 id="tituloSetor">Comparação com o setor</h2>
+                    <p id="mensagemSetor" class="nota"></p>
+
+                    <div class="tabela-rolagem">
+                        <table class="tabela" id="tabelaSetor" hidden>
+                            <caption class="sr">
+                                Emissões das empresas do mesmo setor no ano mais recente de cada uma
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Empresa</th>
+                                    <th scope="col">Ano</th>
+                                    <th scope="col">Escopo 1</th>
+                                    <th scope="col">Escopo 2</th>
+                                    <th scope="col">Escopo 3</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpoSetor"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <div class="largura">
+            <p>
+                Os dados vêm dos relatórios públicos das empresas e são lidos automaticamente.
+                O sistema não audita os números e um alerta não é acusação de irregularidade.
+                Encontrou um erro? Confira a página indicada no relatório.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', path='js/consulta.js') }}?v=3"></script>
+</body>
+</html>

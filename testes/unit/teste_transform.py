@@ -92,8 +92,11 @@ def test_classificar_indicador():
     assert classificar_indicador("Emissões realizadas") == "realizado"
     assert classificar_indicador("Meta para 2030") == "meta"
     assert classificar_indicador("Baseline 2020") == "baseline"
-    assert classificar_indicador("Emissões de carbono") == "revisao"
-    print("OK: tipos identificados ou enviados para revisão.")
+    # Sem meta nem baseline, o indicador é "realizado"; ano, escopo e unidade
+    # ausentes é que enviam o item para revisão (ver test_escopo_ausente_fica_pendente).
+    assert classificar_indicador("Emissões de carbono") == "realizado"
+    assert classificar_indicador("Escopo 1: Emitir até 14.723 tCO2e") == "meta"
+    print("OK: tipos identificados.")
 
 
 def test_encontrar_empresa_por_rotulo():

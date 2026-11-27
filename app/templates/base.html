@@ -6,7 +6,7 @@
     <title>{% block title %}Carbon Dashboard{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}?v=8">
     <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=8">
-    <link rel="stylesheet" href="{{ url_for('static', path='css/empresas.css') }}?v=8">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/empresas.css') }}?v=9">
     <link rel="stylesheet" href="{{ url_for('static', path='css/relatorios.css') }}?v=8">
     <link rel="stylesheet" href="{{ url_for('static', path='css/emissoes.css') }}?v=8">
     <link rel="stylesheet" href="{{ url_for('static', path='css/analytics.css') }}?v=8">
@@ -48,6 +48,7 @@
                 <a href="/relatorios" class="nav-item {% if request.url.path.startswith('/relatorios') %}active{% endif %}"><i class="fas fa-file-pdf" aria-hidden="true"></i><span>Relatórios</span></a>
                 <a href="/emissoes" class="nav-item {% if request.url.path.startswith('/emissoes') %}active{% endif %}"><i class="fas fa-leaf" aria-hidden="true"></i><span>Emissões</span></a>
                 <a href="/analytics" class="nav-item {% if request.url.path.startswith('/analytics') %}active{% endif %}"><i class="fas fa-chart-pie" aria-hidden="true"></i><span>Analytics</span></a>
+                <a href="/consulta" class="nav-item"><i class="fas fa-earth-americas" aria-hidden="true"></i><span>Consulta pública</span></a>
                 {% if conectado %}
                 <a href="/minha-conta" class="nav-item {% if request.url.path == '/minha-conta' %}active{% endif %}"><i class="fas fa-user-gear" aria-hidden="true"></i><span>Minha conta</span></a>
                 {% if administrador %}

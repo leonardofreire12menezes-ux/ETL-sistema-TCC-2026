@@ -114,6 +114,12 @@
         }
 
         function valorEmissao(item) {
+            // Registros fora da visão consolidada (outra abordagem, parcela ou relatório
+            // mais antigo do mesmo ano) não entram nos somatórios.
+            if (item.consolidada === false) {
+                return 0;
+            }
+
             const valor = Number(
                 item.valor_normalizado ?? item.valor_tco2e ?? 0
             );

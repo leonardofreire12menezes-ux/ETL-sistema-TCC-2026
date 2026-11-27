@@ -7,19 +7,39 @@ import secrets
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Path,
+    Query,
+    Request,
+    Response,
+)
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    field_validator,
+)
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.dashboard import (
+from app.api.auth import (
+    administrador_obrigatorio,
     get_db,
     pwd_context,
 )
-from app.api.auth import administrador_obrigatorio
 from app.db import models
-from app.db.models import Emissao, Empresa, Relatorio, Usuario
+from app.db.models import (
+    Emissao,
+    Empresa,
+    Relatorio,
+    Setor,
+    Usuario,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -83,7 +103,9 @@ class SenhaEntrada(Entrada):
     @classmethod
     def validar_tamanho_senha(cls, valor: str):
         if len(valor.encode("utf-8")) > 72:
-            raise ValueError("A senha pode ter no máximo 72 bytes em UTF-8.")
+            raise ValueError(
+                "A senha pode ter no máximo 72 bytes em UTF-8."
+            )
 
         return valor
 
@@ -102,6 +124,10 @@ class ExcluirRelatorioEntrada(Entrada):
     versao: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+class SetorEmpresa(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id_setor: int = Field(gt=0)
+
 def agora():
     return datetime.now(timezone.utc)
 
@@ -117,9 +143,15 @@ def usuario_publico(usuario):
         "email": usuario.email,
         "perfil": usuario.perfil,
         "ativo": usuario.ativo,
-        "email_verificado": getattr(usuario, "email_verificado", None),
-        "data_criacao": iso(getattr(usuario, "data_criacao", None)),
-        "ultimo_acesso": iso(getattr(usuario, "ultimo_acesso", None)),
+        "email_verificado": getattr(
+            usuario, "email_verificado", None
+        ),
+        "data_criacao": iso(
+            getattr(usuario, "data_criacao", None)
+        ),
+        "ultimo_acesso": iso(
+            getattr(usuario, "ultimo_acesso", None)
+        ),
     }
 
 
@@ -171,7 +203,10 @@ def salvar(db: Session):
 
         raise HTTPException(
             status_code=409,
-            detail="Há conflito com dados existentes. Nenhuma alteração foi salva.",
+            detail=(
+                "Há conflito com dados existentes. "
+                "Nenhuma alteração foi salva."
+            ),
         )
 
 
@@ -199,7 +234,10 @@ def bloquear_administradores(db: Session, usuario):
     ):
         raise HTTPException(
             status_code=403,
-            detail="Seu acesso administrativo foi alterado. Entre novamente.",
+            detail=(
+                "Seu acesso administrativo foi alterado. "
+                "Entre novamente."
+            ),
         )
 
     return ator
@@ -242,7 +280,6 @@ def verificar_outro_administrador(db: Session, alvo):
             detail="Mantenha pelo menos um administrador ativo.",
         )
 
-
 @router.get("/sessao")
 def obter_sessao(
     request: Request,
@@ -266,9 +303,7 @@ def obter_sessao(
 
 
 @router.get("/resumo")
-def obter_resumo(
-    db: Session = Depends(get_db),
-):
+def obter_resumo(db: Session = Depends(get_db)):
     usuarios = db.scalar(
         select(func.count()).select_from(Usuario)
     )
@@ -411,12 +446,10 @@ def listar_usuarios(
         consulta = consulta.where(
             or_(
                 func.lower(Usuario.nome).contains(
-                    busca,
-                    autoescape=True,
+                    busca, autoescape=True
                 ),
                 func.lower(Usuario.email).contains(
-                    busca,
-                    autoescape=True,
+                    busca, autoescape=True
                 ),
             )
         )
@@ -433,14 +466,17 @@ def listar_usuarios(
     ).all()
 
     return {
-        "itens": [usuario_publico(usuario) for usuario in usuarios],
+        "itens": [usuario_publico(u) for u in usuarios],
         "total": total or 0,
         "pagina": pagina,
         "tamanho": tamanho,
     }
 
 
-@router.patch("/usuarios/{usuario_id}", dependencies=[Depends(validar_csrf)])
+@router.patch(
+    "/usuarios/{usuario_id}",
+    dependencies=[Depends(validar_csrf)],
+)
 def alterar_acesso(
     dados: AcessoEntrada,
     usuario_id: int = Path(ge=1),
@@ -453,7 +489,9 @@ def alterar_acesso(
     if alvo.id == ator.id:
         raise HTTPException(
             status_code=409,
-            detail="Use Minha conta para alterar seus dados pessoais.",
+            detail=(
+                "Use Minha conta para alterar seus dados pessoais."
+            ),
         )
 
     if not dados.ativo or dados.perfil != "Administrador":
@@ -477,7 +515,10 @@ def alterar_acesso(
     }
 
 
-@router.delete("/usuarios/{usuario_id}", dependencies=[Depends(validar_csrf)])
+@router.delete(
+    "/usuarios/{usuario_id}",
+    dependencies=[Depends(validar_csrf)],
+)
 def excluir_usuario(
     dados: ExcluirUsuarioEntrada,
     usuario_id: int = Path(ge=1),
@@ -495,9 +536,7 @@ def excluir_usuario(
 
     verificar_outro_administrador(db, alvo)
 
-    confirmacao = f"EXCLUIR USUARIO {alvo.id}"
-
-    if dados.confirmacao != confirmacao:
+    if dados.confirmacao != f"EXCLUIR USUARIO {alvo.id}":
         raise HTTPException(
             status_code=400,
             detail="Digite a confirmação exatamente como exibida.",
@@ -512,7 +551,6 @@ def excluir_usuario(
             .where(Usuario.id == id_excluido)
             .execution_options(synchronize_session=False)
         )
-
         db.commit()
 
     except IntegrityError:
@@ -521,8 +559,8 @@ def excluir_usuario(
         raise HTTPException(
             status_code=409,
             detail=(
-                "Este usuário possui registros vinculados que impedem "
-                "a exclusão. Você pode desativar o acesso."
+                "Este usuário possui registros vinculados que "
+                "impedem a exclusão. Você pode desativar o acesso."
             ),
         )
 
@@ -537,6 +575,10 @@ def excluir_usuario(
         "id": str(id_excluido),
     }
 
+
+# ============================================================
+# RELATÓRIOS
+# ============================================================
 
 @router.get("/relatorios")
 def listar_relatorios(
@@ -559,12 +601,10 @@ def listar_relatorios(
         consulta = consulta.where(
             or_(
                 func.lower(Relatorio.nome_arquivo).contains(
-                    busca,
-                    autoescape=True,
+                    busca, autoescape=True
                 ),
                 func.lower(Empresa.razao_social).contains(
-                    busca,
-                    autoescape=True,
+                    busca, autoescape=True
                 ),
             )
         )
@@ -610,6 +650,7 @@ def filtros_vinculados(relatorio_id: int):
 
     filtros = []
 
+    # Registros dependentes devem ser excluídos antes das emissões.
     for nome, chave in [
         ("Alerta", "alertas"),
         ("Linhagem", "linhagens"),
@@ -648,14 +689,20 @@ def filtros_vinculados(relatorio_id: int):
 
 
 def conferir_processamento(db: Session, relatorio):
-    status = str(
-        relatorio.status_processamento or ""
-    ).strip().lower().replace(" ", "_")
+    status = (
+        str(relatorio.status_processamento or "")
+        .strip()
+        .lower()
+        .replace(" ", "_")
+    )
 
     if status in STATUS_BLOQUEADOS:
         raise HTTPException(
             status_code=409,
-            detail="Relatório na fila ou em processamento. Aguarde o término.",
+            detail=(
+                "Relatório na fila ou em processamento. "
+                "Aguarde o término."
+            ),
         )
 
     log_etl = getattr(models, "LogETL", None)
@@ -672,7 +719,12 @@ def conferir_processamento(db: Session, relatorio):
                 log_etl.id_relatorio == relatorio.id,
                 log_etl.fim.is_(None),
                 func.lower(log_etl.status).in_(
-                    ["iniciado", "processando", "em_processamento", "running"]
+                    [
+                        "iniciado",
+                        "processando",
+                        "em_processamento",
+                        "running",
+                    ]
                 ),
             )
             .limit(1)
@@ -681,7 +733,10 @@ def conferir_processamento(db: Session, relatorio):
         if em_andamento is not None:
             raise HTTPException(
                 status_code=409,
-                detail="Existe um processamento em andamento para este relatório.",
+                detail=(
+                    "Existe um processamento em andamento "
+                    "para este relatório."
+                ),
             )
 
 
@@ -798,7 +853,10 @@ def excluir_relatorio(
             detail="Digite a confirmação exatamente como exibida.",
         )
 
-    if not secrets.compare_digest(dados.versao, atual["versao"]):
+    if not secrets.compare_digest(
+        dados.versao,
+        atual["versao"],
+    ):
         raise HTTPException(
             status_code=409,
             detail=(
@@ -807,9 +865,12 @@ def excluir_relatorio(
             ),
         )
 
+    # Guardados antes da exclusão e do commit.
     id_administrador = usuario.id
+    id_empresa = relatorio.id_empresa
 
     try:
+        # 1. Exclui alertas, linhagens, logs e emissões.
         for _, modelo, condicao in filtros_vinculados(relatorio_id):
             db.execute(
                 delete(modelo)
@@ -817,12 +878,32 @@ def excluir_relatorio(
                 .execution_options(synchronize_session=False)
             )
 
+        # 2. Exclui o relatório.
         db.execute(
             delete(Relatorio)
             .where(Relatorio.id == relatorio_id)
             .execution_options(synchronize_session=False)
         )
 
+        # 3. Exclui a empresa somente se não restar outro relatório.
+        possui_relatorios = (
+            select(Relatorio.id)
+            .where(Relatorio.id_empresa == Empresa.id)
+            .exists()
+        )
+
+        resultado_empresa = db.execute(
+            delete(Empresa)
+            .where(
+                Empresa.id == id_empresa,
+                ~possui_relatorios,
+            )
+            .execution_options(synchronize_session=False)
+        )
+
+        empresa_excluida = resultado_empresa.rowcount == 1
+
+        # Todas as exclusões são confirmadas juntas.
         db.commit()
 
     except IntegrityError:
@@ -831,8 +912,8 @@ def excluir_relatorio(
         raise HTTPException(
             status_code=409,
             detail=(
-                "Existem outros vínculos no banco que impedem a exclusão. "
-                "Nenhum registro foi excluído."
+                "Existem outros vínculos no banco que impedem "
+                "a exclusão. Nenhum registro foi excluído."
             ),
         )
 
@@ -847,6 +928,45 @@ def excluir_relatorio(
             "Relatório e dados vinculados excluídos do sistema. "
             "PDF físico preservado."
         ),
-        "excluidos": atual["contagens"],
+        "empresa_excluida": empresa_excluida,
+        "excluidos": {
+            **atual["contagens"],
+            "empresas": int(empresa_excluida),
+        },
         "pdf_fisico_preservado": True,
+    }
+
+@router.put(
+    "/empresas/{empresa_id}/setor",
+    dependencies=[Depends(validar_csrf)],
+)
+def alterar_setor_empresa(
+    dados: SetorEmpresa,
+    empresa_id: int = Path(gt=0),
+    db: Session = Depends(get_db),
+):
+    empresa = db.get(Empresa, empresa_id)
+
+    if empresa is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Empresa não encontrada.",
+        )
+
+    setor = db.get(Setor, dados.id_setor)
+
+    if setor is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Setor não encontrado.",
+        )
+
+    empresa.id_setor = setor.id
+    empresa.data_modificacao = agora()
+
+    salvar(db)
+
+    return {
+        "id": empresa.id,
+        "setor": setor.nome,
     }

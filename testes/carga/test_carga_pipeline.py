@@ -18,7 +18,7 @@ Solução seria aumentar o hardware ou uma trava no sistema para não deixar sub
 WORKERS = 5
 TIMEOUT_EXECUCAO = 60
 
-ID_EMPRESA = "1"
+from testes.apoio import id_empresa_teste
 PDF = Path("testes/unit/pdf_teste.pdf")
 
 def executar_pipeline(numero: int):
@@ -29,7 +29,7 @@ def executar_pipeline(numero: int):
         sys.executable,
         "-m",
         "app.etl.pipeline",
-        ID_EMPRESA,
+        str(id_empresa_teste()),
         str(PDF)
     ]
 

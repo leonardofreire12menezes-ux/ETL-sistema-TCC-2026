@@ -682,3 +682,5 @@
         padding: 16px;
     }
 }
+.emissoes-exportar { display: flex; gap: 8px; flex-wrap: wrap; }
+.emissoes-exportar a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }

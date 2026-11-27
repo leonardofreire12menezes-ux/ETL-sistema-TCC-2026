@@ -30,6 +30,9 @@
         });
 
         let empresas = [];
+        let setores = [];
+        let csrf = "";
+        const administrador = raiz.dataset.admin === "sim";
         let carregando = false;
         let dadosCarregados = false;
 
@@ -198,6 +201,9 @@
                 }
 
                 empresas = dados;
+                if (administrador && !setores.length) {
+                    await carregarSetores();
+                }
                 dadosCarregados = true;
                 busca.disabled = false;
 
@@ -229,6 +235,44 @@
                     "aria-busy",
                     "false"
                 );
+            }
+        }
+
+        async function carregarSetores() {
+            try {
+                const [listaSetores, sessao] = await Promise.all([
+                    fetch("/api/dashboard/setores", { credentials: "same-origin", headers: { Accept: "application/json" } }).then(r => r.ok ? r.json() : []),
+                    fetch("/api/dashboard/configuracoes/sessao", { credentials: "same-origin", headers: { Accept: "application/json" } }).then(r => r.ok ? r.json() : {})
+                ]);
+                setores = Array.isArray(listaSetores) ? listaSetores : [];
+                csrf = sessao.csrf_token || "";
+            } catch (erro) {
+                setores = [];
+            }
+        }
+
+        async function alterarSetor(empresa, seletor) {
+            const anterior = setorEmpresa(empresa);
+            seletor.disabled = true;
+            try {
+                const resposta = await fetch(`/api/dashboard/configuracoes/empresas/${encodeURIComponent(empresa.id)}/setor`, {
+                    method: "PUT",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": csrf },
+                    body: JSON.stringify({ id_setor: Number(seletor.value) })
+                });
+                if (!resposta.ok) {
+                    throw new Error("Não foi possível salvar o setor.");
+                }
+                const dados = await resposta.json();
+                empresa.setor = dados.setor;
+                $("contadorEmpresas").textContent = `Setor de ${nomeEmpresa(empresa)} atualizado para ${dados.setor}.`;
+            } catch (erro) {
+                const voltar = setores.find(s => s.nome === anterior);
+                if (voltar) seletor.value = String(voltar.id);
+                $("contadorEmpresas").textContent = erro.message;
+            } finally {
+                seletor.disabled = false;
             }
         }
 
@@ -350,14 +394,27 @@
 
                 const setorCell = elemento("td");
 
-                const setorEl = elemento(
-                    "span",
-                    "empresa-setor",
-                    setor
-                );
+                if (administrador && setores.length && csrf) {
+                    const seletor = elemento("select", "empresa-setor-select");
+                    seletor.setAttribute("aria-label", `Setor de ${nome}`);
+                    setores.forEach(item => {
+                        const opcao = elemento("option", null, item.nome);
+                        opcao.value = String(item.id);
+                        opcao.selected = item.nome === setor;
+                        seletor.appendChild(opcao);
+                    });
+                    seletor.addEventListener("change", () => alterarSetor(empresa, seletor));
+                    setorCell.appendChild(seletor);
+                } else {
+                    const setorEl = elemento(
+                        "span",
+                        "empresa-setor",
+                        setor
+                    );
 
-                setorEl.title = setor;
-                setorCell.appendChild(setorEl);
+                    setorEl.title = setor;
+                    setorCell.appendChild(setorEl);
+                }
 
                 const relatoriosCell = elemento("td");
 
