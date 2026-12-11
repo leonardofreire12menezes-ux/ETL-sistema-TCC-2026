@@ -1,17 +1,21 @@
-# Credenciais locais (use .env.example como modelo)
 .env
+.env.*
+!.env.example
+!.env.*.example
 
-# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# Editores e sistema
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-.coverage
-htmlcov/
+
+/arquivos/**/*.pdf
+/arquivos/**/*.PDF

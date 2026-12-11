@@ -163,6 +163,7 @@ class Relatorio(Base):
             f"id={self.id!r}, "
             f"id_empresa={self.id_empresa!r}, "
             f"nome_arquivo={self.nome_arquivo!r}, "
+            f"tipo_relatorio={self.tipo_relatorio!r}, "
             f"ano_referencia={self.ano_referencia!r}, "
             f"hash_md5={self.hash_md5!r}, "
             f"status_processamento={self.status_processamento!r}"
@@ -437,9 +438,6 @@ class Usuario(Base):
 
     # Data e hora de expiração do código de verificação
     codigo_verificacao_expira_em: Mapped[Optional[datetime]] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
-
-    codigo_recuperacao_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    codigo_recuperacao_expira_em: Mapped[Optional[datetime]] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
 
     # Data de criação
     data_criacao: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))

@@ -1,3 +1,4 @@
+﻿import sys
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -5,6 +6,15 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db.database import SessionLocal
 from app.db.models import Relatorio, Escopo, Emissao, Linhagem
+
+
+# No Windows o console é cp1252: um acento combinado (U+0301) vindo do PDF fazia o print levantar
+# UnicodeEncodeError, que a carga tratava como "dado inválido" e descartava a emissão.
+for _fluxo in (sys.stdout, sys.stderr):
+    try:
+        _fluxo.reconfigure(errors="replace")
+    except Exception:
+        pass
 
 
 def agora_utc():

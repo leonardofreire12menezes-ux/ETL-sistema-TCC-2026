@@ -153,3 +153,126 @@ def test_linha_por_localizacao_herda_escopo_do_cabecalho():
              for e in analisar_documento(doc)["emissoes"]}
     assert ("Escopo 2", 2025, 15215.0, "localização") in itens
     assert ("Escopo 2", 2025, 0.0, "mercado") in itens
+
+
+# ---------------------------------------------------------------------------
+# Layouts genéricos (14/11/2026). Não reproduzem nenhum relatório do grupo de teste:
+# são padrões comuns em tabelas GHG/GRI em PT, EN e ES, usados para tornar o ETL
+# menos dependente dos 11 relatórios de desenvolvimento.
+# ---------------------------------------------------------------------------
+
+def _no_ano(doc, ano=2025):
+    return {t for t in aceitos(doc) if t[1] == ano}
+
+
+def test_espanhol_alcance_e_lido_como_escopo():
+    doc = documento(
+        linha(100, (300, "2024"), (360, "2025")),
+        linha(120, (40, "Emisiones (tCO2eq)")),
+        linha(140, (40, "Alcance 1"), (300, "1.300"), (360, "1.400")),
+        linha(160, (40, "Alcance 3"), (300, "9.500"), (360, "9.900")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 1400.0), ("Escopo 3", 2025, 9900.0)}
+
+
+def test_alcance_de_audiencia_nao_e_escopo():
+    """Em português, 'alcance de 2 milhões' é audiência, não Escopo 2."""
+    doc = documento(linha(100, (40, "Nosso alcance 2 milhões de pessoas e 300 tCO2e evitadas")))
+    assert _no_ano(doc) == set()
+
+
+def test_cabecalho_de_anos_com_colunas_de_variacao_e_meta():
+    """'Variação' e 'Meta 2030' no cabeçalho não podem anular os anos nem virar 2025."""
+    doc = documento(
+        linha(100, (300, "2023"), (360, "2024"), (420, "2025"), (480, "Variação"), (560, "Meta 2030")),
+        linha(120, (40, "Emissões (tCO2e)")),
+        linha(140, (40, "Escopo 1"), (300, "4.001,86"), (360, "4.455,36"), (420, "4.524,83"), (480, "1,6%"), (560, "2.618,64")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 4524.83)}
+    assert not any(t[1] == 2030 for t in aceitos(doc))
+
+
+def test_linha_com_varios_valores_sem_ano_nao_recebe_o_ano_do_documento():
+    doc = documento(
+        linha(100, (40, "Emissões (tCO2e)")),
+        linha(120, (40, "Escopo 1"), (300, "4.001,86"), (360, "4.455,36"), (420, "4.524,83")),
+    )
+    assert _no_ano(doc) == set()
+
+
+def test_ano_do_cabecalho_com_chamada_de_nota():
+    doc = documento(
+        linha(100, (300, "2024"), (360, "2025¹")),
+        linha(120, (40, "Emissões (tCO2e)")),
+        linha(140, (40, "Escopo 1"), (300, "110"), (360, "120")),
+    )
+    assert _no_ano(doc, 2025) == {("Escopo 1", 2025, 120.0)}
+    assert ("Escopo 1", 2024, 110.0) in aceitos(doc)
+
+
+def test_unidade_co2_com_hifen():
+    doc = documento(
+        linha(100, (40, "Emissões (t CO2-eq)"), (300, "2024"), (360, "2025")),
+        linha(120, (40, "Escopo 1"), (300, "110"), (360, "120")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 120.0)}
+
+
+def test_relatorio_em_ingles_usa_virgula_de_milhar():
+    doc = documento(
+        linha(100, (40, "GHG emissions (tCO2e)"), (300, "2024"), (360, "2025")),
+        linha(120, (40, "Scope 1"), (300, "1,234"), (360, "2,345")),
+        linha(140, (40, "Scope 3"), (300, "10,000"), (360, "12,500")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 2345.0), ("Escopo 3", 2025, 12500.0)}
+
+
+def test_relatorio_brasileiro_mantem_virgula_decimal():
+    doc = documento(
+        linha(100, (40, "Emissões (tCO2e)"), (300, "2024"), (360, "2025")),
+        linha(120, (40, "Escopo 1"), (300, "3.510,39"), (360, "3.093,98")),
+        linha(140, (40, "Escopo 2"), (300, "101,41"), (360, "35,06")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 3093.98), ("Escopo 2", 2025, 35.06)}
+
+
+def test_rotulo_em_duas_linhas_com_valores_na_primeira():
+    doc = documento(
+        linha(100, (300, "2024"), (360, "2025")),
+        linha(115, (40, "(tCO2e)")),
+        linha(130, (40, "Emissões indiretas provenientes da"), (300, "3.532,72"), (360, "3.109,99")),
+        linha(142, (40, "aquisição de energia (Escopo 2)")),
+        linha(160, (40, "Emissões diretas (Escopo 1)"), (300, "4.455,36"), (360, "4.524,83")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 4524.83), ("Escopo 2", 2025, 3109.99)}
+
+
+def test_rotulo_gri_305_sem_a_palavra_escopo():
+    doc = documento(
+        linha(100, (300, "2024"), (360, "2025")),
+        linha(115, (40, "(tCO2e)")),
+        linha(130, (40, "Emissões diretas de GEE (GRI 305-1)"), (300, "800"), (360, "900")),
+        linha(150, (40, "Emissões indiretas de energia (GRI 305-2)"), (300, "300"), (360, "350")),
+        linha(170, (40, "Outras emissões indiretas (GRI 305-3)"), (300, "5.000"), (360, "5.500")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 900.0), ("Escopo 2", 2025, 350.0), ("Escopo 3", 2025, 5500.0)}
+
+
+def test_tabela_transposta_sem_bordas():
+    doc = documento(
+        linha(100, (40, "tCO2e"), (300, "Escopo 1"), (380, "Escopo 2"), (460, "Escopo 3")),
+        linha(120, (40, "2024"), (300, "800"), (380, "300"), (460, "5.000")),
+        linha(140, (40, "2025"), (300, "900"), (380, "350"), (460, "5.500")),
+    )
+    assert _no_ano(doc) == {("Escopo 1", 2025, 900.0), ("Escopo 2", 2025, 350.0), ("Escopo 3", 2025, 5500.0)}
+    item = next(e for e in analisar_documento(doc)["emissoes"] if e["escopo"] == "Escopo 3" and e["ano_referencia"] == 2025)
+    # Rastreabilidade: a coordenada é a da célula do valor, não a do cabeçalho.
+    assert (item["coordenada_x"], item["coordenada_y"]) == (460, 140)
+
+
+def test_decimais_com_tres_casas_nao_viram_formato_ingles():
+    """Inventários brasileiros publicam fatores como '0,385' e totais como '22.872,344'."""
+    from app.etl.transform import formato_numero_documento
+    texto = "Fator 0,385 0,412 0,090 0,104 0,075\nEscopo 1 1,385 2,104 71.326,760\nEscopo 2 22.872,344"
+    assert formato_numero_documento(texto) is None
+    assert formato_numero_documento("Scope 1 1,234 2,345\nScope 3 10,000 12,500 1,234,567.8") == "en"

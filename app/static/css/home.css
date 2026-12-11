@@ -138,6 +138,21 @@ a {
     transition: all 0.2s ease;
 }
 
+.btn-consultar {
+    display: none;
+
+    padding: 9px 14px;
+
+    border-radius: 8px;
+
+    background: #087f70;
+
+    color: white;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .btn-register:hover {
     background: #066d61;
     transform: translateY(-1px);
@@ -397,7 +412,7 @@ a {
 
     color: #9aa7a3;
 
-    font-size: 8px;
+    font-size: 10px;
 }
 
 .mock-dashboard {
@@ -448,7 +463,7 @@ a {
 
     color: #87938f;
 
-    font-size: 8px;
+    font-size: 10px;
 }
 
 .mock-menu i {
@@ -497,7 +512,7 @@ a {
 .mock-header small {
     color: #98a49f;
 
-    font-size: 8px;
+    font-size: 10px;
 }
 
 .mock-avatar {
@@ -545,7 +560,7 @@ a {
 
     color: #899590;
 
-    font-size: 7px;
+    font-size: 10px;
 }
 
 .mock-card strong {
@@ -559,11 +574,10 @@ a {
 .mock-card span {
     color: #9ca9a5;
 
-    font-size: 7px;
+    font-size: 10px;
 }
 
 .mock-chart {
-    height: 190px;
 
     padding: 13px;
 
@@ -573,56 +587,129 @@ a {
 }
 
 .mock-chart-title {
-    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 12px;
 
     color: #52615d;
 
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
 }
 
-.chart-lines {
-    position: relative;
+/* Gráfico de barras da maquete: alturas inline no HTML, proporcionais aos valores reais. */
+.mock-barras {
+    height: 120px;
 
-    height: 130px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
 
-    overflow: hidden;
+    padding-top: 6px;
 
     background:
         repeating-linear-gradient(
             to bottom,
             transparent 0,
-            transparent 31px,
-            #f0f3f2 32px
+            transparent 29px,
+            #f0f3f2 30px
         );
 }
 
-.chart-lines::before {
-    content: "";
+.mock-grupo {
+    display: flex;
+    flex-direction: column;
 
-    position: absolute;
+    min-height: 0;
+}
 
-    left: 0;
-    right: 0;
+.mock-par {
+    flex: 1;
 
-    top: 65px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
 
-    height: 2px;
+    border-bottom: 1px solid #dfe9e6;
+}
 
-    background: #75cfc1;
+.barra {
+    width: 34%;
+    max-width: 26px;
 
-    transform: rotate(-4deg);
+    border-radius: 4px 4px 0 0;
+}
 
-    border-radius: 10px;
+.b-2023,
+.cor-2023 {
+    background: #b9e4dc;
+}
 
-    box-shadow:
-        35px 18px 0 #75cfc1,
-        70px 2px 0 #75cfc1,
-        105px 25px 0 #75cfc1,
-        140px 9px 0 #75cfc1,
-        175px 32px 0 #75cfc1,
-        210px 17px 0 #75cfc1,
-        245px 39px 0 #75cfc1;
+.b-2025,
+.cor-2025 {
+    background: #087f70;
+}
+
+.mock-grupo small {
+    padding-top: 6px;
+
+    color: #6b7a76;
+
+    font-size: 10px;
+    text-align: center;
+}
+
+.mock-legenda {
+    display: flex;
+    gap: 10px;
+
+    color: #6b7a76;
+
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.mock-legenda span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mock-legenda i {
+    width: 9px;
+    height: 9px;
+
+    border-radius: 2px;
+}
+
+.mock-fonte {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    margin-top: 4px;
+    padding: 2px 6px;
+
+    border-radius: 4px;
+
+    background: #eaf7f4;
+
+    color: #087f70 !important;
+
+    font-weight: 600;
+}
+
+.mock-nota {
+    margin-top: 10px;
+
+    color: #7b8884;
+
+    font-size: 10px;
+    line-height: 1.5;
 }
 
 
@@ -1023,6 +1110,17 @@ a {
         display: none;
     }
 
+    .btn-consultar {
+        display: block;
+    }
+
+    .btn-register {
+        background: transparent;
+        box-shadow: none;
+        color: #087f70;
+        border: 1px solid #cfe3de;
+    }
+
     .hero-container {
         grid-template-columns: 1fr;
 
@@ -1061,14 +1159,16 @@ a {
         height: 68px;
     }
 
-    .btn-login {
-        display: none;
+    .home-actions {
+        gap: 4px;
     }
 
     .btn-register {
-        padding: 9px 13px;
+        display: none;
+    }
 
-        font-size: 11px;
+    .btn-login {
+        padding: 9px 10px;
     }
 
     .hero {
@@ -1100,18 +1200,11 @@ a {
     }
 
     .mock-sidebar {
-        width: 85px;
+        display: none;
     }
 
-    .mock-menu {
-        font-size: 0;
-        justify-content: center;
-    }
-
-    .mock-logo {
-        font-size: 9px;
-        text-align: center;
-        padding: 0;
+    .dashboard-window {
+        transform: none;
     }
 
     .mock-content {

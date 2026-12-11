@@ -1,10 +1,12 @@
+import logging
 import os
 import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
+from sqlalchemy.exc import OperationalError
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -41,6 +43,16 @@ app.add_middleware(
     secret_key=os.getenv("SESSION_SECRET_KEY") or secrets.token_urlsafe(48),
     same_site="lax",
 )
+@app.exception_handler(OperationalError)
+async def banco_indisponivel(request: Request, erro: OperationalError):
+    """Banco fora do ar ou inacessível: responde 503 em vez de deixar a requisição pendurada ou dar 500."""
+    logging.getLogger(__name__).error("Banco de dados indisponível: %s", erro.orig or erro)
+    mensagem = "Banco de dados indisponível no momento. Tente novamente em instantes."
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": mensagem}, status_code=503)
+    return PlainTextResponse(mensagem, status_code=503)
+
+
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 for router in (pdfs.router, auth.router, dashboard.router, configuracoes_api.router, conta.router, publico.router):

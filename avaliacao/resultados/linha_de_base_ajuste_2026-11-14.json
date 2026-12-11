@@ -1,0 +1,202 @@
+[
+ {
+  "arquivo": "Vale_Relato_Integrado_2024.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 128,
+  "tempo_s": 72.5,
+  "empresa": "Vale S.A",
+  "empresa_ok": true,
+  "pendentes": 8,
+  "escopo_1": {
+   "esperado": 7400000,
+   "obtido": 7.4,
+   "status": "errado"
+  },
+  "escopo_2": {
+   "esperado": 300000,
+   "obtido": 0.3,
+   "status": "errado"
+  },
+  "escopo_3": {
+   "esperado": 458500000,
+   "obtido": 458.5,
+   "status": "errado"
+  }
+ },
+ {
+  "arquivo": "Usiminas_Relatorio_Sustentabilidade_2025.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 213,
+  "tempo_s": 50.1,
+  "empresa": "Usiminas",
+  "empresa_ok": true,
+  "pendentes": 13,
+  "escopo_1": {
+   "esperado": 6680000,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_2": {
+   "esperado": 80000,
+   "obtido": 80000.0,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 7630000,
+   "obtido": 7630000.0,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "Minerva_Relatorio_Sustentabilidade_2025.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 75,
+  "tempo_s": 43.4,
+  "empresa": "Minerva S.A",
+  "empresa_ok": true,
+  "pendentes": 1,
+  "escopo_1": {
+   "esperado": 527783.75,
+   "obtido": 527783.75,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 0,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_3": {
+   "esperado": 24294930.03,
+   "obtido": null,
+   "status": "nao_extraido"
+  }
+ },
+ {
+  "arquivo": "Hapvida_Relatorio_Sustentabilidade_2024.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela com linhas",
+  "paginas": 119,
+  "tempo_s": 13.6,
+  "empresa": "Hapvida",
+  "empresa_ok": true,
+  "pendentes": 0,
+  "escopo_1": {
+   "esperado": 9636.97,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_2": {
+   "esperado": 8116.73,
+   "obtido": 9636.97,
+   "status": "errado"
+  },
+  "escopo_3": {
+   "esperado": 14857.61,
+   "obtido": null,
+   "status": "nao_extraido"
+  }
+ },
+ {
+  "arquivo": "JSL_Relatorio_Anual_Integrado_2025.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 106,
+  "tempo_s": 76.2,
+  "empresa": "JSL S.A",
+  "empresa_ok": true,
+  "pendentes": 12,
+  "escopo_1": {
+   "esperado": 483670.6,
+   "obtido": 483670.6,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 1279.8,
+   "obtido": 0.0,
+   "status": "errado"
+  },
+  "escopo_3": {
+   "esperado": 469543.6,
+   "obtido": 469543.6,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "Embraer_Sustainability_Indicators_Annex_2025.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 109,
+  "tempo_s": 22.8,
+  "empresa": "Não identificada",
+  "empresa_ok": false,
+  "pendentes": 3,
+  "escopo_1": {
+   "esperado": 43401,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_2": {
+   "esperado": 19300,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_3": {
+   "esperado": 23096497,
+   "obtido": 94547.0,
+   "status": "errado"
+  }
+ },
+ {
+  "arquivo": "Codelco_Reporte_Sustentabilidad_2024.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 226,
+  "tempo_s": 32.0,
+  "empresa": "Não identificada",
+  "empresa_ok": false,
+  "pendentes": 1,
+  "escopo_1": {
+   "esperado": 1841307,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_2": {
+   "esperado": 1350787,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_3": {
+   "esperado": 4160132,
+   "obtido": null,
+   "status": "nao_extraido"
+  }
+ },
+ {
+  "arquivo": "Eletromidia_Relatorio_Sustentabilidade_2024.pdf",
+  "conjunto": "inedito",
+  "estrato": "controle (sem divulgação)",
+  "paginas": 77,
+  "tempo_s": 9.8,
+  "empresa": "Eletromidia",
+  "empresa_ok": true,
+  "pendentes": 0,
+  "escopo_1": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_2": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_3": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  }
+ }
+]

@@ -1,38 +1,36 @@
 import hashlib
-import logging
+import os
 import re
 import unicodedata
 import uuid
+import logging
+
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import (
-    APIRouter,
-    BackgroundTasks,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-    Query,
-    Request,
-    UploadFile,
-)
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Form, UploadFile, File, BackgroundTasks, Query
 from fastapi.responses import RedirectResponse
-from passlib.context import CryptContext
-from sqlalchemy import func
+
 from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import func
+
+from passlib.context import CryptContext
 
 from app.db.database import SessionLocal
-from app.db.models import Alerta, Empresa, Emissao, Escopo, Relatorio, Setor, Usuario
+from app.db.models import Alerta, Empresa, Escopo, Emissao, Relatorio, Usuario, Setor
 from app.etl.extract import extrair_pdf
-from app.etl.load import executar_carga
 from app.etl.transform import transformar_documento
+from app.etl.load import executar_carga
+
 from app.services.alertas import gerar_alertas
 from app.services.consolidacao import consolidar
 from app.services.exportacao import responder_tabela
-from app.services.notificacoes import agendar_notificacoes, enviar_notificacao
 from app.services.painel_publico import nome_relatorio
-
+from app.services.notificacoes import (
+    agendar_notificacoes,
+    enviar_notificacao,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +38,7 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 auth_router = APIRouter(tags=["Autenticação"])
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+MODO_TESTE_UPLOAD = os.getenv("MODO_TESTE_UPLOAD", "false").lower() == "true"
 MAX_TAMANHO_PDF = 100 * 1024 * 1024
 
 
@@ -78,6 +77,19 @@ def administrador_obrigatorio(usuario: Usuario = Depends(usuario_obrigatorio)):
             status_code=403,
             detail="Acesso permitido apenas para administradores",
         )
+    return usuario
+
+
+def permissao_upload(usuario: Usuario = Depends(usuario_obrigatorio)):
+    if MODO_TESTE_UPLOAD:
+        return usuario
+
+    if usuario.perfil != "Administrador":
+        raise HTTPException(
+            status_code=403,
+            detail="Acesso permitido apenas para administradores",
+        )
+
     return usuario
 
 
@@ -184,13 +196,12 @@ def resumo_dashboard(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(usuario_obrigatorio),
 ):
-    # Usa um valor consolidado por empresa, escopo e ano.
+    # Visão consolidada: um valor por empresa, escopo e ano (sem dupla contagem
+    # de abordagens, parcelas ou anos repetidos em relatórios diferentes).
     linhas, _ = consolidar(db)
     por_escopo = {"Escopo 1": 0.0, "Escopo 2": 0.0, "Escopo 3": 0.0}
-
     for linha in linhas:
-        escopo = linha["escopo"]
-        por_escopo[escopo] = por_escopo.get(escopo, 0.0) + linha["valor"]
+        por_escopo[linha["escopo"]] = por_escopo.get(linha["escopo"], 0.0) + linha["valor"]
 
     return {
         "emissoes_totais": sum(por_escopo.values()),
@@ -209,11 +220,8 @@ def grafico_anual(
 ):
     linhas, _ = consolidar(db)
     por_ano = {}
-
     for linha in linhas:
-        ano = linha["ano"]
-        por_ano[ano] = por_ano.get(ano, 0.0) + linha["valor"]
-
+        por_ano[linha["ano"]] = por_ano.get(linha["ano"], 0.0) + linha["valor"]
     anos = sorted(por_ano)
     return {"labels": anos, "valores": [por_ano[ano] for ano in anos]}
 
@@ -225,11 +233,8 @@ def distribuicao_escopos(
 ):
     linhas, _ = consolidar(db)
     por_escopo = {}
-
     for linha in linhas:
-        escopo = linha["escopo"]
-        por_escopo[escopo] = por_escopo.get(escopo, 0.0) + linha["valor"]
-
+        por_escopo[linha["escopo"]] = por_escopo.get(linha["escopo"], 0.0) + linha["valor"]
     nomes = sorted(por_escopo)
     return {"labels": nomes, "valores": [por_escopo[nome] for nome in nomes]}
 
@@ -245,17 +250,11 @@ def listar_empresas(
         .order_by(Empresa.razao_social)
         .all()
     )
-
     linhas, _ = consolidar(db)
     somas = {}
-
     for linha in linhas:
-        dados = somas.setdefault(
-            linha["id_empresa"],
-            {"Escopo 1": 0.0, "Escopo 2": 0.0, "Escopo 3": 0.0},
-        )
-        escopo = linha["escopo"]
-        dados[escopo] = dados.get(escopo, 0.0) + linha["valor"]
+        dados = somas.setdefault(linha["id_empresa"], {"Escopo 1": 0.0, "Escopo 2": 0.0, "Escopo 3": 0.0})
+        dados[linha["escopo"]] = dados.get(linha["escopo"], 0.0) + linha["valor"]
 
     contagem = dict(
         db.query(Relatorio.id_empresa, func.count(Relatorio.id))
@@ -264,12 +263,8 @@ def listar_empresas(
     )
 
     resultado = []
-
     for empresa in empresas:
-        dados = somas.get(
-            empresa.id,
-            {"Escopo 1": 0.0, "Escopo 2": 0.0, "Escopo 3": 0.0},
-        )
+        dados = somas.get(empresa.id, {"Escopo 1": 0.0, "Escopo 2": 0.0, "Escopo 3": 0.0})
         resultado.append(
             {
                 "id": empresa.id,
@@ -394,31 +389,29 @@ def erro_empresa_nao_identificada():
     }
 
 
-@router.get("/relatorios/permissao-upload")
-def consultar_permissao_upload(
-    usuario: Usuario | None = Depends(get_usuario_atual),
-):
-    return {
-        "pode_enviar_relatorio": usuario is not None
-        and usuario.perfil == "Administrador",
-    }
-
-
-# A rota síncrona roda em uma thread separada para que a extração e o OCR
-# possam levar alguns minutos sem travar as demais requisições.
+# Upload síncrono de propósito: o FastAPI executa rotas "def" em thread separada,
+# então a extração/OCR (que pode levar minutos) não trava as demais requisições.
 @router.post("/relatorios/upload")
 def upload_relatorio(
     background_tasks: BackgroundTasks,
     arquivo: UploadFile = File(...),
     nome_empresa: str | None = Form(None),
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(administrador_obrigatorio),
+    usuario: Usuario = Depends(permissao_upload),
 ):
     tamanho_maximo = MAX_TAMANHO_PDF
-    nome_original = (arquivo.filename or "").replace("\\", "/").split("/")[-1]
+
+    nome_original = (
+        (arquivo.filename or "")
+        .replace("\\", "/")
+        .split("/")[-1]
+    )
 
     if not nome_original:
-        raise HTTPException(status_code=400, detail="Selecione um arquivo PDF.")
+        raise HTTPException(
+            status_code=400,
+            detail="Selecione um arquivo PDF.",
+        )
 
     if not nome_original.lower().endswith(".pdf"):
         raise HTTPException(
@@ -429,38 +422,66 @@ def upload_relatorio(
     conteudo = arquivo.file.read(tamanho_maximo + 1)
 
     if not conteudo:
-        raise HTTPException(status_code=400, detail="O arquivo enviado está vazio.")
+        raise HTTPException(
+            status_code=400,
+            detail="O arquivo enviado está vazio.",
+        )
 
     if len(conteudo) > tamanho_maximo:
-        raise HTTPException(status_code=413, detail="O PDF ultrapassa o limite de 100 MB.")
+        raise HTTPException(
+            status_code=413,
+            detail="O PDF ultrapassa o limite de 100 MB.",
+        )
 
     if b"%PDF-" not in conteudo[:1024]:
         raise HTTPException(
             status_code=400,
-            detail="O arquivo enviado não possui uma assinatura PDF válida.",
+            detail=(
+                "O arquivo enviado não possui "
+                "uma assinatura PDF válida."
+            ),
         )
 
-    # Verifica duplicidade antes de executar a extração.
+    # Duplicidade antes da extração: evita minutos de OCR para um PDF já processado.
     hash_md5 = hashlib.md5(conteudo).hexdigest()
 
     if db.query(Relatorio.id).filter(Relatorio.hash_md5 == hash_md5).first():
         raise HTTPException(
             status_code=409,
-            detail="Este PDF já foi enviado e processado anteriormente.",
+            detail=(
+                "Este PDF já foi enviado "
+                "e processado anteriormente."
+            ),
         )
 
     nome_informado = " ".join((nome_empresa or "").split())[:250] or None
 
-    pasta_upload = Path(__file__).resolve().parents[2] / "arquivos" / "uploads"
-    pasta_upload.mkdir(parents=True, exist_ok=True)
+    pasta_upload = (
+        Path(__file__).resolve().parents[2]
+        / "arquivos"
+        / "uploads"
+    )
 
-    nome_seguro = re.sub(r"[^\w.\- ()]", "_", nome_original)
-    caminho = pasta_upload / f"{uuid.uuid4().hex}_{nome_seguro}"
+    pasta_upload.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    nome_seguro = re.sub(
+        r"[^\w.\- ()]",
+        "_",
+        nome_original,
+    )
+
+    caminho = pasta_upload / (
+        f"{uuid.uuid4().hex}_{nome_seguro}"
+    )
 
     carga_concluida = False
 
     try:
         caminho.write_bytes(conteudo)
+
         documento = extrair_pdf(caminho)
 
         documento_transformacao = {
@@ -470,6 +491,7 @@ def upload_relatorio(
         }
 
         if nome_informado:
+            # Nome informado pelo administrador tem precedência sobre a inferência.
             documento_transformacao["nome_empresa"] = nome_informado
 
         analise = transformar_documento(
@@ -480,7 +502,11 @@ def upload_relatorio(
         emissoes = [
             emissao
             for emissao in analise["emissoes"]
-            if emissao.get("escopo") in {"Escopo 1", "Escopo 2", "Escopo 3"}
+            if emissao.get("escopo") in {
+                "Escopo 1",
+                "Escopo 2",
+                "Escopo 3",
+            }
             and emissao.get("ano_referencia") is not None
             and emissao.get("valor_normalizado") is not None
         ]
@@ -507,7 +533,10 @@ def upload_relatorio(
                 detail=erro_empresa_nao_identificada(),
             )
 
-        empresa, empresa_criada = buscar_ou_criar_empresa(db, nome_identificado)
+        empresa, empresa_criada = buscar_ou_criar_empresa(
+            db,
+            nome_identificado,
+        )
 
         for emissao in emissoes:
             emissao["nome_empresa"] = empresa.razao_social
@@ -517,24 +546,35 @@ def upload_relatorio(
 
         db.commit()
 
-        resultado = executar_carga(emissoes, empresa.id)
+        resultado = executar_carga(
+            emissoes,
+            empresa.id,
+        )
 
         if resultado.get("status") != "sucesso":
             raise HTTPException(
                 status_code=422,
-                detail="Não foi possível concluir a carga das emissões.",
+                detail=(
+                    "Não foi possível concluir "
+                    "a carga das emissões."
+                ),
             )
 
         relatorio = (
             db.query(Relatorio)
-            .filter(Relatorio.hash_md5 == hash_md5)
+            .filter(
+                Relatorio.hash_md5 == hash_md5
+            )
             .first()
         )
 
         if relatorio is None:
             raise HTTPException(
                 status_code=500,
-                detail="A carga foi executada, mas o relatório não foi encontrado no banco.",
+                detail=(
+                    "A carga foi executada, mas o relatório "
+                    "não foi encontrado no banco."
+                ),
             )
 
         relatorio.status_processamento = "concluido"
@@ -542,6 +582,7 @@ def upload_relatorio(
         relatorio.caminho_arquivo = str(caminho)
 
         db.commit()
+
         carga_concluida = True
 
         try:
@@ -552,10 +593,15 @@ def upload_relatorio(
             alertas = []
 
         try:
-            notificacao = agendar_notificacoes(relatorio.id)
+            notificacao = agendar_notificacoes(
+                relatorio.id
+            )
 
             for id_log in notificacao["ids"]:
-                background_tasks.add_task(enviar_notificacao, id_log)
+                background_tasks.add_task(
+                    enviar_notificacao,
+                    id_log,
+                )
 
         except Exception:
             logger.exception(
@@ -569,7 +615,9 @@ def upload_relatorio(
             }
 
         return {
-            "mensagem": "Relatório enviado e processado com sucesso.",
+            "mensagem": (
+                "Relatório enviado e processado com sucesso."
+            ),
             "id_relatorio": relatorio.id,
             "id_empresa": empresa.id,
             "empresa": empresa.razao_social,
@@ -603,7 +651,10 @@ def upload_relatorio(
 
         raise HTTPException(
             status_code=500,
-            detail="Ocorreu um erro durante o processamento do PDF. Verifique o terminal da API.",
+            detail=(
+                "Ocorreu um erro durante o processamento "
+                "do PDF. Verifique o terminal da API."
+            ),
         )
 
 
@@ -689,6 +740,7 @@ def listar_emissoes(
                 "valor_normalizado": float(emissao.valor_normalizado or 0),
                 "unidade_normalizada": emissao.unidade_normalizada,
                 "status_validacao": emissao.status_validacao,
+                # True quando o registro entra nos somatórios da visão consolidada.
                 "consolidada": emissao.id in consolidadas,
             }
         )
@@ -702,60 +754,36 @@ def exportar_emissoes(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(usuario_obrigatorio),
 ):
-    """RF10: exporta as emissões, com a origem e a marca de consolidação."""
+    """RF10: exporta todas as emissões carregadas, com a origem e a marca de consolidação."""
     emissoes = (
         db.query(Emissao)
         .options(
             joinedload(Emissao.escopo),
             joinedload(Emissao.linhagem),
-            joinedload(Emissao.relatorio)
-            .joinedload(Relatorio.empresa)
-            .joinedload(Empresa.setor),
+            joinedload(Emissao.relatorio).joinedload(Relatorio.empresa).joinedload(Empresa.setor),
         )
         .order_by(Emissao.id)
         .all()
     )
     _, consolidadas = consolidar(db)
-
     linhas = []
-
-    for emissao in emissoes:
-        empresa = emissao.relatorio.empresa if emissao.relatorio else None
-
-        linhas.append(
-            {
-                "id_emissao": emissao.id,
-                "empresa": empresa.razao_social if empresa else "",
-                "setor": empresa.setor.nome if empresa and empresa.setor else "",
-                "ano": emissao.ano_referencia,
-                "escopo": emissao.escopo.nome if emissao.escopo else "",
-                "categoria": emissao.categoria or "",
-                "valor_original": (
-                    float(emissao.valor_original)
-                    if emissao.valor_original is not None
-                    else None
-                ),
-                "unidade_original": emissao.unidade_original or "",
-                "valor_tco2e": (
-                    float(emissao.valor_normalizado)
-                    if emissao.valor_normalizado is not None
-                    else None
-                ),
-                "consolidada": emissao.id in consolidadas,
-                "relatorio": (
-                    nome_relatorio(emissao.relatorio.nome_arquivo)
-                    if emissao.relatorio
-                    else ""
-                ),
-                "pagina": emissao.linhagem.pagina if emissao.linhagem else None,
-                "trecho": (
-                    emissao.linhagem.trecho_extraido or ""
-                    if emissao.linhagem
-                    else ""
-                ),
-            }
-        )
-
+    for e in emissoes:
+        empresa = e.relatorio.empresa if e.relatorio else None
+        linhas.append({
+            "id_emissao": e.id,
+            "empresa": empresa.razao_social if empresa else "",
+            "setor": empresa.setor.nome if empresa and empresa.setor else "",
+            "ano": e.ano_referencia,
+            "escopo": e.escopo.nome if e.escopo else "",
+            "categoria": e.categoria or "",
+            "valor_original": float(e.valor_original) if e.valor_original is not None else None,
+            "unidade_original": e.unidade_original or "",
+            "valor_tco2e": float(e.valor_normalizado) if e.valor_normalizado is not None else None,
+            "consolidada": e.id in consolidadas,
+            "relatorio": nome_relatorio(e.relatorio.nome_arquivo) if e.relatorio else "",
+            "pagina": e.linhagem.pagina if e.linhagem else None,
+            "trecho": (e.linhagem.trecho_extraido or "") if e.linhagem else "",
+        })
     return responder_tabela(linhas, formato, "emissoes")
 
 
@@ -765,8 +793,8 @@ def listar_setores(
     usuario: Usuario = Depends(usuario_obrigatorio),
 ):
     return [
-        {"id": setor.id, "nome": setor.nome, "codigo": setor.codigo}
-        for setor in db.query(Setor).order_by(Setor.nome).all()
+        {"id": s.id, "nome": s.nome, "codigo": s.codigo}
+        for s in db.query(Setor).order_by(Setor.nome).all()
     ]
 
 
@@ -793,16 +821,13 @@ def analytics_empresas(
 ):
     linhas, _ = consolidar(db)
     totais = {}
-
     for linha in linhas:
         chave = (linha["id_empresa"], linha["empresa"])
         totais[chave] = totais.get(chave, 0.0) + linha["valor"]
 
     return [
         {"id": id_empresa, "empresa": nome, "total": total}
-        for (id_empresa, nome), total in sorted(
-            totais.items(), key=lambda item: item[1], reverse=True
-        )
+        for (id_empresa, nome), total in sorted(totais.items(), key=lambda item: item[1], reverse=True)
     ]
 
 
@@ -813,16 +838,13 @@ def analytics_evolucao_empresas(
 ):
     linhas, _ = consolidar(db)
     totais = {}
-
     for linha in linhas:
         chave = (linha["id_empresa"], linha["empresa"], linha["ano"])
         totais[chave] = totais.get(chave, 0.0) + linha["valor"]
 
     return [
         {"id_empresa": id_empresa, "empresa": nome, "ano": ano, "total": total}
-        for (id_empresa, nome, ano), total in sorted(
-            totais.items(), key=lambda item: (item[0][1], item[0][2])
-        )
+        for (id_empresa, nome, ano), total in sorted(totais.items(), key=lambda item: (item[0][1], item[0][2]))
     ]
 
 
@@ -834,14 +856,11 @@ def analytics_escopos(
     escopos = {escopo.nome: escopo.id for escopo in db.query(Escopo).all()}
     linhas, _ = consolidar(db)
     totais = {}
-
     for linha in linhas:
         chave = (linha["escopo"], linha["ano"])
         totais[chave] = totais.get(chave, 0.0) + linha["valor"]
 
     return [
         {"id_escopo": escopos.get(escopo), "escopo": escopo, "ano": ano, "total": total}
-        for (escopo, ano), total in sorted(
-            totais.items(), key=lambda item: (item[0][1], item[0][0])
-        )
+        for (escopo, ano), total in sorted(totais.items(), key=lambda item: (item[0][1], item[0][0]))
     ]

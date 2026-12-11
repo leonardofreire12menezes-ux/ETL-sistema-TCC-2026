@@ -4,7 +4,7 @@
 # Removidos em 09/11: python-jose/ecdsa (JWT sem uso, 3 vulnerabilidades) e pacotes nunca importados
 # (camelot, tabula, pytesseract, opencv, pandas, plotly).
 alembic==1.20.1
-annotated-doc==0.0.5s
+annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.16.0
 bcrypt==4.3.0

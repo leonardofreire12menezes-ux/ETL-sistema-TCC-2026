@@ -20,45 +20,68 @@ Acompanhe e analise as emissões de carbono das empresas.
 {% endblock %}
 
 {% block content %}
+
 <div class="emissoes" id="paginaEmissoes">
+
     <section
         class="emissoes-filtros"
         aria-label="Filtros de emissões"
     >
+
         <div class="emissoes-filtro">
-            <label for="filtroEmpresa">Empresa</label>
+
+            <label for="filtroEmpresa">
+                Empresa
+            </label>
 
             <div class="emissoes-select">
+
                 <i
                     class="fa-regular fa-building"
                     aria-hidden="true"
                 ></i>
 
                 <select id="filtroEmpresa">
-                    <option value="">Todas as empresas</option>
+                    <option value="">
+                        Todas as empresas
+                    </option>
                 </select>
+
             </div>
+
         </div>
 
         <div class="emissoes-filtro">
-            <label for="filtroAno">Ano de referência</label>
+
+            <label for="filtroAno">
+                Ano de referência
+            </label>
 
             <div class="emissoes-select">
+
                 <i
                     class="fa-regular fa-calendar"
                     aria-hidden="true"
                 ></i>
 
                 <select id="filtroAno">
-                    <option value="">Todos os anos</option>
+                    <option value="">
+                        Todos os anos
+                    </option>
                 </select>
+
             </div>
+
         </div>
 
         <div class="emissoes-filtro">
-            <label for="filtroEscopo">Escopo</label>
+
+            <label for="filtroEscopo">
+                Escopo
+            </label>
 
             <div class="emissoes-select">
+
                 <i
                     class="fa-solid fa-layer-group"
                     aria-hidden="true"
@@ -70,7 +93,9 @@ Acompanhe e analise as emissões de carbono das empresas.
                     <option value="2">Escopo 2</option>
                     <option value="3">Escopo 3</option>
                 </select>
+
             </div>
+
         </div>
 
         <button
@@ -82,122 +107,157 @@ Acompanhe e analise as emissões de carbono das empresas.
                 class="fa-solid fa-sliders"
                 aria-hidden="true"
             ></i>
+
             Aplicar filtros
         </button>
 
         <div class="emissoes-exportar" aria-label="Exportar emissões">
-            <a
-                class="emissoes-filter-btn"
-                href="/api/dashboard/emissoes/exportar?formato=csv"
-                download
-            >
-                <i
-                    class="fa-solid fa-file-csv"
-                    aria-hidden="true"
-                ></i>
+            <a class="emissoes-filter-btn" href="/api/dashboard/emissoes/exportar?formato=csv" download>
+                <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
                 Exportar CSV
             </a>
-
-            <a
-                class="emissoes-filter-btn"
-                href="/api/dashboard/emissoes/exportar?formato=json"
-                download
-            >
-                <i
-                    class="fa-solid fa-file-code"
-                    aria-hidden="true"
-                ></i>
+            <a class="emissoes-filter-btn" href="/api/dashboard/emissoes/exportar?formato=json" download>
+                <i class="fa-solid fa-file-code" aria-hidden="true"></i>
                 JSON
             </a>
         </div>
+
     </section>
 
     <section
         class="emissoes-cards"
         aria-label="Resumo das emissões selecionadas"
     >
+
         <article class="emissao-card emissao-card-total">
+
             <div class="emissao-card-top">
-                <h4>Emissões totais</h4>
+
+                <h4>
+                    Emissões totais
+                </h4>
 
                 <i
                     class="fa-solid fa-earth-americas"
                     aria-hidden="true"
                 ></i>
+
             </div>
 
             <h2 id="totalEmissoes">—</h2>
-            <span>tCO₂e</span>
+
+            <span>
+                tCO₂e
+            </span>
 
             <p class="emissao-card-descricao">
                 Total dos registros selecionados
             </p>
+
         </article>
 
         <article class="emissao-card">
+
             <div class="emissao-card-top">
-                <h4>Escopo 1</h4>
+
+                <h4>
+                    Escopo 1
+                </h4>
 
                 <i
                     class="fa-solid fa-industry"
                     aria-hidden="true"
                 ></i>
+
             </div>
 
             <h2 id="totalEscopo1">—</h2>
-            <span>tCO₂e</span>
+
+            <span>
+                tCO₂e
+            </span>
 
             <p class="emissao-card-descricao">
                 Emissões diretas
             </p>
+
         </article>
 
         <article class="emissao-card">
+
             <div class="emissao-card-top">
-                <h4>Escopo 2</h4>
+
+                <h4>
+                    Escopo 2
+                </h4>
 
                 <i
                     class="fa-solid fa-bolt"
                     aria-hidden="true"
                 ></i>
+
             </div>
 
             <h2 id="totalEscopo2">—</h2>
-            <span>tCO₂e</span>
+
+            <span>
+                tCO₂e
+            </span>
 
             <p class="emissao-card-descricao">
                 Energia adquirida
             </p>
+
         </article>
 
         <article class="emissao-card">
+
             <div class="emissao-card-top">
-                <h4>Escopo 3</h4>
+
+                <h4>
+                    Escopo 3
+                </h4>
 
                 <i
                     class="fa-solid fa-truck"
                     aria-hidden="true"
                 ></i>
+
             </div>
 
             <h2 id="totalEscopo3">—</h2>
-            <span>tCO₂e</span>
+
+            <span>
+                tCO₂e
+            </span>
 
             <p class="emissao-card-descricao">
                 Outras emissões indiretas
             </p>
+
         </article>
+
     </section>
 
     <section
         class="emissoes-charts"
         aria-label="Gráficos das emissões"
     >
+
         <article class="emissoes-chart">
+
             <header class="emissoes-bloco-cabecalho">
+
                 <div>
-                    <h3>Evolução das emissões</h3>
-                    <p>Valores acumulados por ano de referência.</p>
+
+                    <h3>
+                        Evolução das emissões
+                    </h3>
+
+                    <p>
+                        Valores acumulados por ano de referência.
+                    </p>
+
                 </div>
 
                 <span
@@ -206,22 +266,35 @@ Acompanhe e analise as emissões de carbono das empresas.
                 >
                     <i class="fa-solid fa-chart-line"></i>
                 </span>
+
             </header>
 
             <div class="emissoes-chart-canvas">
+
                 <canvas
                     id="graficoEmissoes"
                     role="img"
                     aria-label="Evolução anual das emissões em tCO₂e"
                 ></canvas>
+
             </div>
+
         </article>
 
         <article class="emissoes-chart">
+
             <header class="emissoes-bloco-cabecalho">
+
                 <div>
-                    <h3>Emissões por escopo</h3>
-                    <p>Distribuição dos registros selecionados.</p>
+
+                    <h3>
+                        Emissões por escopo
+                    </h3>
+
+                    <p>
+                        Distribuição dos registros selecionados.
+                    </p>
+
                 </div>
 
                 <span
@@ -230,24 +303,32 @@ Acompanhe e analise as emissões de carbono das empresas.
                 >
                     <i class="fa-solid fa-chart-pie"></i>
                 </span>
+
             </header>
 
             <div class="emissoes-chart-canvas">
+
                 <canvas
                     id="graficoEscopos"
                     role="img"
                     aria-label="Distribuição das emissões entre os escopos"
                 ></canvas>
+
             </div>
+
         </article>
+
     </section>
 
     <section
         class="emissoes-table"
         aria-labelledby="tituloDetalhamento"
     >
+
         <header class="emissoes-section-header">
+
             <div>
+
                 <h3 id="tituloDetalhamento">
                     Detalhamento das emissões
                 </h3>
@@ -255,20 +336,28 @@ Acompanhe e analise as emissões de carbono das empresas.
                 <p>
                     Dados extraídos dos relatórios, conforme os filtros aplicados.
                 </p>
+
             </div>
 
             <span class="emissoes-unidade">
+
                 <i
                     class="fa-solid fa-leaf"
                     aria-hidden="true"
                 ></i>
+
                 Valores em tCO₂e
+
             </span>
+
         </header>
 
         <div class="emissoes-table-container">
+
             <table aria-label="Detalhamento das emissões">
+
                 <thead>
+
                     <tr>
                         <th scope="col">Empresa</th>
                         <th scope="col">Ano</th>
@@ -276,9 +365,11 @@ Acompanhe e analise as emissões de carbono das empresas.
                         <th scope="col">Categoria</th>
                         <th scope="col">Emissões</th>
                     </tr>
+
                 </thead>
 
                 <tbody id="tabelaEmissoes">
+
                     <tr>
                         <td
                             colspan="5"
@@ -288,14 +379,18 @@ Acompanhe e analise as emissões de carbono das empresas.
                             Carregando emissões…
                         </td>
                     </tr>
+
                 </tbody>
+
             </table>
+
         </div>
 
         <nav
             class="emissoes-paginacao"
             aria-label="Paginação das emissões"
         >
+
             <button
                 type="button"
                 class="pagina-btn"
@@ -306,6 +401,7 @@ Acompanhe e analise as emissões de carbono das empresas.
                     class="fa-solid fa-chevron-left"
                     aria-hidden="true"
                 ></i>
+
                 Anterior
             </button>
 
@@ -322,24 +418,31 @@ Acompanhe e analise as emissões de carbono das empresas.
                 disabled
             >
                 Próxima
+
                 <i
                     class="fa-solid fa-chevron-right"
                     aria-hidden="true"
                 ></i>
             </button>
+
         </nav>
+
     </section>
+
 </div>
+
 {% endblock %}
 
 {% block scripts %}
+
 <script
-    src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"
     defer
 ></script>
 
 <script
-    src="{{ url_for('static', path='js/emissoes.js') }}?v=7"
+    src="{{ url_for('static', path='js/emissoes.js') }}?v=6"
     defer
 ></script>
+
 {% endblock %}

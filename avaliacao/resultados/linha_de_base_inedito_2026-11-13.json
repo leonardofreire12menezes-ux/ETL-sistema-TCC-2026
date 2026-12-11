@@ -1,0 +1,77 @@
+[
+ {
+  "arquivo": "Relato_Integrado_2025_Grupo_Boticario_02.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 215,
+  "tempo_s": 64.0,
+  "empresa": "PricewaterhouseCoopers Auditores Independentes Ltda",
+  "empresa_ok": false,
+  "pendentes": 24,
+  "escopo_1": {
+   "esperado": 4524.83,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_2": {
+   "esperado": 3109.99,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_3": {
+   "esperado": 231378.67,
+   "obtido": 93995.42,
+   "status": "errado"
+  }
+ },
+ {
+  "arquivo": "Relatório de Sustentabilidade 2025.pdf",
+  "conjunto": "inedito",
+  "estrato": "tabela sem linhas",
+  "paginas": 114,
+  "tempo_s": 31.6,
+  "empresa": "E PARTICIPAÇÕES S.A",
+  "empresa_ok": false,
+  "pendentes": 9,
+  "escopo_1": {
+   "esperado": 3093.98,
+   "obtido": null,
+   "status": "nao_extraido"
+  },
+  "escopo_2": {
+   "esperado": 4381.11,
+   "obtido": 4381.11,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 9350.96,
+   "obtido": null,
+   "status": "nao_extraido"
+  }
+ },
+ {
+  "arquivo": "Relatório de sustentabilidade.pdf",
+  "conjunto": "inedito",
+  "estrato": "controle (sem divulgação)",
+  "paginas": 102,
+  "tempo_s": 11.0,
+  "empresa": "Não identificada",
+  "empresa_ok": false,
+  "pendentes": 0,
+  "escopo_1": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_2": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_3": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  }
+ }
+]

@@ -7,7 +7,7 @@
 
     <title>EmissãoCO2 - Gestão de Emissões ESG</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', path='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/home.css') }}?v=2">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
@@ -48,6 +48,14 @@
             </nav>
 
             <div class="home-actions">
+
+                <!-- Só aparece quando o menu some (telas estreitas): a consulta pública vem primeiro. -->
+                <a
+                    href="/consulta"
+                    class="btn-consultar"
+                >
+                    Consultar
+                </a>
 
                 <a
                     href="/login"
@@ -153,7 +161,7 @@
                             </div>
 
                             <div class="window-title">
-                                Carbon Dashboard
+                                Consulta pública
                             </div>
 
                         </div>
@@ -167,23 +175,23 @@
                                 </div>
 
                                 <div class="mock-menu active">
-                                    <i class="fa-solid fa-chart-line"></i>
-                                    Dashboard
-                                </div>
-
-                                <div class="mock-menu">
                                     <i class="fa-solid fa-building"></i>
                                     Empresas
                                 </div>
 
                                 <div class="mock-menu">
-                                    <i class="fa-solid fa-leaf"></i>
-                                    Emissões
+                                    <i class="fa-solid fa-chart-column"></i>
+                                    Evolução
                                 </div>
 
                                 <div class="mock-menu">
-                                    <i class="fa-solid fa-chart-pie"></i>
-                                    Analytics
+                                    <i class="fa-regular fa-file-pdf"></i>
+                                    Fontes
+                                </div>
+
+                                <div class="mock-menu">
+                                    <i class="fa-solid fa-download"></i>
+                                    Dados abertos
                                 </div>
 
                             </div>
@@ -193,12 +201,8 @@
 
                                 <div class="mock-header">
                                     <div>
-                                        <strong>Dashboard</strong>
-                                        <small>Visão geral das emissões</small>
-                                    </div>
-
-                                    <div class="mock-avatar">
-                                        L
+                                        <strong>Caixa Econômica Federal</strong>
+                                        <small>Inventário de GEE · ano de 2025 · tCO₂e</small>
                                     </div>
                                 </div>
 
@@ -206,21 +210,21 @@
                                 <div class="mock-cards">
 
                                     <div class="mock-card">
-                                        <small>Emissões Totais</small>
-                                        <strong>12.480</strong>
-                                        <span>tCO₂e</span>
-                                    </div>
-
-                                    <div class="mock-card">
                                         <small>Escopo 1</small>
-                                        <strong>4.280</strong>
-                                        <span>tCO₂e</span>
+                                        <strong>71.327</strong>
+                                        <span class="mock-fonte"><i class="fa-regular fa-file-pdf"></i> p. 7</span>
                                     </div>
 
                                     <div class="mock-card">
                                         <small>Escopo 2</small>
-                                        <strong>3.160</strong>
-                                        <span>tCO₂e</span>
+                                        <strong>22.872</strong>
+                                        <span class="mock-fonte"><i class="fa-regular fa-file-pdf"></i> p. 7</span>
+                                    </div>
+
+                                    <div class="mock-card">
+                                        <small>Escopo 3</small>
+                                        <strong>35.831</strong>
+                                        <span class="mock-fonte"><i class="fa-regular fa-file-pdf"></i> p. 7</span>
                                     </div>
 
                                 </div>
@@ -229,20 +233,48 @@
                                 <div class="mock-chart">
 
                                     <div class="mock-chart-title">
-                                        Evolução das Emissões
+                                        Comparação 2023 × 2025
+                                        <span class="mock-legenda">
+                                            <span><i class="cor-2023"></i>2023</span>
+                                            <span><i class="cor-2025"></i>2025</span>
+                                        </span>
                                     </div>
 
-                                    <div class="chart-lines">
+                                    <!-- Valores reais (tCO₂e) dos relatórios da Caixa de 2023 e 2025; altura proporcional ao maior valor (71.327). -->
+                                    <div class="mock-barras" role="img" aria-label="Exemplo: emissões da Caixa por escopo em 2023 e 2025">
 
-                                        <span class="line line-1"></span>
-                                        <span class="line line-2"></span>
-                                        <span class="line line-3"></span>
-                                        <span class="line line-4"></span>
-                                        <span class="line line-5"></span>
+                                        <div class="mock-grupo">
+                                            <div class="mock-par">
+                                                <span class="barra b-2023" style="height: 60%"></span>
+                                                <span class="barra b-2025" style="height: 100%"></span>
+                                            </div>
+                                            <small>Escopo 1</small>
+                                        </div>
+
+                                        <div class="mock-grupo">
+                                            <div class="mock-par">
+                                                <span class="barra b-2023" style="height: 27%"></span>
+                                                <span class="barra b-2025" style="height: 32%"></span>
+                                            </div>
+                                            <small>Escopo 2</small>
+                                        </div>
+
+                                        <div class="mock-grupo">
+                                            <div class="mock-par">
+                                                <span class="barra b-2023" style="height: 34%"></span>
+                                                <span class="barra b-2025" style="height: 50%"></span>
+                                            </div>
+                                            <small>Escopo 3</small>
+                                        </div>
 
                                     </div>
 
                                 </div>
+
+                                <p class="mock-nota">
+                                    Exemplo com dados reais do relatório da Caixa.
+                                    Cada valor leva à página de onde foi lido.
+                                </p>
 
                             </div>
 

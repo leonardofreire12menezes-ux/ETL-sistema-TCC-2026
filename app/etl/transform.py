@@ -10,6 +10,7 @@ PDFs com várias organizações não carregam subsidiárias no id_empresa princi
 from __future__ import annotations
 
 import logging
+import os
 import math
 import re
 import unicodedata
@@ -19,20 +20,26 @@ from decimal import Decimal
 
 logger = logging.getLogger(__name__)
 NUMERO = r"(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)"
-UNIDADE_BASE = r"(?:(?:kg|kt|Mt|Gg|t)\s*CO\s*[2₂]\s*(?:eq|e)?|(?:milh(?:[oõ]es|[aã]o)\s+de\s+|mil\s+)?toneladas?(?:\s+m[eé]tricas?)?\s+de\s+(?:CO\s*[2₂]\s*(?:equivalente|eq|e)?|di[oó]xido\s+de\s+carbono\s+equivalente))"
+UNIDADE_BASE = r"(?:(?:kg|kt|Mt|Gg|ton|t)\s*C[O0]\s*[2₂]\s*(?:[-‑]\s*)?(?:eq|e)?|(?:mil?h(?:[oõ]es|[aã]o)\s+de\s+|mil\s+)?toneladas?(?:\s+m[eé]tricas?)?\s+de\s+(?:CO\s*[2₂]\s*(?:equivalente|eq|e)?|di[oó]xido\s+de\s+carbono\s+equivalente))"
 # Magnitude pode anteceder a sigla ou a unidade por extenso, em PT/EN.
-UNIDADE = (r"(?:(?:milh(?:[oõ]es|[aã]o)|mil|million|thousand)\s+(?:de\s+)?(?:t\s*CO\s*[2₂]\s*(?:eq|e)?|(?:metric\s+)?ton(?:ne)?s?(?:\s+of)?\s+CO\s*[2₂]\s*(?:eq|e)?)|"
+UNIDADE = (r"(?:(?:mil?h(?:[oõ]es|[aã]o)|mil|million|thousand)\s+(?:de\s+)?(?:t\s*CO\s*[2₂]\s*(?:eq|e)?|(?:metric\s+)?ton(?:ne)?s?(?:\s+of)?\s+CO\s*[2₂]\s*(?:eq|e)?)|"
            r"(?:metric\s+)?ton(?:ne)?s?(?:\s+of)?\s+CO\s*[2₂]\s*(?:eq|e)|" + UNIDADE_BASE + r")")
 PADRAO_VALOR_UNIDADE = re.compile(r"(?<![\w.,+\-−])(?P<numero>" + NUMERO + r")(?![\d.,])\s*(?:de\s+)?(?P<unidade>" + UNIDADE + r")(?![A-Za-zÀ-ÿ])", re.I)
 PADRAO_UNIDADE = re.compile(UNIDADE, re.I)
 PADRAO_NUMERO = re.compile(r"(?<![\w.,+\-−])(?P<numero>" + NUMERO + r")(?![\w.,])")
-PADRAO_ESCOPO = re.compile(r"\b(?:escopos?|scopes?)\s*0?([123])(?!\d)", re.I)
-PADRAO_MENCAO_ESCOPO = re.compile(r"\b(?:escopos?|scopes?)\s*0?([123])(?!\d)((?:\s*(?:,|e|and|&|/|\+)\s*(?:(?:escopos?|scopes?)\s*)?0?[123](?!\d))*)", re.I)
+# Nome do escopo em PT/EN/ES e o código GRI equivalente (305-1, 305-2 e 305-3 são os Escopos 1, 2 e 3).
+# "Alcance" só com inicial maiúscula e sem quantidade logo depois: em português "alcance de 2 milhões" é audiência.
+ROTULO_ESCOPO = (r"(?:escopos?|scopes?|GRI\s*305\s*[-‑]|(?:emisiones|emiss[oõ]es)\s+de\s+alcances?|"
+                 r"(?-i:A)lcances?(?=\s*0?[123](?![\d.,])(?!\s*(?:mil|milh|bilh|%))))")
+PADRAO_ESCOPO = re.compile(r"\b" + ROTULO_ESCOPO + r"\s*0?([123])(?!\d)", re.I)
+PADRAO_MENCAO_ESCOPO = re.compile(r"\b" + ROTULO_ESCOPO + r"\s*0?([123])(?!\d)((?:\s*(?:,|e|and|y|&|/|\+)\s*(?:" + ROTULO_ESCOPO + r"\s*)?0?[123](?!\d))*)", re.I)
 PADRAO_ANO = re.compile(r"(?<![\d.,])(?:19|20)\d{2}(?!\d|[.,]\d)")
 # Compensações, remoções, créditos e CO2 biogênico não são emissões dos Escopos 1-3
 # (o GHG Protocol reporta o CO2 biogênico separadamente).
-EXCLUIDO = re.compile(r"\b(?:evitad\w*|avoided|compens\w*|neutraliz\w*|offsets?|removidas?|remocoes|sequestro|carbon removal|retirements|creditos? de carbono|carbon credits?|biogen\w*)\b")
+EXCLUIDO = re.compile(r"\b(?:evitad\w*|reducoes provenientes|reducoes de emissoes|hcfc-?\d+|hfc-?\d+|escopo 1 provenientes de|evitou|evitar|evitamos|bens\s+de\s+capital|bens\s+e\s+servicos\s+comprados|capital\s+goods|purchased\s+goods|avoided|compens\w*|neutraliz\w*|neutras?|biomassa|offsets?|removidas?|remocoes|sequestro|carbon removal|retirements|creditos? de carbono|carbon credits?|biogen\w*)\b")
 META = re.compile(r"\b(?:metas?|targets?|goals?|objetivos?|compromisso|reduzir|reduzir[áa]|ate 20\d\d|emitir ate|emitir no maximo|limite de emissoes)\b")
+TABELA_REDUCAO = re.compile(r"\b(?:reducao|reducoes|reduccion|reducciones) de (?:emissoes|emisiones)\b|\bemissions? reductions?\b")
+CONTEXTO_GEE = re.compile(r"\b(?:gee|ghg|gei|gases? de efeito estufa|greenhouse gas|gases de efecto invernadero)\b")
 BASELINE = re.compile(r"\bbaseline\b|\blinha de base\b|\bano[ -]base\b")
 # Qualquer "tCO2e/..." ou "tCO2e por <grandeza>" é intensidade (por MWh, por dólar faturado,
 # por colaborador...). "por controle operacional/participação" descreve abordagem, não divisor.
@@ -51,7 +58,9 @@ def limpar_texto(texto: str) -> str:
     # transformaria em dígitos colados ao valor ou à unidade ("tCO2e⁴" -> "tCO2e4").
     # Subscritos são preservados pelo NFKC: CO₂ -> CO2.
     texto=(texto or "").translate(_SOBRESCRITOS)
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", texto).replace("\u00ad", "")).strip()
+    t=re.sub(r"\s+", " ", unicodedata.normalize("NFKC", texto).replace("\u00ad", "")).strip()
+    # Nota de rodape como digito comum colado ao parentese da unidade: "(... CO2eq)15 0.483".
+    return re.sub(r"(?i)(co\s*2\s*e(?:q|quivalente)?\s*\))\d{1,2}(?=\s+\d)", r"\1", t)
 
 
 def normalizar_numero(numero: str, formato: str | None = None):
@@ -84,13 +93,36 @@ def normalizar_numero(numero: str, formato: str | None = None):
         return None
 
 
+def formato_numero_documento(texto: str) -> str | None:
+    """Detecta relatórios com números no padrão inglês (1,234.5), contando o documento inteiro.
+
+    Um número isolado como '2,345' é ambíguo; o documento não é. Só devolve 'en' com evidência
+    clara; nos demais casos devolve None e vale a regra padrão (vírgula decimal, ponto de milhar).
+    """
+    fora=r"(?<![\d.,])"; fim=r"(?![\d.,]\d)"
+    en_forte=len(re.findall(fora+r"\d{1,3}(?:,\d{3})+\.\d+"+fim,texto))
+    br_forte=len(re.findall(fora+r"\d{1,3}(?:\.\d{3})+,\d+"+fim,texto))
+    # Milhar nunca começa com zero: '0,385' é decimal brasileiro, e '0.385' decimal inglês.
+    en_milhar=len(re.findall(fora+r"[1-9]\d{0,2}(?:,\d{3})+(?![\d.,])",texto))
+    br_milhar=len(re.findall(fora+r"[1-9]\d{0,2}(?:\.\d{3})+(?![\d.,])",texto))
+    br_decimal=len(re.findall(fora+r"\d+,\d{1,2}(?![\d.,])",texto))
+    br_zero=len(re.findall(fora+r"0,\d+(?![\d.,])",texto))
+    en_zero=len(re.findall(fora+r"0\.\d+(?![\d.,])",texto))
+    en=3*en_forte+en_milhar+en_zero
+    br=3*br_forte+br_milhar+br_decimal+br_zero
+    return "en" if en>=3 and en>2*br else None
+
+
 def normalizar_unidade(valor: float, unidade: str):
     original=(unidade or "").strip().replace(" ", "")
-    if original.startswith("mt"):
+    if original.startswith(("mt","MT")):
         raise ValueError("Sigla mt ambígua: confirme se representa metric tonnes antes da conversão; Mt representa megatoneladas.")
     u = normalizar_texto(unidade).replace(" ", "").replace("₂", "2")
-    if "milhoes" in u or "milhao" in u or "million" in u or u.startswith("mt"):
+    # 'mihões' (erro de digitação comum em relatórios) também é milhão.
+    if re.search(r"mil?ho(?:es)?|milhao|mihao|million",u) or original.startswith("Mt"):
         fator = 1_000_000
+        # "4.005 milhoes de t" e decimal (4,005 Mt): como milhar daria >1 Gt, inviavel para uma empresa.
+        if 1000<=valor<10000 and float(valor).is_integer():valor=valor/1000
     elif u.startswith(("kt", "gg")) or u.startswith("mil") or u.startswith("thousand"):
         fator = 1000
     elif u.startswith("kg"):
@@ -369,6 +401,9 @@ def encontrar_ano_documento(texto: str, nome_arquivo=""):
     if fiscal:return int(fiscal.group(1))
     anos_iniciais=set(PADRAO_ANO.findall(texto[:800]))
     if len(anos_iniciais)==1:return int(next(iter(anos_iniciais)))
+    # Título da capa ("Inventário de Emissões de GEE – 2024 – Empresa X") vence "ano-base" de metas.
+    titulo=re.search(r"^\W*(?:invent[aá]rio|relat[oó]rio)[^\d]{0,90}?\b((?:19|20)\d{2})\b",texto[:300],re.I)
+    if titulo:return int(titulo.group(1))
     for fonte in (nome_arquivo, inicio):
         m = re.search(r"(?:exerc[ií]cio|ano[ -]base|ano de refer[eê]ncia|ano inventariado)\s*[:\-]?\s*((?:19|20)\d{2})", fonte, re.I)
         if m:
@@ -443,7 +478,7 @@ def _resto_escopo(rotulo):
     """Texto que segue o 'Escopo N' no rótulo: 'Escopo 3 – Emissões financiadas', 'Escopo 3: (01) Compra…'."""
     # Só há categoria com separador explícito logo após o escopo (":", "-", "–", "—" ou "(").
     # "Escopo 3 no Brasil", "(Escopo 2) com base na…" e "Escopo 2 totalizaram" são total.
-    m=re.search(r"(?:escopos?|scopes?)\s*0?[123](?!\d)\s*(?:[:\-–—]\s*|(?=\())(.*)$",rotulo,re.I)
+    m=re.search(r"(?:escopos?|scopes?|alcances?)\s*0?[123](?!\d)\s*(?:[:\-–—]\s*|(?=\())(.*)$",rotulo,re.I)
     if not m:return ""
     resto=limpar_texto(m.group(1)).strip(" |:;,.-–—")
     p=re.match(r"\(([^)]*)\)?\s*(.*)$",resto)
@@ -509,14 +544,15 @@ def _precisao_publicada(numero, unidade, formato=None):
     except ValueError:return None
 
 
-def _novo(ctx,pagina,caixa,escopo,ano,numero,unidade,rotulo,metodo,tipo,evidencias,motivos=None):
+def _novo(ctx,pagina,caixa,escopo,ano,numero,unidade,rotulo,metodo,tipo,evidencias,motivos=None,contexto_gee=False):
     valor=normalizar_numero(numero,ctx.get("formato_numero"))
     motivos=list(motivos or [])
     if valor is None:motivos.append("Número inválido.")
     if ano is None:motivos.append("Ano de referência não identificado.")
     if escopo is None:motivos.append("Escopo não identificado com segurança.")
     if not unidade:motivos.append("Unidade não identificada com segurança.")
-    if unidade and re.search(r"CO\s*[2₂]\s*$",unidade,re.I):
+    # 'toneladas de CO2' sob um título 'Emissões de GEE' é CO2 equivalente (todos os gases).
+    if unidade and re.search(r"CO\s*[2₂]\s*$",unidade,re.I) and not contexto_gee:
         motivos.append("Valor expresso apenas em CO2: confirmar equivalência em CO2e e natureza do indicador.")
     try:
         normalizado,unidade_normalizada=(normalizar_unidade(valor,unidade) if valor is not None and unidade else (None,None))
@@ -543,26 +579,53 @@ def _novo(ctx,pagina,caixa,escopo,ano,numero,unidade,rotulo,metodo,tipo,evidenci
     return item
 
 
+def _ano_celula(texto):
+    """Ano de um cabeçalho de coluna, aceitando chamada de nota: '2025', '2025¹', '2025*', '2025(a)'."""
+    m=re.fullmatch(r"((?:19|20)\d{2})(?:[*¹²³⁴⁵⁶⁷⁸⁹⁰†‡]+|\([a-z0-9]\))?",(texto or "").strip())
+    if not m:
+        # Nota de rodapé sobrescrita extraída como dígito comum: '2024³' -> '20243'.
+        m=re.fullmatch(r"(20[0-4]\d)[1-9]",(texto or "").strip())
+    return int(m.group(1)) if m else None
+
+
+def _anos_de_cabecalho(palavras, h):
+    """Anos que são cabeçalho de coluna, e não parte de um rótulo como 'Meta 2030' ou 'Base 2019'."""
+    ordenadas=sorted(palavras,key=lambda v:v["x0"])
+    anos=[]
+    for i,v in enumerate(ordenadas):
+        if _ano_celula(v["texto"]) is None:continue
+        anterior=ordenadas[i-1] if i else None
+        if (anterior and v["x0"]-anterior["x1"]<h*0.9
+                and re.fullmatch(r"\(?(?:metas?|targets?|objetivos?|compromissos?|base|baseline|ano[- ]?base|"
+                                 r"linha|at[eé]|by|sbti|net[- ]?zero|horizonte)[:\-–]?",
+                                 normalizar_texto(anterior["texto"]))):
+            continue
+        anos.append(v)
+    return anos
+
+
 def _anos_coluna(linhas, linha, caixa, x_rotulo, x_max=None):
     h=max(1,linha["y1"]-linha["y0"])
     candidatos=[]
     for anterior in linhas:
         gap=linha["y0"]-anterior["y1"]
         if gap < -1 or gap>h*100:continue
-        for a,b,w in anterior.get("spans",[]):
-            if not re.fullmatch(r"(?:19|20)\d{2}",w["texto"]):continue
-            # Cabeçalho de ano: não usa anos de frases corridas.
-            anos_da_linha=[v for v in anterior["palavras"]
-                           if re.fullmatch(r"(?:19|20)\d{2}",v["texto"])
-                           and v["x0"]>=x_rotulo and (x_max is None or v["x0"]<=x_max+h*0.7)]
-            if not anos_da_linha:continue
-            inicio_anos=min(v["x0"] for v in anos_da_linha)
-            vizinhos=[v for v in anterior["palavras"]
-                      if abs((v["y0"]+v["y1"])/2-(w["y0"]+w["y1"])/2)<h/2
-                      and v["x0"]>=inicio_anos-h/2 and (x_max is None or v["x0"]<=x_max+h*0.7)]
-            if any(re.search(r"[A-Za-zÀ-ÿ]",v["texto"]) for v in vizinhos):continue
+        dentro=[v for v in anterior.get("palavras",[])
+                if v["x0"]>=x_rotulo and (x_max is None or v["x0"]<=x_max+h*0.7)]
+        anos_da_linha=_anos_de_cabecalho(dentro,h)
+        if not anos_da_linha:continue
+        # Cabeçalho de ano: não usa anos de frases corridas. Texto entre os anos indica prosa;
+        # texto antes ou depois do bloco de anos ('Variação %', 'Meta 2030') é outra coluna.
+        inicio_anos=min(v["x0"] for v in anos_da_linha)
+        fim_anos=max(v["x1"] for v in anos_da_linha)
+        entre=[v for v in dentro if v["x0"]>=inicio_anos-h/2 and v["x1"]<=fim_anos+h/2
+               and v not in anos_da_linha]
+        # A unidade repetida em cada coluna ('2023 (tCO2e)  2024 (tCO2e)') não é prosa.
+        resto=PADRAO_UNIDADE.sub(" "," ".join(limpar_texto(v["texto"]) for v in entre))
+        if re.search(r"[A-Za-zÀ-ÿ]",resto):continue
+        for w in anos_da_linha:
             distancia=min(abs(w["x1"]-caixa["x1"]),abs((w["x0"]+w["x1"]-caixa["x0"]-caixa["x1"])/2))
-            if distancia<=h*3.5:candidatos.append((gap,distancia,int(w["texto"])))
+            if distancia<=h*3.5:candidatos.append((gap,distancia,_ano_celula(w["texto"])))
     if not candidatos:return None
     mais_proximo=min(c[0] for c in candidatos)
     candidatos=[c for c in candidatos if c[0]<=mais_proximo+h]
@@ -590,7 +653,7 @@ def _unidade_proxima(linhas,linha,x0,x1):
                 box=_caixa_match(local,um.start(),um.end())
                 tamanho=max(1,box["y1"]-box["y0"])
                 magnitudes=[w for l in linhas for w in l.get("palavras",[])
-                    if re.fullmatch(r"milh(?:[oõ]es|[aã]o)|mil|million|thousand",w["texto"],re.I)
+                    if re.fullmatch(r"mil?h(?:[oõ]es|[aã]o)|mil|million|thousand",w["texto"],re.I)
                     and -1<=box["x0"]-w["x1"]<=tamanho*4
                     and abs((w["y0"]+w["y1"]-box["y0"]-box["y1"])/2)<=tamanho*1.5]
                 if magnitudes:
@@ -616,6 +679,44 @@ def _metodo_coluna(linhas,linha,caixa):
     return min(candidatos,key=lambda c:c[0])[1] if candidatos else None
 
 
+_CONTINUA=re.compile(r"(?:no|na|nos|nas|de|do|da|dos|das|em|e|ao|à|a|o|com|para|por|pela|pelo|of|in|the|and|from|de la|del|y)")
+
+
+def _rotulo_continuado(linhas, ws_ancora, ancora, h):
+    """Rótulo em duas linhas com os valores na primeira e o escopo na segunda.
+
+    Ex.: 'Emissões indiretas provenientes da   3.532,72   3.109,99'
+         'aquisição de energia (Escopo 2)'
+    Só junta quando a primeira linha claramente continua (termina em preposição/artigo ou a
+    segunda começa em minúscula) e não cita escopo. Os números mantêm as coordenadas originais;
+    as palavras do rótulo são reposicionadas antes do primeiro valor só para compor a linha.
+    """
+    rotulo_baixo=sorted(ws_ancora,key=lambda w:w["x0"])
+    x_ini=rotulo_baixo[0]["x0"]
+    for outra in sorted(linhas,key=lambda l:l["y0"],reverse=True):
+        gap=ancora["y0"]-outra["y1"]
+        if outra["y0"]>=ancora["y0"] or gap<-h*0.3:continue
+        if gap>h*1.2:break
+        cima=sorted((w for w in outra.get("palavras",[]) if w["x1"]>=x_ini-h),key=lambda w:w["x0"])
+        if not cima or PADRAO_ESCOPO.search(" ".join(w["texto"] for w in cima)):return None
+        numeros=[w for w in cima if _CELULA_NUMERICA.match(limpar_texto(w["texto"])) and w["x0"]>rotulo_baixo[-1]["x1"]+h]
+        rotulo_cima=[w for w in cima if numeros and w["x1"]<=numeros[0]["x0"]]
+        if not numeros or not rotulo_cima:return None
+        continua=(_CONTINUA.fullmatch(normalizar_texto(rotulo_cima[-1]["texto"]))
+                  or re.match(r"[a-zà-ÿ]",rotulo_baixo[0]["texto"]))
+        if not continua:return None
+        rotulo=rotulo_cima+rotulo_baixo
+        largura=sum(w["x1"]-w["x0"]+2 for w in rotulo)
+        x=numeros[0]["x0"]-largura-h
+        copiados=[]
+        for w in rotulo:
+            tam=w["x1"]-w["x0"]
+            copiados.append({**w,"herdado":True,"x0":x,"x1":x+tam,"y0":outra["y0"],"y1":outra["y1"]})
+            x+=tam+2
+        return copiados+[w for w in cima if w["x0"]>=numeros[0]["x0"]]
+    return None
+
+
 def _linhas_ancoradas(linhas):
     """A linha do escopo é a referência: outros painéis não mudam seu eixo Y."""
     palavras=[w for l in linhas for w in l.get("palavras",[])]
@@ -627,8 +728,77 @@ def _linhas_ancoradas(linhas):
             h=max(1,ancora["y1"]-ancora["y0"])
             ws=[w for w in palavras if abs((w["y0"]+w["y1"])/2-cy)<=h*0.55]
             ws=_painel_da_ancora(ws,ancora,h)
+            if ws and not any(_CELULA_NUMERICA.match(limpar_texto(w["texto"])) and w["x0"]>ancora["x1"] for w in ws):
+                juntada=_rotulo_continuado(linhas,ws,ancora,h)
+                if juntada:ws=juntada
             if ws:resultado.append(_montar_linha(ws))
     resultado.extend(_linhas_herdadas(linhas))
+    resultado.extend(_linhas_total_herdadas(linhas))
+    return resultado
+
+
+def _escopos_do_titulo(texto):
+    """Escopos citados num título; o nome explícito ('Scope 2') prevalece sobre o código GRI,
+    porque relatórios trocam o código por engano ('Scope 2 … (GRI 305-3)')."""
+    sem_gri=re.sub(r"GRI\s*305\s*[-‑]\s*\d",r" ",texto,flags=re.I)
+    return _escopos(sem_gri) or _escopos(texto)
+
+
+def _linhas_total_herdadas(linhas):
+    """Linha 'Total' cujo escopo está só no título da tabela.
+
+    Ex.: título 'Direct greenhouse gas emissions (Scope 1) (tCO2e)', linhas por gás
+    (CO2, CH4, N2O…) e, no fim, 'Total  43,438  45,144  43,401'. Sobe pelo mesmo painel até o
+    título (linha com um único escopo e sem valores); para em outro 'Total', em uma linha de
+    valores com escopo próprio ou em um espaço vertical grande (fim da tabela).
+    A linha devolvida junta o título aos valores, que mantêm as coordenadas originais.
+    """
+    resultado=[]
+    for linha in linhas:
+        ws=sorted(linha.get("palavras",[]),key=lambda w:w["x0"])
+        if not ws or PADRAO_ESCOPO.search(linha["texto"]):continue
+        h=max(1,median(w["y1"]-w["y0"] for w in ws))
+        # 'Total' pode vir depois de texto de outra coluna na mesma altura, e uma linha pode ter
+        # dois 'Total' (tabelas lado a lado). Cada um vai do 'Total' até o último número antes de
+        # o texto recomeçar.
+        segmentos=[]
+        for i,w in enumerate(ws):
+            if normalizar_texto(w["texto"])!="total" or (i and w["x0"]-ws[i-1]["x1"]<=h*2):continue
+            seg=[w]
+            for v in ws[i+1:]:
+                if (any(_CELULA_NUMERICA.match(limpar_texto(s["texto"])) for s in seg)
+                        and not _CELULA_NUMERICA.match(limpar_texto(v["texto"]))):break
+                seg.append(v)
+            segmentos.append(seg)
+        for painel in segmentos:
+            texto=" ".join(limpar_texto(w["texto"]) for w in painel)
+            if not PADRAO_NUMERO.search(texto) or re.search(r"\bintensi|\bpor\b|/",normalizar_texto(texto)):continue
+            x0=painel[0]["x0"];x1=painel[-1]["x1"]
+            titulo=None;limite_y=linha["y0"]
+            for outra in sorted((l for l in linhas if l["y1"]<=linha["y0"]+1 and l is not linha),
+                                key=lambda l:l["y0"],reverse=True):
+                if limite_y-outra["y1"]>h*4:break
+                cab=[w for w in outra.get("palavras",[]) if w["x1"]>=x0-h and w["x0"]<=x1]
+                if not cab:continue
+                limite_y=outra["y0"]
+                texto_cab=" ".join(limpar_texto(w["texto"]) for w in cab)
+                if re.match(r"\s*total\b",texto_cab,re.I):break
+                if PADRAO_ESCOPO.search(texto_cab):
+                    escopos=_escopos_do_titulo(texto_cab)
+                    if len(escopos)==1 and not re.search(r"\d{2,}[.,]\d",texto_cab):titulo=cab
+                    break
+            if not titulo:continue
+            # Só o rótulo do escopo e a abordagem; códigos GRI ficam de fora para não somar escopos.
+            titulo=[w for w in titulo if not re.fullmatch(r"\(?(?:GRI|305-\d\)?)",limpar_texto(w["texto"]),re.I)]
+            y0,y1=painel[0]["y0"],painel[0]["y1"]
+            largura=sum(w["x1"]-w["x0"]+2 for w in titulo)
+            x=x0-largura-h*0.5
+            copiados=[]
+            for w in sorted(titulo,key=lambda w:w["x0"]):
+                tam=w["x1"]-w["x0"]
+                copiados.append({**w,"herdado":True,"x0":x,"x1":x+tam,"y0":y0,"y1":y1})
+                x+=tam+2
+            resultado.append(_montar_linha(copiados+painel))
     return resultado
 
 
@@ -675,7 +845,7 @@ def _linhas_herdadas(linhas):
             copiados=[]
             for w in sorted(cabecalho,key=lambda w:w["x0"]):
                 tam=w["x1"]-w["x0"]
-                copiados.append({**w,"x0":x,"x1":x+tam,"y0":y0,"y1":y1})
+                copiados.append({**w,"herdado":True,"x0":x,"x1":x+tam,"y0":y0,"y1":y1})
                 x+=tam+2
             resultado.append(_montar_linha(copiados+painel))
     return resultado
@@ -714,8 +884,9 @@ def _titulo_tabela(linhas, linha, x_min):
         for anterior in acima[i+1:]:
             if l["y0"]-anterior["y1"]>h*2.5:break
             palavras_titulo=[w["texto"] for w in anterior.get("palavras",[]) if w["x1"]>=x_min-h]
-            # Título de tabela é curto; parágrafo de texto corrido não entra.
-            if len(palavras_titulo)>12:break
+            # Título de tabela é curto; parágrafo de texto corrido não entra. Linha sem nada neste
+            # painel (só texto de outra coluna da página) também encerra o título.
+            if not palavras_titulo or len(palavras_titulo)>12:break
             partes.append(" ".join(palavras_titulo))
             l=anterior
         return " ".join(reversed(partes))
@@ -725,6 +896,12 @@ def _titulo_tabela(linhas, linha, x_min):
 _CELULA_NUMERICA=re.compile(r"^(?:"+NUMERO+r"|[-–—]|n/?d|n\.?a\.?)$",re.I)
 
 
+def _numero_do_rotulo(ws, i):
+    """O '1' de 'Escopo 1' (ou de 'Scope 1', 'Alcance 1', 'GRI 305-1') é parte do rótulo, não uma célula."""
+    return i>0 and bool(re.fullmatch(r"(?:escopos?|scopes?|alcances?|categoria|category|cat\.?)",
+                                     normalizar_texto(limpar_texto(ws[i-1]["texto"]))))
+
+
 def _paineis(ws, h):
     """Divide as palavras de uma linha em painéis lado a lado (ver _painel_da_ancora)."""
     ws=sorted(ws,key=lambda w:w["x0"])
@@ -732,6 +909,7 @@ def _paineis(ws, h):
     for i in range(1,len(ws)):
         anterior,atual=ws[i-1],ws[i]
         if (atual["x0"]-anterior["x1"]>h*2.5 and _CELULA_NUMERICA.match(limpar_texto(anterior["texto"]))
+                and not _numero_do_rotulo(ws,i-1)
                 and re.match(r"[A-Za-zÀ-ÿ(]",limpar_texto(atual["texto"]))
                 and not _CELULA_NUMERICA.match(limpar_texto(atual["texto"]))):
             cortes.append(i)
@@ -752,6 +930,7 @@ def _painel_da_ancora(ws, ancora, h):
         anterior,atual=ws[i-1],ws[i]
         lacuna=atual["x0"]-anterior["x1"]
         if (lacuna>h*2.5 and _CELULA_NUMERICA.match(limpar_texto(anterior["texto"]))
+                and not _numero_do_rotulo(ws,i-1)
                 and re.match(r"[A-Za-zÀ-ÿ(]",limpar_texto(atual["texto"]))
                 and not _CELULA_NUMERICA.match(limpar_texto(atual["texto"]))):
             cortes.append(i)
@@ -788,8 +967,9 @@ def _tabelas_por_linha(ctx,pagina,linhas):
     for linha in _linhas_ancoradas(linhas):
         texto=linha["texto"]
         matches=list(PADRAO_ESCOPO.finditer(texto))
-        # Rótulos conjuntos nunca são repartidos artificialmente.
-        if len(matches)!=1:continue
+        # Rótulos conjuntos nunca são repartidos artificialmente. O mesmo escopo citado duas vezes
+        # ("GRI 305-1 Emissões diretas (Escopo 1)") continua sendo um rótulo de um escopo só.
+        if not matches or len({m.group(1) for m in matches})!=1:continue
         escopos_linha=_escopos(texto)
         if not escopos_linha:continue
         combinado=len(escopos_linha)>1
@@ -804,9 +984,14 @@ def _tabelas_por_linha(ctx,pagina,linhas):
             if b['x0']-a['x1']>h*3:limite=b['x0']
         ws=[w for w in linha.get("palavras",[]) if w["x0"]>=limite-1]
         if not ws:continue
+        # Em linhas que herdaram o título, as palavras copiadas têm x fictício; o cabeçalho
+        # de anos e o título da tabela são procurados a partir das células reais.
+        reais=[w for w in ws if not w.get("herdado")]
+        limite_celulas=min(w["x0"] for w in reais) if reais and len(reais)<len(ws) else limite
         local=_montar_linha(ws);sm=PADRAO_ESCOPO.search(local["texto"])
         if not sm:continue
-        fim_rotulo=PADRAO_MENCAO_ESCOPO.search(local["texto"]).end() if combinado else sm.end()
+        fim_rotulo=(PADRAO_MENCAO_ESCOPO.search(local["texto"]).end() if combinado
+                    else max(m.end() for m in PADRAO_ESCOPO.finditer(local["texto"])))
         texto_local=local["texto"]
         numeros=[m for m in PADRAO_NUMERO.finditer(texto_local,fim_rotulo)
                  if (not re.fullmatch(r"(?:19|20)\d{2}",m.group())
@@ -814,9 +999,12 @@ def _tabelas_por_linha(ctx,pagina,linhas):
                  # '(01)' e 'Categoria 4' numeram a categoria do rótulo; não são valores.
                  and not (texto_local[m.start()-1:m.start()]=="(" and texto_local[m.end():m.end()+1]==")")
                  and not re.search(r"(?:categoria|category|cat\.)\s*$",texto_local[:m.start()],re.I)]
-        titulo_tabela=normalizar_texto(_titulo_tabela(linhas,linha,limite)+" "+_rotulo_quebrado(linhas,linha,limite))
+        titulo_tabela=normalizar_texto(_titulo_tabela(linhas,linha,limite_celulas)+" "+_rotulo_quebrado(linhas,linha,limite))
         # Tabela inteira de CO2 biogênico, remoções ou intensidade: as linhas dizem só "Escopo 1".
-        if EXCLUIDO.search(titulo_tabela) or re.search(r"\bintensidade\b|\bintensity\b",titulo_tabela):
+        if EXCLUIDO.search(titulo_tabela) or re.search(r"\bintensidade\b|\bintensity\b|\bintensidad\b",titulo_tabela):
+            continue
+        # Tabela de redução (GRI 305-5): 'Escopo 1  259.702,0' é a diferença entre anos, não a emissão.
+        if TABELA_REDUCAO.search(titulo_tabela):
             continue
         # Sem palavras posicionadas não há associação confiável de colunas.
         for m in numeros:
@@ -829,7 +1017,7 @@ def _tabelas_por_linha(ctx,pagina,linhas):
             palavras_antes=[w for a,b,w in local["spans"] if b<=m.start()]
             anterior=palavras_antes[-1] if palavras_antes else None
             gap=caixa["x0"]-anterior["x1"] if anterior else 0
-            ano_alinhado=_anos_coluna(linhas,linha,caixa,limite,max(_caixa_match(local,n.start(),n.end())["x1"] for n in numeros))
+            ano_alinhado=_anos_coluna(linhas,linha,caixa,limite_celulas,max(_caixa_match(local,n.start(),n.end())["x1"] for n in numeros))
             if gap<h*1.2 and ano_alinhado is None:continue
             if combinado and ano_alinhado is None:continue
             if re.search(r"\btier\b|\bgwp\b|\bfatores? de emissao\b",normalizar_texto(antes)):continue
@@ -853,7 +1041,11 @@ def _tabelas_por_linha(ctx,pagina,linhas):
             if ano is None and len(anos_rotulo)==1:ano=next(iter(anos_rotulo))
             tipo=classificar_indicador(antes)
             origem_ano="cabeçalho da coluna/linha"
-            if ano is None and tipo=="realizado":ano=ctx["ano_documento"];origem_ano="período do documento"
+            # O ano do documento só vale para um valor isolado. Numa linha com várias colunas sem
+            # cabeçalho de ano reconhecido, qualquer escolha seria um palpite (e costuma pegar o ano errado).
+            colunas_valor=[n for n in numeros if not re.match(r"\s*%",local["texto"][n.end():])]
+            if ano is None and tipo=="realizado" and len(colunas_valor)<=1:
+                ano=ctx["ano_documento"];origem_ano="período do documento"
             metodo=_metodo(antes) or _metodo_coluna(linhas,linha,caixa)
             # Rótulo termina antes do primeiro valor, não incorpora outra coluna.
             primeiro=numeros[0].start() if numeros else m.start()
@@ -869,7 +1061,8 @@ def _tabelas_por_linha(ctx,pagina,linhas):
                 continue
             item=_novo(ctx,pagina["pagina"],caixa,int(sm.group(1)),ano,m.group(),unidade,trecho,metodo,tipo,
                        {"escopo":"rótulo da mesma linha","ano":origem_ano,
-                        "unidade":"na célula" if unidade_match else "descrição/cabeçalho próximo"})
+                        "unidade":"na célula" if unidade_match else "descrição/cabeçalho próximo"},
+                       contexto_gee=bool(CONTEXTO_GEE.search(titulo_tabela+" "+normalizar_texto(contexto_unidade or ""))))
             item["categoria"]=_categoria(rotulo,metodo)
             motivos=[]
             if not unidade_match and ano_alinhado is None and ("%" in antes or re.search(r"foram calculad|sao calculad",normalizar_texto(antes))):
@@ -884,6 +1077,67 @@ def _tabelas_por_linha(ctx,pagina,linhas):
                 item["status_revisao"]="pendente"
                 item["motivo_revisao"]=item["observacao_validacao"]=" ".join(filter(None,[item["motivo_revisao"],*motivos]))
             itens.append(item)
+    return itens
+
+
+def _tabelas_transpostas(ctx,pagina,linhas):
+    """Tabela sem bordas com os escopos nas colunas e os anos nas linhas.
+
+        tCO2e   Escopo 1   Escopo 2   Escopo 3
+        2024        800        300      5.000
+        2025        900        350      5.500
+
+    A coluna é dada pela posição x do cabeçalho do escopo; o ano, pela primeira célula da linha.
+    """
+    itens=[]
+    for cab in linhas:
+        mencoes=list(PADRAO_ESCOPO.finditer(cab["texto"]))
+        if len(mencoes)<2 or len({m.group(1) for m in mencoes})!=len(mencoes):continue
+        colunas=[]
+        for i,m in enumerate(mencoes):
+            fim=mencoes[i+1].start() if i+1<len(mencoes) else len(cab["texto"])
+            colunas.append((int(m.group(1)),_caixa_match(cab,m.start(),m.end()),cab["texto"][m.start():fim]))
+        h=max(1,median(c[1]["y1"]-c[1]["y0"] for c in colunas))
+        # Cabeçalho de colunas: escopos separados por espaço largo, sem números entre eles.
+        caixas=[c[1] for c in colunas]
+        if any(b["x0"]-a["x1"]<h*1.5 for a,b in zip(caixas,caixas[1:])):continue
+        if re.search(r"\d{2,}[.,]\d",cab["texto"]):continue
+        contexto=normalizar_texto(cab["texto"]+" "+_titulo_tabela(linhas,cab,cab["x0"]))
+        if EXCLUIDO.search(contexto) or re.search(r"\bintensidade\b|\bintensity\b",contexto):continue
+        unidade_cab=PADRAO_UNIDADE.search(cab["texto"])
+        unidade,contexto_unidade=(unidade_cab.group(0),cab["texto"]) if unidade_cab else _unidade_proxima(linhas,cab,cab["x0"],cab["x1"])
+        if not unidade:continue
+        if contexto_unidade:
+            mu=PADRAO_UNIDADE.search(contexto_unidade)
+            if mu and INTENSIDADE.match(contexto_unidade[mu.end():]):continue
+        x_primeira=min(c["x0"] for c in caixas)
+        anterior_y=cab["y1"]
+        for linha in sorted((l for l in linhas if l["y0"]>cab["y0"]+h*0.5),key=lambda l:l["y0"]):
+            if linha["y0"]-anterior_y>h*3:break
+            ws=sorted(linha.get("palavras",[]),key=lambda w:w["x0"])
+            if not ws:continue
+            ano=_ano_celula(limpar_texto(ws[0]["texto"]))
+            if ano is None or ws[0]["x1"]>x_primeira-h:
+                if PADRAO_ESCOPO.search(linha["texto"]):break
+                continue
+            anterior_y=linha["y1"]
+            for escopo,caixa_cab,texto_cab in colunas:
+                cx=(caixa_cab["x0"]+caixa_cab["x1"])/2
+                largura=max(caixa_cab["x1"]-caixa_cab["x0"],h*2)
+                celulas=[w for w in ws[1:] if abs((w["x0"]+w["x1"])/2-cx)<=largura*0.75
+                         and re.fullmatch(NUMERO,limpar_texto(w["texto"]))]
+                if len(celulas)!=1:continue
+                w=celulas[0];numero=limpar_texto(w["texto"])
+                metodo=_metodo(texto_cab)
+                caixa=_montar_linha([w])
+                trecho=f"{limpar_texto(texto_cab)} | {numero} {unidade} | ano {ano}"
+                if metodo:trecho+=f" | {metodo}"
+                item=_novo(ctx,pagina["pagina"],caixa,escopo,ano,numero,unidade,trecho,metodo,
+                           classificar_indicador(contexto),
+                           {"escopo":"cabeçalho da coluna","ano":"primeira célula da linha",
+                            "unidade":"cabeçalho da tabela" if unidade_cab else "descrição/cabeçalho próximo"})
+                item["categoria"]=_categoria(texto_cab,metodo)
+                itens.append(item)
     return itens
 
 
@@ -911,6 +1165,10 @@ def _narrativas(ctx,pagina,linhas):
                 # Herança só de título explícito e específico, não de legenda de gráfico.
                 if re.match(r"^\s*(?:\d+(?:\.\d+)*\.?\s*)?Emiss[oõ]es\s+(?:de|do)\s+Escopo\s+0?[123]\s*$",l["texto"],re.I):
                     cabecalhos.append(l)
+                # "A emissão total de GEE neste escopo é de 288,06 tCO2e" sob o título "Escopo 2 - Emissões Indiretas".
+                elif re.search(r"\b(?:neste|deste|nesse|desse) escopo\b|\bthis scope\b",texto,re.I) and \
+                     re.match(r"^\s*(?:\d+(?:\.\d+)*\.?\s*)?(?:Escopo|Scope)\s+0?[123]\b(?:\s*[-–:]\s*[^\d]{0,60})?\s*$",l["texto"],re.I):
+                    cabecalhos.append(l)
             if cabecalhos:
                 escopos=_escopos(max(cabecalhos,key=lambda l:l["y0"])["texto"])
                 origem_escopo="título explícito da seção na página"
@@ -918,14 +1176,26 @@ def _narrativas(ctx,pagina,linhas):
         for i,m in enumerate(valores):
             depois=texto[m.end():valores[i+1].start() if i+1<len(valores) else len(texto)]
             if INTENSIDADE.match(depois):continue
+            if re.match(r"^\s*(?:considerando|considering|incluindo|including)\b",depois,re.I):continue
             inicio=valores[i-1].end() if i else 0
             antes=texto[inicio:m.start()]
             contexto=antes+" "+depois[:80]
             if EXCLUIDO.search(normalizar_texto(contexto)):continue
+            if re.search(r"\bcategor\w*\s*\d{1,2}\b",normalizar_texto(contexto)):continue
+            # Variação, não total: "aumento de cerca de 157% (183,61 t CO2e)", "redução ... foi de 58% (177,49 t)".
+            if re.search(r"\d\s*%\s*\(\s*$",antes) or re.search(r"\b(?:aumento|reducao|diminuicao|queda|variacao|increase|decrease|reduction)\b[^.]{0,60}$",normalizar_texto(antes[-90:])):continue
             tipo=classificar_indicador(contexto)
             mascarado=PADRAO_VALOR_UNIDADE.sub(" ",texto)
             anos={int(a) for a in PADRAO_ANO.findall(mascarado)}
             ano=next(iter(anos)) if len(anos)==1 else ctx["ano_documento"] if not anos and tipo=="realizado" else None
+            if len(anos)>1:
+                _a_antes=PADRAO_ANO.findall(PADRAO_VALOR_UNIDADE.sub(" ",antes))
+                if _a_antes:ano=int(_a_antes[-1])
+            elif len(anos)==1 and ano is not None:
+                # Ano que so aparece depois de um percentual ("queda de 42,76% em 2024") e o ano da comparacao, nao do valor.
+                _ma=PADRAO_ANO.search(depois)
+                if _ma and not PADRAO_ANO.search(PADRAO_VALOR_UNIDADE.sub(" ",antes)) and re.search(r"\d\s*%",depois[:_ma.start()]):
+                    ano=None
             metodo=_metodo(depois[:75]) or _metodo(antes[-75:])
             if metodo is None:
                 contexto_posterior=" ".join(l["texto"] for l in linhas
@@ -936,6 +1206,73 @@ def _narrativas(ctx,pagina,linhas):
                        {"escopo":origem_escopo,"ano":"parágrafo" if anos else "período do documento","unidade":"explícita junto ao número"},
                        ["Anos concorrentes no parágrafo."] if len(anos)>1 else [])
             item["categoria"]=_categoria(texto[:valores[0].start()],metodo)
+            itens.append(item)
+    return itens
+
+
+def _escopo_vizinho_diferente(paginas,cache,item):
+    """O número aceito está numa linha cujo rótulo de escopo mais próximo (a própria linha ou as 2 de
+    cima) é OUTRO escopo: o rótulo foi herdado de linha errada (tabelas de duas colunas)."""
+    try:
+        num=str(item.get("numero_original_texto") or "").strip()
+        if not num or len(re.sub(r"\D","",num))<4:return False
+        pg=item.get("pagina")
+        if pg not in cache:
+            pag=next((p for p in paginas if p.get("pagina")==pg),None)
+            cache[pg]=_linhas(pag) if pag else []
+        ls=cache[pg]
+        alvo=int(str(item.get("escopo"))[-1])
+        for k,l in enumerate(ls):
+            if num not in l["texto"]:continue
+            antes=l["texto"][:l["texto"].index(num)]
+            proprios=set(re.findall(r"escopo\s*0?([123])\b",antes,re.I))
+            if proprios:
+                if str(alvo) in proprios:return False
+                if len(proprios)==1:return True
+                return False
+            if k>0:
+                cima=ls[k-1]["texto"]
+                achados=set(re.findall(r"escopo\s*0?([123])\b",cima,re.I))
+                # Linha de cima só de rótulo ("Escopo 3 (tCO2e)"), com um único escopo diferente.
+                if len(achados)==1 and str(alvo) not in achados and not PADRAO_NUMERO.search(re.sub(r"escopo\s*0?[123]|co\s*2|co₂","",cima,flags=re.I)):
+                    return True
+            return False
+    except Exception:
+        return False
+    return False
+
+
+def _resumo_rpe(ctx,pagina,linhas):
+    """Quadro-resumo da ferramenta do Programa Brasileiro GHG Protocol / Registro Público de Emissões.
+    Linha 'Total' do bloco em tCO2e (a última antes das tabelas 'desagregadas'). Colunas conforme o
+    cabeçalho: E1 | E2 localização | [E2 escolha de compra] | E3 [| Total]."""
+    texto=pagina.get("texto","")
+    if not (re.search(r"resumo das emiss|reporte (?:ao|programa brasileiro) ghg protocol",texto,re.I)
+            and re.search(r"escopo\s*3",texto,re.I)):
+        return []
+    cabecalho=None;total=None
+    for l in linhas:
+        if re.search(r"desagregad",l["texto"],re.I):break
+        if re.search(r"escopo\s*1",l["texto"],re.I) and re.search(r"escopo\s*3",l["texto"],re.I):cabecalho=l["texto"]
+        m=re.match(r"^\s*Total\s+((?:(?:\d[\d.,]*|-)\s*){3,8})$",l["texto"])
+        if m and cabecalho:total=(l,m.group(1).split(),cabecalho)
+    if not total:return []
+    linha,toks,cab=total
+    if re.search(r"escopo\s*3\W+total",cab,re.I) and len(toks)==4:cols=(toks[0],toks[1],toks[2])
+    elif len(toks)==3:cols=(toks[0],toks[1],toks[2])
+    elif len(toks) in (4,8):t=toks[-4:];cols=(t[0],t[1],t[3])
+    else:return []
+    m=re.search(r"Ano (?:do invent[aá]ri\w*|de reporte)\s*:?\s*((?:19|20)\d{2})",texto,re.I)
+    ano=int(m.group(1)) if m else _ano_pagina(ctx,pagina)
+    itens=[]
+    for escopo,metodo,tok in ((1,None,cols[0]),(2,"localização",cols[1]),(3,None,cols[2])):
+        if tok=="-":continue
+        item=_novo(ctx,pagina["pagina"],linha,escopo,ano,tok,"tCO2e",linha["texto"],metodo,"realizado",
+                   {"escopo":"coluna da tabela padrão RPE","ano":"ano do inventário" if m else "período do documento","unidade":"cabeçalho tCO2e"},[])
+        item["categoria"]="total"
+        if item.get("valor_normalizado") is not None:
+            item["status_revisao"]="ok"
+            item["origem_regra"]="rpe"
             itens.append(item)
     return itens
 
@@ -1274,25 +1611,61 @@ def analisar_documento(documento: dict) -> dict:
     ctx={"nome_empresa":identidade["nome"],
          "ano_documento":documento.get("ano_documento") or encontrar_ano_documento(texto,nome),
          "nome_arquivo":nome,"caminho_arquivo":documento.get("caminho_arquivo"),
-         "hash_md5":documento.get("hash_md5"),"formato_numero":documento.get("formato_numero")}
+         "hash_md5":documento.get("hash_md5"),
+         "formato_numero":documento.get("formato_numero") or formato_numero_documento(texto)}
     itens,avisos,combinados,ignorados=[],[],[],[]
     empresa_principal=ctx["nome_empresa"]
     empresa_atual=empresa_principal
     organizacoes=[]
+    formato_gen=None
     for pagina in sorted(paginas,key=lambda p:p.get("pagina",0)):
         identificada=_empresa_identificada(pagina.get("texto", ""))
         if identificada:empresa_atual=identificada
         contexto={**ctx,"nome_empresa":empresa_atual}
         if empresa_atual not in organizacoes:organizacoes.append(empresa_atual)
         linhas=_linhas(pagina)
+        # Sumário/índice: "Escopo 2 ........ 19" é número de página, não emissão.
+        _t=pagina.get("texto","")
+        if re.search(r"^\W*(?:sum[aá]rio|[ií]ndice|contents)\b",_t[:400],re.I|re.M) and \
+           sum(bool(re.search(r"[A-Za-zÀ-ÿ)​]\s*\.*\s*\d{1,3}\s*$",l["texto"])) for l in linhas)>=max(8,len(linhas)//2):
+            continue
         novos=_tabelas_com_escopos_nas_colunas(contexto,pagina,linhas)
         novos.extend(_tabelas_por_linha(contexto,pagina,linhas))
+        novos.extend(_tabelas_transpostas(contexto,pagina,linhas))
         novos.extend(_narrativas(contexto,pagina,linhas))
+        rpe=_resumo_rpe(contexto,pagina,linhas)
+        if rpe:
+            # Tabela padrão do Registro Público de Emissões: fonte mais confiável da página.
+            valor_rpe={(i["escopo"],i["ano_referencia"]):i["valor_normalizado"] for i in rpe}
+            def _igual(a,b):return a is not None and b is not None and abs(a-b)<=max(0.01,abs(b)*1e-4)
+            ja_ok=set()
+            for i in novos:
+                k=(i.get("escopo"),i.get("ano_referencia"))
+                if i.get("status_revisao")=="ok" and k in valor_rpe:
+                    if _igual(i.get("valor_normalizado"),valor_rpe[k]):ja_ok.add(k)
+                    else:i["status_revisao"]="pendente"
+            novos.extend(i for i in rpe if (i["escopo"],i["ano_referencia"]) not in ja_ok)
         for item in novos:
             if normalizar_texto(empresa_atual)!=normalizar_texto(empresa_principal):
                 item["status_revisao"]="pendente"
                 motivo="PDF com múltiplas organizações: vincular este indicador à empresa indicada antes da carga."
                 item["motivo_revisao"]=item["observacao_validacao"]=" ".join(filter(None,[item["motivo_revisao"],motivo]))
+        # Modo genérico: só acrescenta o que as regras principais não acharam nesta página.
+        try:
+            if os.environ.get('TCC_SEM_GENERICO'):raise ImportError
+            from .generico import extrair_genericos, detectar_formato_numero
+            if formato_gen is None:formato_gen=detectar_formato_numero(texto) or False
+            # Um escopo só conta como achado se os aceitos não repetem (ano, categoria) com valores diferentes.
+            _vistos={}
+            for i in novos:
+                if i.get("status_revisao")=="ok":
+                    _vistos.setdefault(i.get("escopo"),{}).setdefault((i.get("ano_referencia"),i.get("categoria")),set()).add(i.get("valor_normalizado"))
+            escopos_achados={e for e,d in _vistos.items() if all(len(v)==1 for v in d.values())}
+            for g in extrair_genericos({**contexto,"formato_numero":contexto.get("formato_numero") or formato_gen or None},pagina,linhas):
+                ano_ok={(i.get("escopo"),i.get("ano_referencia")) for i in novos if i.get("status_revisao")=="ok"}
+                if g.get("escopo") not in escopos_achados or (g.get("escopo"),g.get("ano_referencia")) not in ano_ok:novos.append(g)
+        except ImportError:pass
+        except Exception:logger.exception("Falha no modo genérico (ignorada)")
         itens.extend(novos)
         conjuntos=[i for i in novos if i.get("escopo_combinado")]
         # Estes registros já foram acrescentados a itens; são segregados no retorno.
@@ -1305,6 +1678,32 @@ def analisar_documento(documento: dict) -> dict:
         if pagina.get("erro_extracao"):avisos.append(f"Página {pagina['pagina']}: {pagina['erro_extracao']}")
         avisos.extend(f"Página {pagina['pagina']}: {a}" for a in pagina.get("avisos_extracao",[]))
     itens=_deduplicar(itens)
+    # O modo genérico leu o ano da coluna; o pendente da regra com o mesmo valor, escopo e página (ano assumido) é redundante.
+    _gen={(i["escopo"],round(i["valor_normalizado"],6),i["pagina"]) for i in itens if i.get("origem_regra")=="generico" and i.get("valor_normalizado") is not None}
+    itens=[i for i in itens if i.get("origem_regra")=="generico" or i["status_revisao"]=="ok" or i.get("valor_normalizado") is None
+           or (i["escopo"],round(i["valor_normalizado"],6),i["pagina"]) not in _gen]
+    # Nota/frase que declara outro ano ("Em 2023, ... totalizaram X") ou parcela ("associadas às atividades corporativas"):
+    # o ano atribuído e o escopo total não são confiáveis; vai para revisão.
+    _cache_linhas={}
+    for i in itens:
+        if i["status_revisao"]!="ok":continue
+        tr=normalizar_texto(i.get("trecho") or "")
+        anos_tr={int(a) for a in re.findall(r"\bem ((?:19|20)\d{2})\b",tr)}
+        bruto=limpar_texto(i.get("trecho") or "")
+        vo=re.sub(r"\D","",str(i.get("valor_original") or "").split("e")[0].rstrip("0").rstrip(".")) if i.get("valor_original") is not None else ""
+        pos=-1
+        for _m in PADRAO_NUMERO.finditer(bruto):
+            if vo and re.sub(r"\D","",_m.group()).rstrip("0")==vo.rstrip("0"):
+                pos=_m.start();break
+        variacao=pos>0 and (re.search(r"\d\s*%\s*\(\s*$",bruto[:pos]) or re.search(
+            r"\b(?:aumento|reducao|diminuicao|queda|variacao|increase|decrease|reduction)\b[^.]{0,60}$",normalizar_texto(bruto[max(0,pos-90):pos])))
+        fragmento=pos>=0 and bruto[:pos].strip()=="(" and bool(re.search(r"\bem compara|houve|ja em",tr))
+        # Só o rótulo explícito "Categoria do Escopo N": partes somáveis ("Escopo 1 (combustão...)") continuam aceitas.
+        categoria_parcial=bool(re.search(r"\bcategoria d[oe] escopo\b",tr)) and "total" not in tr
+        outro_escopo=_escopo_vizinho_diferente(paginas,_cache_linhas,i)
+        if variacao or fragmento or categoria_parcial or outro_escopo or (anos_tr and i.get("ano_referencia") not in anos_tr) or re.search(r"\b(?:associad\w* (?:as|a) atividades|parcela|participacao de \d)",tr):
+            i["status_revisao"]="pendente"
+            i.setdefault("motivos_revisao",[]).append("Trecho declara outro ano ou uma parcela das emissões; conferir.")
     # Mantém os combinados separados e também visíveis entre os pendentes.
     unicos={}
     for item in combinados:

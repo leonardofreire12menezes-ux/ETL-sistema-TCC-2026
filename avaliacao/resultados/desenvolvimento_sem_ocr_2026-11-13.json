@@ -1,0 +1,277 @@
+[
+ {
+  "arquivo": "Relat#U00f3rio ESG 1T26.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "controle (sem divulgação)",
+  "paginas": 6,
+  "tempo_s": 2.5,
+  "empresa": "Braskem",
+  "empresa_ok": true,
+  "pendentes": 0,
+  "escopo_1": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_2": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_3": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  }
+ },
+ {
+  "arquivo": "Relat#U00f3rio ESG - Destaques 2025.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "controle (sem divulgação)",
+  "paginas": 12,
+  "tempo_s": 3.7,
+  "empresa": "Não identificada",
+  "empresa_ok": false,
+  "pendentes": 3,
+  "escopo_1": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_2": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  },
+  "escopo_3": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  }
+ },
+ {
+  "arquivo": "Caixa2023.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "tabela com linhas",
+  "paginas": 20,
+  "tempo_s": 4.8,
+  "empresa": "Caixa Econômica Federal",
+  "empresa_ok": true,
+  "pendentes": 2,
+  "escopo_1": {
+   "esperado": 42644.585,
+   "obtido": 42644.585,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 19384.868,
+   "obtido": 19384.868,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 24372.933,
+   "obtido": 24372.933,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "Caixa2025.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "tabela com linhas",
+  "paginas": 73,
+  "tempo_s": 21.5,
+  "empresa": "Caixa Econômica Federal",
+  "empresa_ok": true,
+  "pendentes": 21,
+  "escopo_1": {
+   "esperado": 71326.76,
+   "obtido": 71326.76,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 22872.344,
+   "obtido": 22872.344,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 35830.681,
+   "obtido": 35830.681,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "Relatorio-Inventario-de-Emissoes-Engie_2020_Portugues.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "tabela com linhas",
+  "paginas": 170,
+  "tempo_s": 67.0,
+  "empresa": "Engie Brasil Energia S.A",
+  "empresa_ok": true,
+  "pendentes": 152,
+  "escopo_1": {
+   "esperado": 5853984.06,
+   "obtido": 5853984.06,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 14596.32,
+   "obtido": 14596.32,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 15640.38,
+   "obtido": 15640.38,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "002292_ds_vivo_plano_de_acao_climatica_2026_vf.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "infográfico/texto",
+  "paginas": 76,
+  "tempo_s": 48.0,
+  "empresa": "Telefônica Brasil S.A",
+  "empresa_ok": true,
+  "pendentes": 16,
+  "escopo_1": {
+   "esperado": 23704,
+   "obtido": 23704.0,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 83132,
+   "obtido": 83132.0,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 608745,
+   "obtido": 608745.0,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "Relatorio-Sustentabilidade-Suzano-2024.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "tabela sem linhas",
+  "paginas": 170,
+  "tempo_s": 49.3,
+  "empresa": "Suzano S.A",
+  "empresa_ok": true,
+  "pendentes": 5,
+  "escopo_1": {
+   "esperado": 2533617,
+   "obtido": 2533617.0,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 323596.43,
+   "obtido": 323491.0,
+   "status": "tolerancia_5"
+  },
+  "escopo_3": {
+   "esperado": 19470500,
+   "obtido": 19470500.0,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "MELI_Reporte_Anual_2025_pt_v4_b1f53b926d.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "tabela sem linhas (2 painéis)",
+  "paginas": 115,
+  "tempo_s": 21.0,
+  "empresa": "Mercado Livre Inc",
+  "empresa_ok": true,
+  "pendentes": 17,
+  "escopo_1": {
+   "esperado": 29284,
+   "obtido": 29284.0,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 67688,
+   "obtido": 43865.0,
+   "status": "errado"
+  },
+  "escopo_3": {
+   "esperado": 4001344,
+   "obtido": 4001344.0,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "Relat#U00f3rio Anual de Sustentabilidade 2026 #U2013 ano base 2025.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "tabela sem linhas (2 painéis)",
+  "paginas": 81,
+  "tempo_s": 20.4,
+  "empresa": "Ambev S.A",
+  "empresa_ok": true,
+  "pendentes": 2,
+  "escopo_1": {
+   "esperado": 540000,
+   "obtido": 540000.0,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 236000,
+   "obtido": 236000.0,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 3573000,
+   "obtido": 3573000.0,
+   "status": "exato"
+  }
+ },
+ {
+  "arquivo": "[Solv#U00ed] Relat#U00f3rio de Sustentabilidade 2026 - Exerc#U00edcio 2025.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "infográfico/texto",
+  "paginas": 48,
+  "tempo_s": 18.4,
+  "empresa": "Solví",
+  "empresa_ok": true,
+  "pendentes": 2,
+  "escopo_1": {
+   "esperado": 144463,
+   "obtido": 144463.0,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 3337,
+   "obtido": 3337.0,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": null,
+   "obtido": null,
+   "status": "acerto_ausencia"
+  }
+ },
+ {
+  "arquivo": "Relatrio ESG 2025 Itau.pdf",
+  "conjunto": "desenvolvimento",
+  "estrato": "tabela sem linhas",
+  "paginas": 318,
+  "tempo_s": 117.2,
+  "empresa": "Itaú Unibanco Holding S.A",
+  "empresa_ok": true,
+  "pendentes": 37,
+  "escopo_1": {
+   "esperado": 18387,
+   "obtido": 18387.0,
+   "status": "exato"
+  },
+  "escopo_2": {
+   "esperado": 15215,
+   "obtido": 15215.0,
+   "status": "exato"
+  },
+  "escopo_3": {
+   "esperado": 66543,
+   "obtido": 66543.0,
+   "status": "exato"
+  }
+ }
+]
